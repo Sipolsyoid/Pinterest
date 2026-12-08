@@ -1,0 +1,181 @@
+{
+ "about": "What the message to influencers says about each book, after its title. Written in Spanish from each book's page on valorliterary.com (the editorial's rights catalogue: age, format and description). The team can change any of them on the dashboard's To contact tab.",
+ "updated": "2026-11-27",
+ "books": {
+  "Un caracol de ojos gigantes": {
+   "text": "un cuento en verso de alto contraste, pensado para bebés de 0 a 2 años, que estimula su vista con un primer encuentro con la naturaleza y crea un momento de calma antes de dormir.",
+   "age": "0-2",
+   "url": "https://valorliterary.com/book/a-snail-with-huge-eyes"
+  },
+  "Mucha gente en la roca": {
+   "text": "un cuento en verso de alto contraste, pensado para bebés de 0 a 2 años, que capta su atención con escenas sencillas y les acompaña con calma a la hora de dormir.",
+   "age": "0-2",
+   "url": "https://valorliterary.com/book/people-on-the-rock"
+  },
+  "Solo un lento calamar": {
+   "text": "un cuento en verso de alto contraste inspirado en el mar, pensado para bebés de 0 a 2 años, que despierta su curiosidad con un viaje visual tranquilo antes de dormir.",
+   "age": "0-2",
+   "url": "https://valorliterary.com/book/just-a-slow-squid"
+  },
+  "El bebé ve el amor": {
+   "text": "un cuento en verso de alto contraste, pensado para bebés de 0 a 2 años, que refuerza el vínculo con la familia y convierte la hora de dormir en un momento de cariño.",
+   "age": "0-2",
+   "url": "https://valorliterary.com/book/the-baby-sees-love"
+  },
+  "Mimos y sueños para los más pequeños": {
+   "text": "una colección de cuatro cuentos en verso de alto contraste, pensada para bebés de 0 a 2 años, con sus primeras experiencias visuales y momentos de calma para compartir en familia.",
+   "age": "0-2",
+   "url": "https://valorliterary.com/book/cuddles-and-dreams"
+  },
+  "Girasol": {
+   "text": "un cuento en verso, pensado para bebés de 0 a 2 años, que les invita a descubrir la naturaleza y el jardín a través de preguntas y de la lectura compartida.",
+   "age": "0-2",
+   "url": "https://valorliterary.com/book/sunflower"
+  },
+  "Dragona": {
+   "text": "un cuento en verso con una protagonista segura de sí misma, pensado para bebés de 0 a 2 años, que habla de expresarse y ser uno mismo con mucha imaginación.",
+   "age": "0-2",
+   "url": "https://valorliterary.com/book/dragon-girl"
+  },
+  "Ma ma ma mamut": {
+   "text": "un cuento en verso, pensado para bebés de 0 a 2 años, que les acerca a la prehistoria y despierta su curiosidad por los animales, grandes y pequeños.",
+   "age": "0-2",
+   "url": "https://valorliterary.com/book/ma-ma-ma-mammoth"
+  },
+  "Barquito": {
+   "text": "un cuento en verso, pensado para bebés de 0 a 2 años, sobre un barquito que lo intenta una y otra vez hasta conseguirlo, con un final lleno de esperanza.",
+   "age": "0-2",
+   "url": "https://valorliterary.com/book/little-boat"
+  },
+  "Buenas noches pez": {
+   "text": "un cuento en verso, pensado para bebés de 0 a 2 años, que con repeticiones suaves convierte la hora de dormir en un ritual tranquilo y seguro.",
+   "age": "0-2",
+   "url": "https://valorliterary.com/book/good-night-fish"
+  },
+  "Buenas noches caca": {
+   "text": "un cuento en verso lleno de humor, pensado para bebés de 0 a 2 años, que hace de la rutina de dormir un momento divertido para compartir en familia.",
+   "age": "0-2",
+   "url": "https://valorliterary.com/book/good-night-poo"
+  },
+  "Colección de libros para bebés": {
+   "text": "una colección premiada de cuentos cortos y coloridos, pensada para bebés de 0 a 2 años, para crear sus primeras rutinas de lectura.",
+   "age": "0-2",
+   "url": "https://valorliterary.com/book/early-literacy-collection"
+  },
+  "¿Quién muerde en la página verde?": {
+   "text": "un libro de cuentos con colores, pensado para niños de 2 a 4 años, con una pequeña historia en cada página y un misterio que les mantiene atentos hasta el final.",
+   "age": "2-4",
+   "url": "https://valorliterary.com/book/who-bites-on-the-green-page"
+  },
+  "Quen se perde na páxina verde (galego)": {
+   "text": "la edición en gallego de «¿Quién muerde en la página verde?», pensada para niños de 2 a 4 años, con una pequeña historia en cada página y un misterio que les mantiene atentos hasta el final.",
+   "age": "2-4",
+   "url": "https://valorliterary.com/book/who-bites-on-the-green-page"
+  },
+  "Qui mossega a la pàgina verda (català)": {
+   "text": "la edición en catalán de «¿Quién muerde en la página verde?», pensada para niños de 2 a 4 años, con una pequeña historia en cada página y un misterio que les mantiene atentos hasta el final.",
+   "age": "2-4",
+   "url": "https://valorliterary.com/book/who-bites-on-the-green-page"
+  },
+  "El ciempiés de 55 pies": {
+   "text": "un libro lleno de detalles, pensado para niños de 2 a 4 años, donde aprenden los números observando y buscando en cada ilustración.",
+   "age": "2-4",
+   "url": "https://valorliterary.com/book/the-centipede-with-55-feet"
+  },
+  "El día que me tragué a mi mamá": {
+   "text": "una historia llena de humor sobre el vínculo entre madre e hijo, pensada para niños de 3 a 5 años, que les ayuda con el destete y con la ansiedad por separación de cada día.",
+   "age": "3-5",
+   "url": "https://valorliterary.com/book/how-i-swallowed-mummy"
+  },
+  "La mofeta que olía a piruleta": {
+   "text": "una historia sobre la amistad, pensada para niños de 4 a 6 años, donde descubren que la popularidad pasa rápido y que lo importante es cuidar de los demás.",
+   "age": "4-6",
+   "url": "https://valorliterary.com/book/the-skunk-with-the-lollipop-smell"
+  },
+  "La oruga jugosa": {
+   "text": "un libro bilingüe (español e inglés), pensado para niños de 3 a 5 años, para aprender sus primeras frutas y colores tocando y girando las páginas.",
+   "age": "3-5",
+   "url": "https://valorliterary.com/book/the-juicy-caterpillar"
+  },
+  "La oruga con formas": {
+   "text": "un libro bilingüe (español e inglés), pensado para niños de 3 a 5 años, para descubrir las formas y los colores jugando con las páginas.",
+   "age": "3-5",
+   "url": "https://valorliterary.com/book/the-transforming-caterpillar"
+  },
+  "La oruga contadora": {
+   "text": "un libro bilingüe (español e inglés), pensado para niños de 3 a 5 años, para aprender sus primeros números y colores jugando.",
+   "age": "3-5",
+   "url": "https://valorliterary.com/book/the-counting-caterpillar"
+  },
+  "La oruga de valores": {
+   "text": "una colección bilingüe (español e inglés), pensada para niños de 3 a 5 años, para aprender sus primeros conceptos con libros hechos para manos pequeñas.",
+   "age": "3-5",
+   "url": "https://valorliterary.com/book/the-caterpillar-of-values"
+  },
+  "Pegaplaneta 1: Insectos y bichos": {
+   "text": "un libro bilingüe de pegatinas reutilizables, pensado para niños de 3 a 5 años, para aprender a reconocer insectos y bichos mientras juegan solos.",
+   "age": "3-5",
+   "url": "https://valorliterary.com/book/insects-and-bugs"
+  },
+  "Pegaplaneta 2: Animales del bosque": {
+   "text": "un libro bilingüe de pegatinas reutilizables, pensado para niños de 3 a 5 años, para aprender los animales del bosque y dónde viven mientras juegan solos.",
+   "age": "3-5",
+   "url": "https://valorliterary.com/book/forest-animals"
+  },
+  "Pegaplaneta 3: Animales de la granja": {
+   "text": "un libro bilingüe de pegatinas reutilizables, pensado para niños de 3 a 5 años, para aprender los animales de la granja y practicar la motricidad fina.",
+   "age": "3-5",
+   "url": "https://valorliterary.com/book/farm-animals"
+  },
+  "Pegaplaneta 4: Animales de la sabana": {
+   "text": "un libro bilingüe de pegatinas reutilizables, pensado para niños de 3 a 5 años, para aprender a reconocer los animales salvajes de la sabana.",
+   "age": "3-5",
+   "url": "https://valorliterary.com/book/savannah-animals"
+  },
+  "Pegaplaneta 5: Aves del mundo": {
+   "text": "un libro bilingüe de pegatinas reutilizables, pensado para niños de 3 a 5 años, para aprender las aves del mundo comparando sus alas y sus picos.",
+   "age": "3-5",
+   "url": "https://valorliterary.com/book/birds-of-the-world"
+  },
+  "Pegaplaneta 6: Habitantes del mar": {
+   "text": "un libro bilingüe de pegatinas reutilizables, pensado para niños de 3 a 5 años, para aprender los animales del mar y cómo es la vida en el océano.",
+   "age": "3-5",
+   "url": "https://valorliterary.com/book/sea-creatures"
+  },
+  "Cuadrado verde": {
+   "text": "un libro bilingüe (español e inglés) con piezas que giran, pensado para niños de 3 a 5 años, para descubrir las formas y los colores jugando.",
+   "age": "3-5",
+   "url": "https://valorliterary.com/book/green-square"
+  },
+  "El ave rara": {
+   "text": "una historia sobre ser diferente, pensada para niños de 5 a 8 años, que muestra el rechazo y el acoso con sencillez y les ayuda a elegir bien a sus amigos.",
+   "age": "5-8",
+   "url": "https://valorliterary.com/book/the-funny-bird"
+  },
+  "La niña del pentagrama": {
+   "text": "una historia sobre la música y la atención plena, pensada para niños de 4 a 6 años, donde aprenden a escuchar los sonidos de cada día para entender el mundo.",
+   "age": "4-6",
+   "url": "https://valorliterary.com/book/the-musical-staff-girl"
+  },
+  "La liebre y la tortuga": {
+   "text": "una fábula clásica sobre el esfuerzo y la constancia, pensada para niños de 5 a 10 años, con actividades de comprensión para después de leer.",
+   "age": "5-10",
+   "url": "https://valorliterary.com/book/the-hare-and-the-tortoise"
+  },
+  "El león y el ratón": {
+   "text": "una fábula clásica sobre la amistad y cómo los pequeños gestos tienen grandes consecuencias, pensada para niños de 5 a 10 años, con actividades para después de leer.",
+   "age": "5-10",
+   "url": "https://valorliterary.com/book/the-lion-and-the-mouse"
+  },
+  "La cigarra y la hormiga": {
+   "text": "una fábula clásica sobre el esfuerzo y las consecuencias de nuestras decisiones, pensada para niños de 5 a 10 años, con actividades para comprenderla mejor.",
+   "age": "5-10",
+   "url": "https://valorliterary.com/book/the-grasshopper-and-the-ant"
+  },
+  "La zorra y el cuervo": {
+   "text": "una fábula clásica sobre los halagos, pensada para niños de 5 a 10 años, que les enseña a no creerse todo lo que les dicen, con actividades de comprensión.",
+   "age": "5-10",
+   "url": "https://valorliterary.com/book/the-fox-and-the-crow"
+  }
+ }
+}
