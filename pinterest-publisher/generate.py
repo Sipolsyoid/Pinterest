@@ -174,7 +174,7 @@ def build_pins(cfg, books, descs, covers_dir):
             ap = ("bebés" if age == "bebes" else "niños") + " de " + c["age_label"].replace("-", " a ")
         sentence = text[0].upper() + text[1:]
         kw = c.get("keywords", []) + BASE_KEYWORDS
-        common = dict(book=t, cover=cover, star=c.get("star"), age=age, badge=c["age_label"])
+        common = dict(book=t, cover=cover, star=c.get("star"), age=age, badge=c["age_label"], text=text)
 
         def add(kind, board, label, style, headline, title, desc, extra_kw, campaign):
             pins.append(dict(common, kind=kind, board=board, label=label, style=style, headline=headline,
@@ -239,6 +239,55 @@ def build_pins(cfg, books, descs, covers_dir):
                          link=f"{cfg['catalogue_link']}?utm_source=pinterest&utm_medium=social&utm_campaign=reyes",
                          file=f"regalos-reyes-{age}.jpg"))
     return pins
+
+
+PAZ_VALUES = ("Amistad", "Respeto y diversidad", "Calma y atención plena", "Autoestima", "Familia")
+
+
+def build_january(cfg, books, pins):
+    """January batch: bedtime-routine pins (new-year reading habit) and Día de la Paz (30 Jan) pins for teachers."""
+    boards, out = cfg["boards"], []
+    links = {b["title"]: b["link"] for b in books}
+    for p in [p for p in pins if p["kind"] == "main"]:
+        t, c = p["book"], cfg["books"][p["book"]]
+        age = p["age"]; ap = AGE_PHRASE[age]
+        if "años" in c["age_label"]:
+            ap = ("bebés" if age == "bebes" else "niños") + " de " + c["age_label"].replace("-", " a ")
+        common = dict(book=t, cover=p["cover"], star=None, age=age, badge=p["badge"], date="")
+
+        def add(kind, board, label, style, headline, title, desc, kw, campaign):
+            out.append(dict(common, kind=kind, board=board, label=label, style=style, headline=headline,
+                            title=cut(title, 100), description=cut(desc, 500),
+                            keywords=", ".join(dict.fromkeys(kw + c.get("keywords", []) + BASE_KEYWORDS)),
+                            link=f"{links[t]}?utm_source=pinterest&utm_medium=social&utm_campaign={campaign}",
+                            file=f"{slug(t)}-{kind}.jpg"))
+        if c.get("dormir"):
+            add("rutina", boards["dormir"], "PROPÓSITO DE AÑO NUEVO · LEER CADA NOCHE", "dormir",
+                "Este año, un cuento cada noche",
+                f"{t}: cuento para la rutina de lectura antes de dormir",
+                f"Propósito de año nuevo: leer cada noche con {ap}. {t}, {p['text']} Cuentos para dormir de {cfg['brand']}.",
+                ["rutina de lectura", "propósitos de año nuevo niños", "cuentos para dormir"], "enero")
+        if c.get("value") in PAZ_VALUES and age != "bebes":  # Día de la Paz is a school day: Infantil and Primaria
+            vp = VALUE_PHRASE[c["value"]]
+            add("paz", boards["docentes"], "DÍA DE LA PAZ · 30 DE ENERO", "docentes",
+                f"Un cuento sobre {vp} para el Día de la Paz",
+                f"{t}: cuento sobre {vp} para el Día de la Paz",
+                f"Para preparar el Día Escolar de la No Violencia y la Paz (30 de enero) con {ap}, en el aula o en casa: {t}, {p['text']} "
+                f"Un cuento para hablar de {vp}, de {cfg['brand']}.",
+                ["día de la paz", "día escolar de la no violencia y la paz", "actividades día de la paz infantil", "cuentos sobre la paz"],
+                "dia-de-la-paz")
+    return out
+
+
+def schedule_january(jan, year):
+    """Bedtime-routine pins 6–17 Jan, Día de la Paz pins 18–29 Jan, one a day at 14:00 Madrid (13:00 UTC)."""
+    for kind, first, last in (("rutina", 6, 17), ("paz", 18, 29)):
+        group = [p for p in jan if p["kind"] == kind]
+        span = last - first + 1
+        for i, p in enumerate(group):
+            day = first + (i * span) // max(len(group), 1)
+            p["date"] = dt.datetime(year, 1, day, 13, 0).strftime("%Y-%m-%dT%H:%M:%S")
+    return sorted(jan, key=lambda p: p["date"])
 
 
 def schedule(pins, start, days, slots_utc):
@@ -311,6 +360,7 @@ def main():
     ap.add_argument("--start", default=None, help="first scheduled day YYYY-MM-DD (default: tomorrow)")
     ap.add_argument("--days", type=int, default=28)
     ap.add_argument("--no-images", action="store_true")
+    ap.add_argument("--january", action="store_true", help="also build the January batch (pins_enero.csv): bedtime-routine and Día de la Paz pins")
     ap.add_argument("--covers", default=None, help="folder of cover .webp files (default: data/covers, else pinterest-publisher/covers)")
     a = ap.parse_args()
     cfg = json.load(open(os.path.join(HERE, "pins_config.json"), encoding="utf-8"))
@@ -324,9 +374,10 @@ def main():
     start = dt.date.fromisoformat(a.start) if a.start else dt.date.today() + dt.timedelta(days=1)
     # 09:00, 14:00 and 20:30 Madrid time in winter (UTC+1)
     launch, scheduled = schedule(pins, start, a.days, [dt.time(8, 0), dt.time(13, 0), dt.time(19, 30)])
+    jan = schedule_january(build_january(cfg, books, pins), start.year + (1 if start.month == 12 else 0)) if a.january else []
     if not a.no_images:
         cache = {}
-        for p in pins:
+        for p in pins + jan:
             paths = p.get("covers") or [p["cover"]]
             covers = [cache.setdefault(x, load_cover(x)) for x in paths]
             render(p["style"], p["label"], p["headline"], covers, p["badge"], cfg, os.path.join(out, "pins", p["file"]))
@@ -347,6 +398,9 @@ def main():
     write("pins.csv", launch + scheduled)
     write("pins_today.csv", launch)
     write("pins_scheduled.csv", scheduled)
+    if jan:
+        write("pins_enero.csv", jan)
+        print(f"January batch: {len(jan)} pins, {jan[0]['date'][:10]} to {jan[-1]['date'][:10]} in pins_enero.csv")
     print(f"{len(pins)} pins: {len(launch)} to publish now, {len(scheduled)} scheduled "
           f"{scheduled[0]['date'][:10]} to {scheduled[-1]['date'][:10]}. Output in {out}")
 
