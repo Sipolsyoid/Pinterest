@@ -223,6 +223,41 @@ if ($action === 'ig_check' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     exit;
 }
 
+// ---------- export everything: one zip with the Pinterest files and the Instagram plan ----------
+// Small zip writer (files stored, not compressed), so the export works even when PHP's zip extension is off.
+class SimpleZip {
+    private string $data = ''; private string $dir = ''; private int $n = 0;
+    public function addFromString(string $name, string $body): void {
+        $crc = crc32($body); $len = strlen($body); $off = strlen($this->data);
+        $t = getdate(); $dtime = ($t['hours'] << 11) | ($t['minutes'] << 5) | intdiv($t['seconds'], 2);
+        $ddate = (($t['year'] - 1980) << 9) | ($t['mon'] << 5) | $t['mday'];
+        $this->data .= pack('VvvvvvVVVvv', 0x04034b50, 20, 0x0800, 0, $dtime, $ddate, $crc, $len, $len, strlen($name), 0) . $name . $body;
+        $this->dir .= pack('VvvvvvvVVVvvvvvVV', 0x02014b50, 20, 20, 0x0800, 0, $dtime, $ddate, $crc, $len, $len, strlen($name), 0, 0, 0, 0, 0, $off) . $name;
+        $this->n++;
+    }
+    public function addFile(string $path, string $name): void { $this->addFromString($name, (string)file_get_contents($path)); }
+    public function bytes(): string {
+        return $this->data . $this->dir . pack('VvvvvVVv', 0x06054b50, 0, 0, $this->n, $this->n, strlen($this->dir), strlen($this->data), 0);
+    }
+}
+if ($action === 'export') {
+    local_only();
+    $stamp = date('Y-m-d_Hi');
+    $zip = new SimpleZip();
+    $list = [];
+    foreach ($CSVS as [$f, $label, $why]) if (is_file("$PINOUT/$f")) { $zip->addFile("$PINOUT/$f", "pinterest/$f"); $list[] = "pinterest/$f  ($label: $why)"; }
+    foreach (['schedule.csv' => 'Instagram plan as a spreadsheet', 'metricool.json' => 'Instagram plan for Metricool', 'schedule.json' => 'Instagram plan as data'] as $f => $label)
+        if (is_file("$IGOUT/$f")) { $zip->addFile("$IGOUT/$f", "instagram/$f"); $list[] = "instagram/$f  ($label)"; }
+    $zip->addFromString('README.txt', "Editorial Cuentos con Valores: export of $stamp (Madrid time)\r\n\r\n" . implode("\r\n", $list)
+        . "\r\n\r\nPinterest: Settings > Import content > upload the .csv files (launch pins first, then the next 4 weeks).\r\n"
+        . "Don't open and save the .csv files in Excel before uploading: it breaks the accents.\r\n");
+    $out = $zip->bytes();
+    header('Content-Type: application/zip');
+    header('Content-Disposition: attachment; filename="cuentos-con-valores-export-' . $stamp . '.zip"');
+    header('Content-Length: ' . strlen($out));
+    echo $out; exit;
+}
+
 // ---------- Pinterest data ----------
 $pins = [];
 $imgBase = web_path($PINOUT) . '/pins/';
@@ -358,7 +393,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px}
 .ch{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;color:#fff}.ch.pin{background:var(--pin)}.ch.ig{background:var(--ig)}
 .help{position:relative;margin-bottom:16px;border-color:var(--ink)}.help ol{margin:6px 0 8px;padding-left:20px}.help li{margin:4px 0}
 .help .x{position:absolute;top:10px;right:10px;border:0;background:#f0f1f3;border-radius:99px;width:28px;height:28px;cursor:pointer}
-#helpbtn{margin-left:4px}
+#helpbtn{margin-left:4px}#exportbtn{margin-left:4px}
 .empty-box .btn{margin-top:10px}
 .stat.click{cursor:pointer}.stat.click:hover{border-color:var(--acc)}
 .ph{background:linear-gradient(135deg,#fbe3ef,#efe7ff);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--ig);font-weight:700;font-size:12px;text-align:center}
@@ -396,6 +431,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px}
     <button data-t="pinterest" title="All pins, the calendar, and the files to upload">Pinterest <span class="n"><?= count($pins) ?> pins</span></button>
     <button data-t="instagram" title="All reels, posts and stories with their captions">Instagram <span class="n"><?= count($ig) ?> posts</span></button>
   </nav>
+  <a class="btn small" href="?action=export" id="exportbtn" title="One zip with all Pinterest upload files and the Instagram plan (CSV, Metricool, data), plus a note explaining each file">⬇ Export everything</a>
   <button class="btn small" id="helpbtn" title="Show how to use this page">? Help</button>
 </header>
 <main>
