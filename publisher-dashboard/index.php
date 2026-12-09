@@ -7,6 +7,7 @@
 declare(strict_types=1);
 date_default_timezone_set('Europe/Madrid');
 
+define('LASTCHECK', sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'cuentos-publisher-lastcheck.json');
 const DEFAULT_MEDIA_BASE = 'https://raw.githubusercontent.com/Sipolsyoid/Pinterest/main/pinterest-publisher/output/pins';
 
 // Works from either repo: C:\laragon\www\pinterest (Sipolsyoid/Pinterest) or C:\laragon\www\cuentoconvalores.
@@ -94,7 +95,10 @@ if (($action === 'generate' || $action === 'check') && $_SERVER['REQUEST_METHOD'
         $args = [$PIN . DIRECTORY_SEPARATOR . 'check.py'];
         if (!empty($_POST['urls'])) $args[] = '--urls';
         if (!is_file($args[0])) { echo json_encode(['ok' => false, 'log' => 'check.py is missing in ' . $PIN, 'hint' => '']); exit; }
-        echo json_encode(run_python($ROOT, $args)); exit;
+        $res = run_python($ROOT, $args);
+        $links = preg_match('/(\d+) links opened/', $res['log'], $m) ? (int)$m[1] : 0;
+        @file_put_contents(LASTCHECK, json_encode(['ok' => $res['ok'], 'at' => time(), 'full' => !empty($_POST['urls']), 'links' => $links, 'problems' => $res['problems']]));
+        echo json_encode($res); exit;
     }
     $media = trim($_POST['media_base'] ?? DEFAULT_MEDIA_BASE);
     if (!preg_match('~^https://[^\s"\']+$~', $media)) { echo json_encode(['ok' => false, 'log' => '', 'hint' => 'The picture address must start with https://']); exit; }
@@ -160,6 +164,8 @@ if (is_dir($IGOUT)) {
     }
 }
 $today = date('Y-m-d');
+$last = is_file(LASTCHECK) ? json_decode((string)file_get_contents(LASTCHECK), true) : null;
+$stale = $last && $genAt && $genAt > $last['at'];      // pins were made again after the last check
 $todayPins = count(array_filter($pins, fn($p) => $p['batch'] === 'today' || substr((string)$p['when'], 0, 10) === $today));
 $todayIg = count(array_filter($ig, fn($p) => $p['state'] === 'today' || substr((string)$p['when'], 0, 10) === $today));
 ?><!DOCTYPE html>
@@ -175,7 +181,7 @@ body.ig{--acc:var(--ig)}
 header{background:#fff;border-bottom:1px solid var(--line);padding:12px 24px;display:flex;align-items:center;gap:20px;position:sticky;top:0;z-index:20;flex-wrap:wrap}
 header h1{font-size:18px;margin:0}header .sub{color:var(--muted);font-size:13px}
 .tabs{display:flex;gap:6px;margin-left:auto}.tabs button{border:2px solid var(--line);background:#fff;padding:8px 16px;border-radius:99px;font:inherit;font-weight:700;cursor:pointer;color:var(--muted)}
-.tabs button[data-t=pinterest].on{background:var(--pin);border-color:var(--pin);color:#fff}.tabs button[data-t=instagram].on{background:var(--ig);border-color:var(--ig);color:#fff}
+.tabs button[data-t=overview].on{background:var(--ink);border-color:var(--ink);color:#fff}.tabs button[data-t=pinterest].on{background:var(--pin);border-color:var(--pin);color:#fff}.tabs button[data-t=instagram].on{background:var(--ig);border-color:var(--ig);color:#fff}
 .tabs .n{font-weight:400;opacity:.85;font-size:12px}
 main{padding:20px 24px 60px;max-width:1400px;margin:auto}.tab{display:none}.tab.on{display:block}
 .intro{font-size:15px;color:var(--muted);margin:0 0 16px;max-width:900px}
@@ -224,6 +230,16 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px}
 .hashes{display:flex;flex-wrap:wrap;gap:4px}.hashes span{font-size:12px;background:#f3e8ff;color:#7a2fb5;border-radius:99px;padding:1px 8px}
 .bdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
 .legend button{border:0;background:none;font:inherit;font-size:12px;color:var(--muted);cursor:pointer;padding:2px 4px;border-radius:6px}.legend button:hover,.legend button.on{background:#fff;color:var(--ink)}
+.ovday{margin:18px 0 8px;font-size:15px;display:flex;gap:8px;align-items:baseline}.ovday small{color:var(--muted);font-weight:400}
+.ovrow{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:6px;cursor:pointer}.ovrow:hover{border-color:var(--ink)}
+.ovrow .tm{width:64px;font-weight:700;font-size:14px;flex:0 0 auto}.ovrow .tm small{display:block;font-weight:400;color:var(--muted);font-size:11px}
+.ovrow img,.ovrow .ph{width:40px;height:60px;object-fit:cover;border-radius:6px;flex:0 0 auto;font-size:10px}
+.ovrow .tx{flex:1;min-width:0}.ovrow .tx b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;color:#fff}.ch.pin{background:var(--pin)}.ch.ig{background:var(--ig)}
+.help{position:relative;margin-bottom:16px;border-color:var(--ink)}.help ol{margin:6px 0 8px;padding-left:20px}.help li{margin:4px 0}
+.help .x{position:absolute;top:10px;right:10px;border:0;background:#f0f1f3;border-radius:99px;width:28px;height:28px;cursor:pointer}
+#helpbtn{margin-left:4px}
+.empty-box .btn{margin-top:10px}
 .stat.click{cursor:pointer}.stat.click:hover{border-color:var(--acc)}
 .ph{background:linear-gradient(135deg,#fbe3ef,#efe7ff);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--ig);font-weight:700;font-size:12px;text-align:center}
 .empty-box{background:#fff;border:1px dashed var(--line);border-radius:14px;padding:40px;text-align:center;color:var(--muted)}
@@ -256,14 +272,48 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px}
 <header>
   <div><h1>Publisher · Editorial Cuentos con Valores</h1><div class="sub"><?= h(date('l j F Y, H:i')) ?> Madrid time · only on this computer</div></div>
   <nav class="tabs">
-    <button data-t="pinterest" class="on">Pinterest <span class="n"><?= count($pins) ?> pins</span></button>
-    <button data-t="instagram">Instagram <span class="n"><?= count($ig) ?> posts</span></button>
+    <button data-t="overview" class="on" title="Today and the next 7 days on both channels">Overview</button>
+    <button data-t="pinterest" title="All pins, the calendar, and the files to upload">Pinterest <span class="n"><?= count($pins) ?> pins</span></button>
+    <button data-t="instagram" title="All reels, posts and stories with their captions">Instagram <span class="n"><?= count($ig) ?> posts</span></button>
   </nav>
+  <button class="btn small" id="helpbtn" title="Show how to use this page">? Help</button>
 </header>
 <main>
+<div class="card help" id="help" hidden>
+  <button class="x" id="helpx" title="Hide this help. Open it again with ? Help at the top.">✕</button>
+  <h3>How to use this page</h3>
+  <ol>
+    <li><b>Overview</b> shows what goes out today and over the next 7 days, on Pinterest and Instagram. Click any line to see the post large.</li>
+    <li><b>Pinterest</b> shows every pin. Switch between <b>Calendar</b> and <b>Grid</b>, filter by date or board, or search a book. The 3 steps at the top make the pins, check them, and download the files for Pinterest.</li>
+    <li><b>Instagram</b> shows every reel 🎬, post 🖼 and story ⏱. Use <b>Copy caption</b> to paste the text, hashtags included, into Instagram or Metricool.</li>
+    <li>In the large view, use the ← → keys to move to the next post and Esc to close.</li>
+  </ol>
+  <p class="when">Nothing here publishes anything. Posts only go out once the files are uploaded to Pinterest or the plan is loaded in Metricool.</p>
+</div>
 
 <!-- ===================== PINTEREST ===================== -->
-<section class="tab on" id="pinterest">
+<section class="tab on" id="overview">
+  <p class="intro">What goes out today and over the next 7 days, on both channels. Click any line to see the post large. Times are Madrid time.</p>
+  <div class="stats">
+    <div class="stat big"><b id="ov-today">0</b><span>go out today</span></div>
+    <div class="stat click" data-go="pinterest"><b style="color:var(--pin)" id="ov-pin">0</b><span>Pinterest pins this week</span></div>
+    <div class="stat click" data-go="instagram"><b style="color:var(--ig)" id="ov-ig">0</b><span>Instagram posts this week</span></div>
+    <div class="stat click" data-go="pinterest" title="Open the Pinterest tab to run a check">
+      <?php if (!$last): ?><b style="color:var(--muted)">–</b><span>files not checked yet</span>
+      <?php else: ?><b style="color:<?= $last['ok'] && !$stale ? 'var(--ok)' : 'var(--bad)' ?>"><?= $last['ok'] ? ($stale ? 'Check again' : '✔ Ready') : '✖ Problems' ?></b>
+      <span>last <?= $last['full'] ? 'full ' : 'quick ' ?>check <?= h(date('j M, H:i', (int)$last['at'])) ?><?= $last['full'] && $last['links'] ? ' · ' . (int)$last['links'] . ' links opened' : '' ?><?= $stale ? ' · pins changed since' : '' ?></span><?php endif; ?>
+    </div>
+  </div>
+  <?php if ($last && !$last['ok'] && !empty($last['problems'])): ?>
+  <div class="result bad" style="display:block">Problems found in the last check:<ul style="margin:6px 0"><?php foreach ($last['problems'] as $pr) echo '<li>' . h($pr) . '</li>'; ?></ul></div>
+  <?php endif; ?>
+  <div class="filters" style="position:static">
+    <span class="grp"><button class="chip on" data-ov="">Both channels</button><button class="chip" data-ov="pin">Pinterest only</button><button class="chip" data-ov="ig">Instagram only</button></span>
+  </div>
+  <div id="ovlist"></div>
+</section>
+
+<section class="tab" id="pinterest">
   <p class="intro">Every pin the editorial will publish on Pinterest, with its picture, text, board and date. Click any pin to see it large. When you're happy, download the files and upload them in Pinterest (Settings → Bulk create Pins).</p>
 
   <div class="stats">
@@ -286,9 +336,9 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px}
         <div class="opts">
           <label>First scheduled day <input type="date" name="start" value="<?= h($firstDay > date('Y-m-d') ? $firstDay : date('Y-m-d', strtotime('+1 day'))) ?>"></label>
           <label><input type="checkbox" name="january" value="1" checked> Also make the January batch</label>
-          <details><summary>Advanced: where the pictures are hosted</summary><input type="text" name="media_base" value="<?= h(DEFAULT_MEDIA_BASE) ?>"></details>
+          <details><summary title="Only change this if the pictures move to another website">Advanced: where the pictures are hosted</summary><input type="text" name="media_base" value="<?= h(DEFAULT_MEDIA_BASE) ?>"></details>
         </div>
-        <button class="btn primary" type="submit">▶ Make pins</button>
+        <button class="btn primary" type="submit" title="Rebuilds all pin pictures and upload files from the book catalogue. Replaces the current ones.">▶ Make pins</button>
       </form>
       <div class="result" id="genres"></div>
     </div>
@@ -296,8 +346,8 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px}
       <h3><span class="num">2</span>Check them</h3>
       <p>Checks the files against Pinterest's rules (titles, text length, dates). The full check also opens every picture and shop link.</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn primary" id="chk">✓ Quick check</button>
-        <button class="btn" id="chkurls">Full check (about 1 min)</button>
+        <button class="btn primary" id="chk" title="Checks titles, text length and dates. Takes a few seconds.">✓ Quick check</button>
+        <button class="btn" id="chkurls" title="Also opens every picture on GitHub and every shop page. Run it before uploading to Pinterest.">Full check (1–2 min)</button>
       </div>
       <div class="result" id="chkres"></div>
     </div>
@@ -306,13 +356,13 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px}
       <p>Don't open and save these files in Excel: it breaks the accents.</p>
       <?php foreach ($files as $k => $f): ?>
       <div class="dl"><div><b><?= h($f['label']) ?></b> <span class="tag"><?= $f['rows'] ?> pins</span><small><?= h($f['why']) ?></small></div>
-        <?php if ($f['rows']): ?><a class="btn small" href="?action=csv&amp;f=<?= h($k) ?>">⬇ <?= h($f['file']) ?></a><?php else: ?><span class="when">not made yet</span><?php endif; ?></div>
+        <?php if ($f['rows']): ?><a class="btn small" href="?action=csv&amp;f=<?= h($k) ?>" title="Download this file for Pinterest bulk upload">⬇ <?= h($f['file']) ?></a><?php else: ?><span class="when">not made yet</span><?php endif; ?></div>
       <?php endforeach; ?>
     </div>
   </div>
 
 <?php if (!$pins): ?>
-  <h2>Pins</h2><div class="empty-box">No pins yet. Press <b>Make pins</b> above.</div>
+  <h2>Pins</h2><div class="empty-box"><b>No pins yet.</b><br>Press <b>▶ Make pins</b> in step 1 above. It takes about 30 seconds.</div>
 <?php else: ?>
   <h2>All pins</h2>
   <div class="filters" id="pf">
@@ -320,7 +370,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px}
     <span class="grp"><button class="chip on" data-w="all">All dates</button><button class="chip" data-w="today">Today</button><button class="chip" data-w="week">This week</button><button class="chip" data-w="enero">January</button><button class="chip" data-w="problems">Missing picture or link</button></span>
     <select id="pb"><option value="">All boards</option><?php foreach ($boards as $b) echo '<option>' . h($b) . '</option>'; ?></select>
     <span class="count" id="pc"></span>
-    <div class="seg"><button data-v="cal" class="on">Calendar</button><button data-v="grid">Grid</button></div>
+    <div class="seg"><button data-v="cal" class="on" title="Posts by day, small pictures">Calendar</button><button data-v="grid" title="Bigger cards with text and copy buttons">Grid</button></div>
   </div>
   <div class="legend" id="plegend"></div>
   <div id="pview"></div>
@@ -350,7 +400,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px}
     <span class="grp"><button class="chip on" data-k="">All types</button><button class="chip" data-k="REEL">🎬 Reels</button><button class="chip" data-k="POST">🖼 Posts</button><button class="chip" data-k="STORY">⏱ Stories</button></span>
     <span class="grp"><button class="chip on" data-w="all">All dates</button><button class="chip" data-w="today">Today</button><button class="chip" data-w="week">This week</button><button class="chip" data-w="backlog">Reserve</button><button class="chip" data-w="missing">Media missing</button></span>
     <span class="count" id="ic"></span>
-    <div class="seg"><button data-v="cal" class="on">Calendar</button><button data-v="grid">Grid</button></div>
+    <div class="seg"><button data-v="cal" class="on" title="Posts by day, small pictures">Calendar</button><button data-v="grid" title="Bigger cards with text and copy buttons">Grid</button></div>
   </div>
   <div class="legend"><span>🎬 <b style="color:#7a2fb5">Reel</b> = short video</span><span>🖼 <b style="color:#1f5fbf">Post</b> = picture in the feed</span><span>⏱ <b style="color:#b36f00">Story</b> = vertical picture, gone after 24 h</span><span>Times are Madrid time</span></div>
   <div id="iview"></div>
@@ -372,6 +422,13 @@ const fmtWhen = w => w ? fmtDay(w.slice(0, 10)) + ' · ' + w.slice(11, 16) : '';
 const addDays = (d, n) => { const x = new Date(d + 'T12:00'); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10); };
 const in7 = w => !!w && w.slice(0, 10) >= TODAY && w.slice(0, 10) < addDays(TODAY, 7);
 
+// ---------- help panel: shown on the first visit, then only when asked ----------
+const HELPKEY = 'publisher-help-hidden';
+const help = $('#help');
+help.hidden = localStorage.getItem(HELPKEY) === '1';
+$('#helpx').onclick = () => { help.hidden = true; localStorage.setItem(HELPKEY, '1'); };
+$('#helpbtn').onclick = () => { help.hidden = !help.hidden; localStorage.setItem(HELPKEY, help.hidden ? '1' : '0'); if (!help.hidden) scrollTo(0, 0); };
+
 // ---------- tabs ----------
 function tab(t) {
   $$('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
@@ -380,7 +437,8 @@ function tab(t) {
   history.replaceState(null, '', '#' + t);
 }
 $$('.tabs button').forEach(b => b.onclick = () => tab(b.dataset.t));
-if (location.hash === '#instagram') tab('instagram');
+if (['#pinterest', '#instagram'].includes(location.hash)) tab(location.hash.slice(1));
+$$('[data-go]').forEach(el => el.onclick = () => { tab(el.dataset.go); scrollTo(0, 0); });
 
 // ---------- shared calendar / grid ----------
 // list: [[item, index]]; thumb(item, index) -> html
@@ -410,7 +468,7 @@ function setupList(o) {
     const list = o.data.map((x, i) => [x, i]).filter(([x]) => o.match(x, st, q));
     $(o.count).textContent = 'Showing ' + list.length + ' of ' + o.data.length;
     o.state.order = list.map(([, i]) => i);
-    if (!list.length) { $(o.view).innerHTML = '<div class="empty-box">Nothing matches these filters.</div>'; return; }
+    if (!list.length) { $(o.view).innerHTML = '<div class="empty-box">Nothing matches these filters.<br><button class="btn" data-reset>Show everything</button></div>'; return; }
     $(o.view).innerHTML = st.view === 'grid'
       ? '<div class="grid">' + list.map(([x, i]) => o.card(x, i)).join('') + '</div>'
       : calendar(list, o.thumb, o.undatedLabel);
@@ -419,6 +477,14 @@ function setupList(o) {
   $$(o.root + ' .chip').forEach(c => c.onclick = () => { c.parentElement.querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x === c)); if ('w' in c.dataset) st.w = c.dataset.w; if ('k' in c.dataset) st.k = c.dataset.k; draw(); });
   $$(o.root + ' .seg button').forEach(b => b.onclick = () => { $$(o.root + ' .seg button').forEach(x => x.classList.toggle('on', x === b)); st.view = b.dataset.v; draw(); });
   (o.selects || []).forEach(([sel, key]) => $(sel).onchange = e => { st[key] = e.target.value; draw(); });
+  $(o.view).addEventListener('click', e => {
+    if (!e.target.closest('[data-reset]')) return;
+    $(o.q).value = ''; st.w = 'all'; st.k = ''; st.b = '';
+    $$(o.root + ' .grp').forEach(g => g.querySelectorAll('.chip').forEach((c, n) => c.classList.toggle('on', n === 0)));
+    (o.selects || []).forEach(([sel]) => { $(sel).value = ''; });
+    $$('#plegend button').forEach(x => x.classList.remove('on'));
+    draw();
+  });
   $(o.view).onclick = e => {
     const cp = e.target.closest('[data-cp]');
     if (cp) { e.stopPropagation(); copy(o.data[+cp.closest('[data-i]').dataset.i], cp.dataset.cp); return; }
@@ -437,7 +503,7 @@ const pinProblem = p => p.noImg || p.noLink;
 const probTags = p => (p.noImg ? ' <span class="tag miss">No picture</span>' : '') + (p.noLink ? ' <span class="tag miss">No link</span>' : '');
 if ($('#plegend')) $('#plegend').innerHTML = BOARDS.map(b => `<button data-board="${esc(b)}" title="Show only this board"><span class="bdot" style="background:${bcol(b)}"></span>${esc(b)}</button>`).join('');
 if (PINS.length) setupList({
-  root: '#pf', q: '#pq', count: '#pc', view: '#pview', data: PINS, state: pinState, undatedLabel: 'Go live on upload (launch pins)',
+  root: '#pf', q: '#pq', count: '#pc', view: '#pview', data: PINS, state: pinState, undatedLabel: 'Launch pins: no date, they go live as soon as the file is uploaded',
   selects: [['#pb', 'b']],
   match: (p, st, q) => (!q || (p.title + ' ' + p.board + ' ' + p.keys).toLowerCase().includes(q)) && (!st.b || p.boardTop === st.b)
     && (st.w === 'all' || (st.w === 'today' && (!p.when || p.when.slice(0, 10) === TODAY)) || (st.w === 'week' && (!p.when || in7(p.when))) || (st.w === 'enero' && p.batch === 'enero') || (st.w === 'problems' && pinProblem(p))),
@@ -465,13 +531,47 @@ function copy(item, key) {
   navigator.clipboard.writeText(txt).then(() => toast({caption: 'Caption copied (with hashtags)', hashtags: 'Hashtags copied', link: 'Link copied', title: 'Title copied', desc: 'Description copied'}[key] || 'Copied'));
 }
 if (IG.length) setupList({
-  root: '#if', q: '#iq', count: '#ic', view: '#iview', data: IG, state: igState, undatedLabel: 'Today and reserve (no date)',
+  root: '#if', q: '#iq', count: '#ic', view: '#iview', data: IG, state: igState, undatedLabel: 'No date: posts for today (any time) and reserve posts',
   match: (p, st, q) => (!q || (p.book + ' ' + p.caption).toLowerCase().includes(q)) && (!st.k || p.type === st.k)
     && (st.w === 'all' || (st.w === 'today' && (p.state === 'today' || (p.when || '').slice(0, 10) === TODAY)) || (st.w === 'week' && (p.state === 'today' || in7(p.when))) || (st.w === 'backlog' && p.state === 'backlog') || (st.w === 'missing' && missing(p))),
   thumb: (p, i) => `<div class="th ${esc(p.type)}" data-i="${i}" title="${esc((TYPES[p.type] || p.type) + ' · ' + p.book + (missing(p) ? ' · media missing' : ''))}">${igMedia(p, true)}<b>${esc((TYPES[p.type] || '?').split(' ')[0])}${p.when ? ' ' + p.when.slice(11) : ''}</b></div>`,
   card: (p, i) => `<div class="item" data-i="${i}">${igMedia(p)}<div class="b"><div>${typeTag(p)} <span class="tag ${p.state}">${igWhen(p)}</span>${missing(p) ? ' <span class="tag miss">Media missing</span>' : ''}</div><div class="t">${esc(p.book)}</div><div class="when">${esc(p.caption.slice(0, 110))}${p.caption.length > 110 ? '…' : ''}</div>
     <div class="acts">${p.caption ? '<button class="btn" data-cp="caption">Copy caption</button>' : '<span class="when">Stories have no caption</span>'}${p.link ? '<button class="btn" data-cp="link">Copy link</button>' : ''}</div></div></div>`,
 });
+
+// ---------- overview ----------
+(function () {
+  const end = addDays(TODAY, 7);
+  const rows = [];
+  PINS.forEach((p, i) => { const d = p.when ? p.when.slice(0, 10) : TODAY; if (d >= TODAY && d < end) rows.push({kind: 'pin', i, d, t: p.when ? p.when.slice(11) : '', note: p.when ? '' : 'launch pin', p}); });
+  IG.forEach((p, i) => { if (p.state === 'backlog') return; const d = p.when ? p.when.slice(0, 10) : TODAY; if (d >= TODAY && d < end) rows.push({kind: 'ig', i, d, t: p.when ? p.when.slice(11) : '', note: p.when ? '' : 'any time today', p}); });
+  rows.sort((a, b) => (a.d + (a.t || '00:00')).localeCompare(b.d + (b.t || '00:00')));
+  $('#ov-today').textContent = rows.filter(r => r.d === TODAY).length;
+  $('#ov-pin').textContent = rows.filter(r => r.kind === 'pin').length;
+  $('#ov-ig').textContent = rows.filter(r => r.kind === 'ig').length;
+  const ovPin = {kind: 'pin', order: rows.filter(r => r.kind === 'pin').map(r => r.i)};
+  const ovIg = {kind: 'ig', order: rows.filter(r => r.kind === 'ig').map(r => r.i)};
+  let only = '';
+  const draw = () => {
+    const list = rows.filter(r => !only || r.kind === only);
+    if (!list.length) { $('#ovlist').innerHTML = `<div class="empty-box">${rows.length ? 'Nothing on this channel in the next 7 days.' : 'Nothing is planned for the next 7 days.<br>Make the pins on the Pinterest tab, or run the Instagram publisher.'}</div>`; return; }
+    let html = '', day = '';
+    list.forEach((r, k) => {
+      if (r.d !== day) {
+        day = r.d; const n = list.filter(x => x.d === day).length;
+        html += `<h3 class="ovday">${day === TODAY ? 'Today' : day === addDays(TODAY, 1) ? 'Tomorrow' : ''} ${fmtDay(day)} <small>${n} ${n === 1 ? 'post' : 'posts'}</small></h3>`;
+      }
+      const p = r.p, pin = r.kind === 'pin';
+      const media = pin ? (p.noImg ? '<div class="ph miss">!</div>' : `<img loading="lazy" src="${esc(p.img)}" alt="">`) : igMedia(p, true);
+      const what = pin ? `<span class="ch pin">Pinterest</span> ${boardTag(p)}` : `<span class="ch ig">Instagram</span> ${typeTag(p)}`;
+      html += `<div class="ovrow" data-k="${r.kind}" data-i="${r.i}"><div class="tm">${r.t || '–'}<small>${r.note}</small></div>${media}<div class="tx"><b>${esc(pin ? p.title : p.book)}</b>${what}</div></div>`;
+    });
+    $('#ovlist').innerHTML = html;
+  };
+  $$('#overview [data-ov]').forEach(c => c.onclick = () => { $$('#overview [data-ov]').forEach(x => x.classList.toggle('on', x === c)); only = c.dataset.ov; draw(); });
+  $('#ovlist').onclick = e => { const r = e.target.closest('.ovrow'); if (r) openLb(r.dataset.k === 'pin' ? ovPin : ovIg, +r.dataset.i); };
+  draw();
+})();
 
 // ---------- big preview ----------
 let cur = null;
