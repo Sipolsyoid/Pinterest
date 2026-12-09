@@ -117,6 +117,7 @@ $add = function (array $r, string $batch) use (&$pins, $PINOUT, $imgBase) {
         'title' => $r['Title'], 'board' => $r['Pinterest board'], 'boardTop' => trim(explode('/', $r['Pinterest board'])[0]),
         'desc' => $r['Description'], 'link' => $r['Link'], 'keys' => $r['Keywords'], 'when' => $when, 'batch' => $batch,
         'img' => is_file($PINOUT . '/pins/' . $file) ? $imgBase . rawurlencode($file) : $r['Media URL'],
+        'file' => $file, 'noImg' => $file === '' || !is_file($PINOUT . '/pins/' . $file), 'noLink' => trim($r['Link']) === '',
     ];
 };
 foreach (read_csv($PINOUT . '/pins_today.csv') as $r) $add($r, 'today');
@@ -153,7 +154,7 @@ if (is_dir($IGOUT)) {
         $isVid = (bool)preg_match('/\.(mp4|mov)$/i', $file);
         $ig[] = [
             'type' => strtoupper((string)($r['type'] ?? '')), 'book' => (string)($r['book'] ?? ''), 'caption' => (string)($r['caption'] ?? ''),
-            'link' => (string)($r['link'] ?? ''), 'when' => $when, 'state' => $state, 'video' => $isVid ? $url($file) : '',
+            'link' => (string)($r['link'] ?? ''), 'when' => $when, 'state' => $state, 'video' => $isVid ? $url($file) : '', 'file' => $file,
             'img' => $isVid ? $url(preg_replace('/\.(mp4|mov)$/i', '.jpg', $file)) : $url($file),
         ];
     }
@@ -214,6 +215,16 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px}
 .tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;background:#f0f1f3;color:var(--muted);font-weight:600}.tag.live{background:#ffe8ea;color:var(--pin)}
 .tag.REEL{background:#f3e8ff;color:#7a2fb5}.tag.POST{background:#e7f0ff;color:#1f5fbf}.tag.STORY{background:#fff1dc;color:#9a5b00}.tag.backlog{background:#eee;color:#666}
 .when{font-size:12px;color:var(--muted)}
+.grp{display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center}.grp+.grp{padding-left:8px;border-left:1px solid var(--line)}
+.tag.miss{background:#fdecee;color:var(--bad)}.ph.miss{background:repeating-linear-gradient(135deg,#fdecee 0 12px,#fff5f6 12px 24px);color:var(--bad)}
+.th.REEL img,.th.REEL .ph{border:2px solid #7a2fb5}.th.POST img,.th.POST .ph{border:2px solid #1f5fbf}.th.STORY img,.th.STORY .ph{border:2px solid #d98a00}
+.th.REEL b{background:#7a2fb5}.th.POST b{background:#1f5fbf}.th.STORY b{background:#b36f00}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:-4px 0 8px}
+.item .acts{display:flex;gap:6px;flex-wrap:wrap}.item .acts .btn{padding:3px 8px;font-size:12px}
+.hashes{display:flex;flex-wrap:wrap;gap:4px}.hashes span{font-size:12px;background:#f3e8ff;color:#7a2fb5;border-radius:99px;padding:1px 8px}
+.bdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.legend button{border:0;background:none;font:inherit;font-size:12px;color:var(--muted);cursor:pointer;padding:2px 4px;border-radius:6px}.legend button:hover,.legend button.on{background:#fff;color:var(--ink)}
+.stat.click{cursor:pointer}.stat.click:hover{border-color:var(--acc)}
 .ph{background:linear-gradient(135deg,#fbe3ef,#efe7ff);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--ig);font-weight:700;font-size:12px;text-align:center}
 .empty-box{background:#fff;border:1px dashed var(--line);border-radius:14px;padding:40px;text-align:center;color:var(--muted)}
 #lb{position:fixed;inset:0;background:rgba(15,17,20,.82);display:none;z-index:50;align-items:center;justify-content:center;padding:20px}#lb.on{display:flex}
@@ -226,6 +237,19 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px}
 #lb .row{display:flex;gap:8px;flex-wrap:wrap}
 .kbd{font-size:12px;color:var(--muted)}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 16px;border-radius:99px;display:none;z-index:60}
+@media (max-width:720px){
+  header{padding:10px 14px;gap:8px;position:static}header .sub{display:none}header h1{font-size:16px}.tabs{margin-left:0;width:100%}.tabs button{flex:1;padding:8px 10px}
+  main{padding:14px 12px 50px}.intro{font-size:14px}
+  .stat{min-width:0;flex:1 1 40%;padding:8px 12px}.stat b{font-size:20px}
+  .steps{grid-template-columns:1fr}
+  .filters{position:static}.filters input[type=search]{min-width:0;width:100%}.seg{margin-left:0}
+  .cal{grid-template-columns:1fr}.day.empty{display:none}.day{min-height:0}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  #lb{padding:0}#lb .box{flex-direction:column;max-height:100vh;height:100%;border-radius:0}
+  #lb .media img,#lb .media video{max-height:48vh;max-width:100%}#lb .info{padding:14px}
+  #lb .nav{top:auto;bottom:14px;transform:none}#lb .x{top:8px;right:8px}
+  .dl{flex-wrap:wrap}
+}
 </style>
 </head>
 <body>
@@ -249,6 +273,8 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px}
     <div class="stat"><b><?= count(array_filter($pins, fn($p) => $p['batch'] === 'enero')) ?></b><span>January batch</span></div>
     <div class="stat"><b><?= count($boards) ?></b><span>boards</span></div>
     <div class="stat"><b><?= $genAt ? h(date('j M, H:i', $genAt)) : 'never' ?></b><span>pins last made</span></div>
+    <?php $pprob = count(array_filter($pins, fn($p) => $p['noImg'] || $p['noLink'])); ?>
+    <div class="stat <?= $pprob ? 'click' : '' ?>" <?= $pprob ? 'id="pprobstat" title="Show only these"' : '' ?>><b style="<?= $pprob ? 'color:var(--bad)' : 'color:var(--ok)' ?>"><?= $pprob ?: '✔' ?></b><span><?= $pprob ? 'pins missing a picture or link (click)' : 'every pin has a picture and link' ?></span></div>
   </div>
 
   <h2>What to do</h2>
@@ -258,7 +284,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px}
       <p>Builds every pin picture and the upload files from the book catalogue. Takes about 10–30 seconds and replaces the current pins.</p>
       <form id="gen">
         <div class="opts">
-          <label>First scheduled day <input type="date" name="start" value="<?= h($firstDay ?: date('Y-m-d', strtotime('+1 day'))) ?>"></label>
+          <label>First scheduled day <input type="date" name="start" value="<?= h($firstDay > date('Y-m-d') ? $firstDay : date('Y-m-d', strtotime('+1 day'))) ?>"></label>
           <label><input type="checkbox" name="january" value="1" checked> Also make the January batch</label>
           <details><summary>Advanced: where the pictures are hosted</summary><input type="text" name="media_base" value="<?= h(DEFAULT_MEDIA_BASE) ?>"></details>
         </div>
@@ -291,11 +317,12 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px}
   <h2>All pins</h2>
   <div class="filters" id="pf">
     <input type="search" id="pq" placeholder="Search a book or word…">
-    <button class="chip on" data-w="all">All dates</button><button class="chip" data-w="today">Today</button><button class="chip" data-w="week">Next 7 days</button><button class="chip" data-w="enero">January</button>
+    <span class="grp"><button class="chip on" data-w="all">All dates</button><button class="chip" data-w="today">Today</button><button class="chip" data-w="week">This week</button><button class="chip" data-w="enero">January</button><button class="chip" data-w="problems">Missing picture or link</button></span>
     <select id="pb"><option value="">All boards</option><?php foreach ($boards as $b) echo '<option>' . h($b) . '</option>'; ?></select>
     <span class="count" id="pc"></span>
     <div class="seg"><button data-v="cal" class="on">Calendar</button><button data-v="grid">Grid</button></div>
   </div>
+  <div class="legend" id="plegend"></div>
   <div id="pview"></div>
 <?php endif; ?>
 </section>
@@ -314,16 +341,18 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px}
     <?php foreach (['REEL' => 'reels', 'POST' => 'posts', 'STORY' => 'stories'] as $k => $lbl): ?>
     <div class="stat"><b><?= count(array_filter($ig, fn($r) => $r['type'] === $k)) ?></b><span><?= $lbl ?></span></div><?php endforeach; ?>
     <div class="stat"><b><?= count(array_filter($ig, fn($r) => $r['state'] === 'backlog')) ?></b><span>in reserve (no date)</span></div>
-    <div class="stat"><b><?= count(array_filter($ig, fn($r) => $r['img'] || $r['video'])) ?>/<?= count($ig) ?></b><span>media ready</span></div>
+    <?php $miss = count(array_filter($ig, fn($r) => !$r['img'] && !$r['video'])); ?>
+    <div class="stat <?= $miss ? 'click' : '' ?>" <?= $miss ? 'id="missstat" title="Show only these"' : '' ?>><b style="<?= $miss ? 'color:var(--bad)' : 'color:var(--ok)' ?>"><?= $miss ?: '✔' ?></b><span><?= $miss ? 'media missing (click to see)' : 'all media ready' ?></span></div>
   </div>
   <h2>All posts</h2>
   <div class="filters" id="if">
     <input type="search" id="iq" placeholder="Search a book or word…">
-    <button class="chip on" data-k="">All</button><button class="chip" data-k="REEL">Reels</button><button class="chip" data-k="POST">Posts</button><button class="chip" data-k="STORY">Stories</button>
-    <select id="iw"><option value="">All dates</option><option value="today">Today</option><option value="week">Next 7 days</option><option value="backlog">Reserve (no date)</option></select>
+    <span class="grp"><button class="chip on" data-k="">All types</button><button class="chip" data-k="REEL">🎬 Reels</button><button class="chip" data-k="POST">🖼 Posts</button><button class="chip" data-k="STORY">⏱ Stories</button></span>
+    <span class="grp"><button class="chip on" data-w="all">All dates</button><button class="chip" data-w="today">Today</button><button class="chip" data-w="week">This week</button><button class="chip" data-w="backlog">Reserve</button><button class="chip" data-w="missing">Media missing</button></span>
     <span class="count" id="ic"></span>
     <div class="seg"><button data-v="cal" class="on">Calendar</button><button data-v="grid">Grid</button></div>
   </div>
+  <div class="legend"><span>🎬 <b style="color:#7a2fb5">Reel</b> = short video</span><span>🖼 <b style="color:#1f5fbf">Post</b> = picture in the feed</span><span>⏱ <b style="color:#b36f00">Story</b> = vertical picture, gone after 24 h</span><span>Times are Madrid time</span></div>
   <div id="iview"></div>
 <?php endif; ?>
 </section>
@@ -387,35 +416,61 @@ function setupList(o) {
       : calendar(list, o.thumb, o.undatedLabel);
   };
   $(o.q).oninput = draw;
-  $$(o.root + ' .chip').forEach(c => c.onclick = () => { $$(o.root + ' .chip').forEach(x => x.classList.toggle('on', x === c)); if ('w' in c.dataset) st.w = c.dataset.w; if ('k' in c.dataset) st.k = c.dataset.k; draw(); });
+  $$(o.root + ' .chip').forEach(c => c.onclick = () => { c.parentElement.querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x === c)); if ('w' in c.dataset) st.w = c.dataset.w; if ('k' in c.dataset) st.k = c.dataset.k; draw(); });
   $$(o.root + ' .seg button').forEach(b => b.onclick = () => { $$(o.root + ' .seg button').forEach(x => x.classList.toggle('on', x === b)); st.view = b.dataset.v; draw(); });
   (o.selects || []).forEach(([sel, key]) => $(sel).onchange = e => { st[key] = e.target.value; draw(); });
-  $(o.view).onclick = e => { const el = e.target.closest('[data-i]'); if (el) openLb(o.state, +el.dataset.i); };
+  $(o.view).onclick = e => {
+    const cp = e.target.closest('[data-cp]');
+    if (cp) { e.stopPropagation(); copy(o.data[+cp.closest('[data-i]').dataset.i], cp.dataset.cp); return; }
+    const el = e.target.closest('[data-i]'); if (el) openLb(o.state, +el.dataset.i);
+  };
   draw();
 }
 
 // ---------- Pinterest ----------
 const pinState = {kind: 'pin', order: []};
+const BCOL = ['#e60023', '#1f5fbf', '#1a7f37', '#b36f00', '#7a2fb5', '#0a7d8c', '#9c4a1a', '#5b636d'];
+const BOARDS = [...new Set(PINS.map(p => p.boardTop))].sort();
+const bcol = b => BCOL[BOARDS.indexOf(b) % BCOL.length];
+const boardTag = p => `<span class="tag" style="background:${bcol(p.boardTop)}1a;color:${bcol(p.boardTop)}">${esc(p.boardTop)}</span>`;
+const pinProblem = p => p.noImg || p.noLink;
+const probTags = p => (p.noImg ? ' <span class="tag miss">No picture</span>' : '') + (p.noLink ? ' <span class="tag miss">No link</span>' : '');
+if ($('#plegend')) $('#plegend').innerHTML = BOARDS.map(b => `<button data-board="${esc(b)}" title="Show only this board"><span class="bdot" style="background:${bcol(b)}"></span>${esc(b)}</button>`).join('');
 if (PINS.length) setupList({
   root: '#pf', q: '#pq', count: '#pc', view: '#pview', data: PINS, state: pinState, undatedLabel: 'Go live on upload (launch pins)',
   selects: [['#pb', 'b']],
   match: (p, st, q) => (!q || (p.title + ' ' + p.board + ' ' + p.keys).toLowerCase().includes(q)) && (!st.b || p.boardTop === st.b)
-    && (st.w === 'all' || (st.w === 'today' && (!p.when || p.when.slice(0, 10) === TODAY)) || (st.w === 'week' && (!p.when || in7(p.when))) || (st.w === 'enero' && p.batch === 'enero')),
-  thumb: (p, i) => `<div class="th" data-i="${i}" title="${esc((p.when ? p.when.slice(11) + ' · ' : '') + p.title)}"><img loading="lazy" src="${esc(p.img)}" alt="">${p.when ? `<b>${p.when.slice(11)}</b>` : ''}</div>`,
-  card: (p, i) => `<div class="item" data-i="${i}"><img loading="lazy" src="${esc(p.img)}" alt=""><div class="b"><div class="t">${esc(p.title)}</div><div><span class="tag">${esc(p.boardTop)}</span></div><div class="when">${p.when ? fmtWhen(p.when) : '<span class="tag live">Goes live on upload</span>'}</div></div></div>`,
+    && (st.w === 'all' || (st.w === 'today' && (!p.when || p.when.slice(0, 10) === TODAY)) || (st.w === 'week' && (!p.when || in7(p.when))) || (st.w === 'enero' && p.batch === 'enero') || (st.w === 'problems' && pinProblem(p))),
+  thumb: (p, i) => `<div class="th" data-i="${i}" title="${esc((p.when ? p.when.slice(11) + ' · ' : '') + p.title + ' · ' + p.boardTop + (pinProblem(p) ? ' · MISSING ' + (p.noImg ? 'picture ' : '') + (p.noLink ? 'link' : '') : ''))}">${p.noImg ? '<div class="ph miss">!</div>' : `<img loading="lazy" src="${esc(p.img)}" alt="" style="border:2px solid ${bcol(p.boardTop)}">`}${p.when ? `<b style="background:${bcol(p.boardTop)}">${p.when.slice(11)}</b>` : ''}</div>`,
+  card: (p, i) => `<div class="item" data-i="${i}">${p.noImg ? `<div class="ph miss">⚠ Picture missing<br><small>${esc(p.file || 'no file')}</small></div>` : `<img loading="lazy" src="${esc(p.img)}" alt="">`}<div class="b"><div class="t">${esc(p.title)}</div><div>${boardTag(p)}${probTags(p)}</div><div class="when">${p.when ? fmtWhen(p.when) : '<span class="tag live">Goes live on upload</span>'}</div>
+    <div class="acts"><button class="btn" data-cp="title">Copy title</button><button class="btn" data-cp="desc">Copy description</button>${p.link ? '<button class="btn" data-cp="link">Copy link</button>' : ''}</div></div></div>`,
 });
 
 // ---------- Instagram ----------
+if ($('#plegend')) $('#plegend').onclick = e => { const b = e.target.closest('[data-board]'); if (!b) return; const sel = $('#pb'); sel.value = sel.value === b.dataset.board ? '' : b.dataset.board; sel.dispatchEvent(new Event('change')); $$('#plegend button').forEach(x => x.classList.toggle('on', x.dataset.board === sel.value)); };
+if ($('#pb')) $('#pb').addEventListener('change', () => $$('#plegend button').forEach(x => x.classList.toggle('on', x.dataset.board === $('#pb').value)));
+if ($('#pprobstat')) $('#pprobstat').onclick = () => { $('#pf [data-w=problems]').click(); $('#pview').scrollIntoView({behavior: 'smooth'}); };
 const igState = {kind: 'ig', order: []};
-const igMedia = (p, mini) => p.img ? `<img loading="lazy" src="${esc(p.img)}" alt="">` : `<div class="ph">${esc(p.type)}${mini ? '' : '<br><small>not made yet</small>'}</div>`;
+if ($('#missstat')) $('#missstat').onclick = () => { $('#if [data-w=missing]').click(); $('#iview').scrollIntoView({behavior: 'smooth'}); };
+const TYPES = {REEL: '🎬 Reel', POST: '🖼 Post', STORY: '⏱ Story'};
+const typeTag = p => `<span class="tag ${esc(p.type)}">${TYPES[p.type] || esc(p.type)}</span>`;
+const missing = p => !p.img && !p.video;
+const igMedia = (p, mini) => p.img ? `<img loading="lazy" src="${esc(p.img)}" alt="">`
+  : `<div class="ph miss">${mini ? '!' : `⚠ Media missing<br><small>${esc(p.file.split('/').pop() || 'no file in the plan')}</small>`}</div>`;
 const igWhen = p => p.state === 'today' ? 'Today' : p.state === 'backlog' ? 'Reserve' : fmtWhen(p.when);
+const hashtags = t => (String(t || '').match(/#[\p{L}\p{N}_]+/gu) || []);
+IG.forEach(p => { p.hashtags = hashtags(p.caption).join(' '); });
+function copy(item, key) {
+  const txt = item[key] || ''; if (!txt) { toast('Nothing to copy'); return; }
+  navigator.clipboard.writeText(txt).then(() => toast({caption: 'Caption copied (with hashtags)', hashtags: 'Hashtags copied', link: 'Link copied', title: 'Title copied', desc: 'Description copied'}[key] || 'Copied'));
+}
 if (IG.length) setupList({
   root: '#if', q: '#iq', count: '#ic', view: '#iview', data: IG, state: igState, undatedLabel: 'Today and reserve (no date)',
-  selects: [['#iw', 'w']],
   match: (p, st, q) => (!q || (p.book + ' ' + p.caption).toLowerCase().includes(q)) && (!st.k || p.type === st.k)
-    && (!st.w || st.w === 'all' || (st.w === 'today' && (p.state === 'today' || (p.when || '').slice(0, 10) === TODAY)) || (st.w === 'week' && (p.state === 'today' || in7(p.when))) || (st.w === 'backlog' && p.state === 'backlog')),
-  thumb: (p, i) => `<div class="th" data-i="${i}" title="${esc(p.type + ' · ' + p.book)}">${igMedia(p, true)}<b>${esc((p.type || '?')[0])}${p.when ? ' ' + p.when.slice(11) : ''}</b></div>`,
-  card: (p, i) => `<div class="item" data-i="${i}">${igMedia(p)}<div class="b"><div><span class="tag ${esc(p.type)}">${esc(p.type)}</span> <span class="tag ${p.state}">${igWhen(p)}</span></div><div class="t">${esc(p.book)}</div><div class="when">${esc(p.caption.slice(0, 120))}${p.caption.length > 120 ? '…' : ''}</div></div></div>`,
+    && (st.w === 'all' || (st.w === 'today' && (p.state === 'today' || (p.when || '').slice(0, 10) === TODAY)) || (st.w === 'week' && (p.state === 'today' || in7(p.when))) || (st.w === 'backlog' && p.state === 'backlog') || (st.w === 'missing' && missing(p))),
+  thumb: (p, i) => `<div class="th ${esc(p.type)}" data-i="${i}" title="${esc((TYPES[p.type] || p.type) + ' · ' + p.book + (missing(p) ? ' · media missing' : ''))}">${igMedia(p, true)}<b>${esc((TYPES[p.type] || '?').split(' ')[0])}${p.when ? ' ' + p.when.slice(11) : ''}</b></div>`,
+  card: (p, i) => `<div class="item" data-i="${i}">${igMedia(p)}<div class="b"><div>${typeTag(p)} <span class="tag ${p.state}">${igWhen(p)}</span>${missing(p) ? ' <span class="tag miss">Media missing</span>' : ''}</div><div class="t">${esc(p.book)}</div><div class="when">${esc(p.caption.slice(0, 110))}${p.caption.length > 110 ? '…' : ''}</div>
+    <div class="acts">${p.caption ? '<button class="btn" data-cp="caption">Copy caption</button>' : '<span class="when">Stories have no caption</span>'}${p.link ? '<button class="btn" data-cp="link">Copy link</button>' : ''}</div></div></div>`,
 });
 
 // ---------- big preview ----------
@@ -425,17 +480,18 @@ function renderLb() {
   const {state, i} = cur;
   if (state.kind === 'pin') {
     const p = PINS[i];
-    $('#lbm').innerHTML = `<img src="${esc(p.img)}" alt="">`;
-    $('#lbi').innerHTML = `<div class="row"><span class="tag">${esc(p.board)}</span>${p.when ? `<span class="tag">${fmtWhen(p.when)}</span>` : '<span class="tag live">Goes live on upload</span>'}</div>
+    $('#lbm').innerHTML = p.noImg ? `<div class="ph miss" style="width:300px;height:450px">⚠ Picture missing<br><small>${esc(p.file || 'no file')}</small></div>` : `<img src="${esc(p.img)}" alt="">`;
+    $('#lbi').innerHTML = `<div class="row">${boardTag(p)}${p.board.includes('/') ? `<span class="tag">Section: ${esc(p.board.split('/').slice(1).join('/'))}</span>` : ''}${p.when ? `<span class="tag">${fmtWhen(p.when)}</span>` : '<span class="tag live">Goes live on upload</span>'}${probTags(p)}</div>
       <h3>${esc(p.title)}</h3><div class="txt">${esc(p.desc)}</div><div class="when"><b>Search words:</b> ${esc(p.keys)}</div>
-      <div class="row"><a class="btn small" href="${esc(p.link)}" target="_blank" rel="noopener">Open shop page ↗</a><button class="btn small" data-copy="title">Copy title</button><button class="btn small" data-copy="desc">Copy description</button></div>
+      <div class="row"><button class="btn small primary" data-copy="title">Copy title</button><button class="btn small" data-copy="desc">Copy description</button>${p.link ? `<button class="btn small" data-copy="link">Copy link</button><a class="btn small" href="${esc(p.link)}" target="_blank" rel="noopener">Open shop page ↗</a>` : '<span class="tag miss">No shop link</span>'}</div>
       <div class="kbd">← → next / previous · Esc closes</div>`;
   } else {
     const p = IG[i];
-    $('#lbm').innerHTML = p.video ? `<video src="${esc(p.video)}" ${p.img ? `poster="${esc(p.img)}"` : ''} controls autoplay muted playsinline></video>` : p.img ? `<img src="${esc(p.img)}" alt="">` : `<div class="ph" style="width:300px;height:450px">${esc(p.type)}<br><small>not made yet</small></div>`;
-    $('#lbi').innerHTML = `<div class="row"><span class="tag ${esc(p.type)}">${esc(p.type)}</span><span class="tag">${p.state === 'backlog' ? 'Reserve (no date)' : igWhen(p)}</span></div>
-      <h3>${esc(p.book)}</h3>${p.caption ? `<div class="txt">${esc(p.caption)}</div>` : '<div class="when">Stories have no caption.</div>'}
-      <div class="row">${p.link ? `<a class="btn small" href="${esc(p.link)}" target="_blank" rel="noopener">Open link ↗</a>` : ''}${p.caption ? '<button class="btn small" data-copy="caption">Copy caption</button>' : ''}</div>
+    $('#lbm').innerHTML = p.video ? `<video src="${esc(p.video)}" ${p.img ? `poster="${esc(p.img)}"` : ''} controls autoplay muted playsinline></video>` : p.img ? `<img src="${esc(p.img)}" alt="">` : `<div class="ph miss" style="width:300px;height:450px">⚠ Media missing<br><small>${esc(p.file || 'no file in the plan')}</small></div>`;
+    $('#lbi').innerHTML = `<div class="row">${typeTag(p)}<span class="tag">${p.state === 'backlog' ? 'Reserve (no date)' : igWhen(p)}</span>${missing(p) ? '<span class="tag miss">Media missing</span>' : ''}</div>
+      <h3>${esc(p.book)}</h3>${p.caption ? `<div class="txt">${esc(p.caption)}</div>` : '<div class="when">Stories have no caption. ' + (p.link ? 'The link goes on the story as a link sticker.' : '') + '</div>'}
+      ${p.hashtags ? `<div class="hashes">${p.hashtags.split(' ').map(h => `<span>${esc(h)}</span>`).join('')}</div>` : ''}
+      <div class="row">${p.caption ? '<button class="btn small primary" data-copy="caption">Copy caption (with hashtags)</button>' : ''}${p.hashtags ? '<button class="btn small" data-copy="hashtags">Copy hashtags only</button>' : ''}${p.link ? '<button class="btn small" data-copy="link">Copy link</button>' : ''}${p.link ? `<a class="btn small" href="${esc(p.link)}" target="_blank" rel="noopener">Open link ↗</a>` : ''}</div>
       <div class="kbd">← → next / previous · Esc closes</div>`;
   }
 }
@@ -446,10 +502,10 @@ $('#lb').onclick = e => { if (e.target.id === 'lb') closeLb(); };
 $('#lbi').addEventListener('click', e => {
   const k = e.target.dataset.copy; if (!k) return;
   const item = cur.state.kind === 'pin' ? PINS[cur.i] : IG[cur.i];
-  navigator.clipboard.writeText(item[k]).then(() => toast('Copied'));
+  copy(item, k);
 });
 document.addEventListener('keydown', e => { if (!cur) return; if (e.key === 'Escape') closeLb(); if (e.key === 'ArrowRight') stepLb(1); if (e.key === 'ArrowLeft') stepLb(-1); });
-function toast(t) { const el = $('#toast'); el.textContent = t; el.style.display = 'block'; setTimeout(() => el.style.display = 'none', 1500); }
+let toastT; function toast(t) { const el = $('#toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => el.style.display = 'none', 1600); }
 
 // ---------- buttons that run the python tools ----------
 async function run(action, body, box, btn, label, secs) {
