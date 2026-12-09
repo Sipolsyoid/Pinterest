@@ -52,12 +52,15 @@ function web_path(string $dir): string {
     return '/' . implode('/', array_map('rawurlencode', explode('/', $rel)));
 }
 // Runs a python script from the repo folder; tries the usual Windows python names.
-function run_python(string $root, array $args): array {
-    // Apache doesn't see cmder's PATH, so look for Laragon's own python first.
+// Apache doesn't see cmder's PATH, so look for Laragon's own python first.
+function pythons(string $root): array {
     $laragon = glob('C:/laragon/bin/python/python-*/python.exe') ?: [];
     rsort($laragon, SORT_NATURAL);
     $venvs = array_filter([$root . '/.venv/Scripts/python.exe', dirname($root) . '/cuentoconvalores/.venv/Scripts/python.exe'], 'is_file');
-    $pythons = array_values(array_unique(array_merge($laragon, $venvs, ['python', 'py'])));
+    return array_values(array_unique(array_merge($laragon, $venvs, ['python', 'python3', 'py'])));
+}
+function run_python(string $root, array $args): array {
+    $pythons = pythons($root);
     $log = ''; $code = -1;
     foreach ($pythons as $py) {
         $cmd = escapeshellarg($py) . ' ' . implode(' ', array_map('escapeshellarg', $args));
@@ -108,6 +111,116 @@ if (($action === 'generate' || $action === 'check') && $_SERVER['REQUEST_METHOD'
     if ($start !== '') { $args[] = '--start'; $args[] = $start; }
     if (!empty($_POST['january'])) $args[] = '--january';
     echo json_encode(run_python($ROOT, $args)); exit;
+}
+
+// ---------- Instagram actions: make (in the background, it can take 5 minutes), status, check ----------
+$IGJOB = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'cuentos-ig-job';
+$IGROOT = dirname($IGDIR);
+function ig_job(string $job): array {
+    $running = is_file("$job.lock") && !is_file("$job.done") && time() - filemtime("$job.lock") < 1800;
+    $log = is_file("$job.log") ? (string)file_get_contents("$job.log") : '';
+    $code = is_file("$job.done") ? (int)trim((string)file_get_contents("$job.done")) : null;
+    $prog = preg_match_all('~\[(\d+)/(\d+)\]~', $log, $m) ? [(int)end($m[1]), (int)end($m[2])] : null;
+    return ['running' => $running, 'done' => $code !== null, 'ok' => $code === 0, 'code' => $code, 'progress' => $prog,
+            'started' => is_file("$job.lock") ? filemtime("$job.lock") : 0, 'log' => mb_substr($log, -3000)];
+}
+if ($action === 'ig_status') { local_only(); header('Content-Type: application/json; charset=utf-8'); echo json_encode(ig_job($IGJOB)); exit; }
+if ($action === 'ig_make' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    local_only();
+    header('Content-Type: application/json; charset=utf-8');
+    $script = $IGDIR . DIRECTORY_SEPARATOR . 'generate.py';
+    if (!is_file($script)) { echo json_encode(['ok' => false, 'hint' => 'The Instagram publisher (generate.py) is not on this computer: ' . $script]); exit; }
+    if (ig_job($IGJOB)['running']) { echo json_encode(['ok' => false, 'hint' => 'The Instagram posts are already being made. Wait for it to finish.']); exit; }
+    $video = empty($_POST['novideo']);
+    $start = trim($_POST['start'] ?? '');
+    if ($start !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $start)) { echo json_encode(['ok' => false, 'hint' => 'Pick a start date']); exit; }
+    $media = trim($_POST['media_base'] ?? '');
+    if ($media !== '' && !preg_match('~^https://[^\s"\']+$~', $media)) { echo json_encode(['ok' => false, 'hint' => 'The media address must start with https://']); exit; }
+    // pick a python that has what the publisher needs
+    $need = $video ? 'import PIL, imageio_ffmpeg' : 'import PIL';
+    $py = null; $tried = '';
+    foreach (pythons($IGROOT) as $cand) {
+        $out = []; $rc = 1;
+        @exec(escapeshellarg($cand) . ' -c ' . escapeshellarg($need) . ' 2>&1', $out, $rc);
+        if ($rc === 0) { $py = $cand; break; }
+        $tried .= "$cand: " . implode(' ', array_slice($out, -1)) . "\n";
+    }
+    if (!$py) { echo json_encode(['ok' => false, 'log' => $tried, 'hint' => $video ? 'Python needs the video tools. In cmder run: pip install pillow imageio-ffmpeg  (or tick "Keep the reels already made" to skip videos).' : 'Python needs the image library. In cmder run: pip install pillow']); exit; }
+    $args = [$script];
+    if ($start !== '') { $args[] = '--start'; $args[] = $start; }
+    if ($media !== '') { $args[] = '--media-base'; $args[] = $media; }
+    if (!$video) $args[] = '--no-video';
+    foreach (['log', 'done'] as $x) @unlink("$IGJOB.$x");
+    file_put_contents("$IGJOB.lock", (string)time());
+    putenv('PYTHONIOENCODING=utf-8');
+    $cmd = escapeshellarg($py) . ' -u ' . implode(' ', array_map('escapeshellarg', $args)) . ' > ' . escapeshellarg("$IGJOB.log") . ' 2>&1';
+    if (PHP_OS_FAMILY === 'Windows') {
+        $inner = 'cd /d ' . escapeshellarg($IGROOT) . ' && ' . $cmd . ' && (echo 0) > ' . escapeshellarg("$IGJOB.done") . ' || (echo 1) > ' . escapeshellarg("$IGJOB.done");
+        pclose(popen('start "" /B cmd /S /C "' . $inner . '"', 'r'));
+    } else {
+        exec('cd ' . escapeshellarg($IGROOT) . ' && (' . $cmd . ' && echo 0 > ' . escapeshellarg("$IGJOB.done") . ' || echo 1 > ' . escapeshellarg("$IGJOB.done") . ') > /dev/null 2>&1 &');
+    }
+    echo json_encode(['ok' => true, 'started' => true, 'video' => $video]); exit;
+}
+if ($action === 'ig_check' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    local_only();
+    header('Content-Type: application/json; charset=utf-8');
+    @set_time_limit(300);
+    $f = "$IGOUT/schedule.json";
+    if (!is_file($f)) { echo json_encode(['ok' => false, 'problems' => ['schedule.json is missing. Make the posts first.']]); exit; }
+    $rows = json_decode((string)file_get_contents($f), true);
+    if (!is_array($rows)) { echo json_encode(['ok' => false, 'problems' => ['schedule.json could not be read.']]); exit; }
+    $probs = []; $seen = []; $now = time(); $urls = [];
+    foreach ($rows as $n => $r) {
+        $id = '#' . ($r['id'] ?? $n + 1) . ' ' . ($r['book'] ?? '');
+        $type = strtoupper((string)($r['type'] ?? ''));
+        $file = (string)($r['file'] ?? '');
+        if (!in_array($type, ['REEL', 'POST', 'STORY'], true)) $probs[] = "$id: unknown type \"$type\"";
+        if ($file === '' || !is_file("$IGOUT/$file")) $probs[] = "$id: media file missing ($file)";
+        if ($type === 'REEL' && $file !== '' && !is_file("$IGOUT/" . preg_replace('/\.mp4$/i', '.jpg', $file))) $probs[] = "$id: reel cover picture missing";
+        $cap = (string)($r['caption'] ?? '');
+        if (mb_strlen($cap) > 2200) $probs[] = "$id: caption longer than 2,200 characters";
+        if (preg_match_all('/#[\p{L}\p{N}_]+/u', $cap) > 5) $probs[] = "$id: more than 5 hashtags";
+        if ($type !== 'STORY' && trim($cap) === '') $probs[] = "$id: no caption";
+        $d = (string)($r['date'] ?? '');
+        if ($d !== '' && strtolower($d) !== 'backlog') {
+            $t = strtotime($d);
+            if ($t === false) $probs[] = "$id: date \"$d\" can't be read";
+            elseif ($t < $now) $probs[] = "$id: date " . date('j M H:i', $t) . ' is in the past';
+            if (isset($seen["$type $d"])) $probs[] = "$id: same type and time as " . $seen["$type $d"];
+            $seen["$type $d"] = $id;
+        }
+        if (!empty($_POST['urls'])) {
+            foreach (['media_url', 'cover_url', 'link'] as $k) if (!empty($r[$k])) $urls[$r[$k]] = "$id ($k)";
+        }
+    }
+    $opened = 0;
+    if ($urls && function_exists('curl_multi_init')) {
+        foreach (array_chunk(array_keys($urls), 16) as $chunk) {
+            $mh = curl_multi_init(); $hs = [];
+            foreach ($chunk as $u) {
+                $c = curl_init($u);
+                curl_setopt_array($c, [CURLOPT_NOBODY => true, CURLOPT_FOLLOWLOCATION => true, CURLOPT_TIMEOUT => 20, CURLOPT_RETURNTRANSFER => true, CURLOPT_USERAGENT => 'publisher-dashboard-check']);
+                curl_multi_add_handle($mh, $c); $hs[$u] = $c;
+            }
+            do { curl_multi_exec($mh, $act); curl_multi_select($mh, 1); } while ($act);
+            foreach ($hs as $u => $c) {
+                $code = curl_getinfo($c, CURLINFO_HTTP_CODE); $opened++;
+                if ($code < 200 || $code >= 400) $probs[] = $urls[$u] . ': ' . ($code ? "HTTP $code" : 'no answer') . " for $u";
+                curl_multi_remove_handle($mh, $c); curl_close($c);
+            }
+            curl_multi_close($mh);
+        }
+    } elseif ($urls) {
+        $probs[] = 'Links were not opened: the PHP curl extension is off in Laragon.';
+    }
+    $total = count($probs);
+    // group repeated problems so the list stays readable
+    $short = array_slice($probs, 0, 10);
+    if ($total > 10) $short[] = '… and ' . ($total - 10) . ' more';
+    echo json_encode(['ok' => $total === 0, 'problems' => $short, 'rows' => count($rows), 'opened' => $opened,
+        'hint' => $total && preg_grep('/HTTP 404|no answer/', $probs) ? 'Some media addresses don\'t open. The Instagram files are not online yet: they need to be uploaded to the address shown, or made again with the right address under "Advanced".' : '']);
+    exit;
 }
 
 // ---------- Pinterest data ----------
@@ -163,6 +276,13 @@ if (is_dir($IGOUT)) {
         ];
     }
 }
+$igMedia = '';
+if (is_file("$IGOUT/schedule.json")) {
+    $first = (json_decode((string)file_get_contents("$IGOUT/schedule.json"), true) ?: [[]])[0] ?? [];
+    if (!empty($first['media_url']) && !empty($first['file']) && str_ends_with($first['media_url'], $first['file'])) $igMedia = substr($first['media_url'], 0, -strlen($first['file']) - 1);
+}
+$igMadeAt = is_file("$IGOUT/schedule.json") ? filemtime("$IGOUT/schedule.json") : 0;
+$igHasTool = is_file("$IGDIR/generate.py");
 $today = date('Y-m-d');
 $last = is_file(LASTCHECK) ? json_decode((string)file_get_contents(LASTCHECK), true) : null;
 $stale = $last && $genAt && $genAt > $last['at'];      // pins were made again after the last check
@@ -379,13 +499,54 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px}
 
 <!-- ===================== INSTAGRAM ===================== -->
 <section class="tab" id="instagram">
+<?php if ($igHasTool): ?>
+  <h2 style="margin-top:0">What to do</h2>
+  <div class="steps">
+    <div class="card step">
+      <h3><span class="num">1</span>Make the posts</h3>
+      <p>Builds the reels, posts, stories and captions from the book catalogue, and the 4-week plan. With videos it takes about 5 minutes; you can keep using the page meanwhile. It replaces the current posts.</p>
+      <form id="igmake">
+        <div class="opts">
+          <label>First day of the plan <input type="date" name="start" value="<?= h(date('Y-m-d', strtotime('+1 day'))) ?>"></label>
+          <label title="Only makes pictures and captions (a few seconds). The reel videos already made stay as they are."><input type="checkbox" name="novideo" value="1" checked> Keep the reels already made (fast)</label>
+          <details><summary title="Only change this when the Instagram files move to another website">Advanced: where the files will be online</summary><input type="text" name="media_base" value="<?= h($igMedia) ?>" placeholder="https://…"></details>
+        </div>
+        <button class="btn primary" type="submit" title="Makes the Instagram posts again. Nothing is published.">▶ Make posts</button>
+      </form>
+      <div class="result" id="igmakeres"></div>
+      <p class="when" style="margin-top:8px">Last made: <?= $igMadeAt ? h(date('j M, H:i', $igMadeAt)) : 'never' ?></p>
+    </div>
+    <div class="card step">
+      <h3><span class="num">2</span>Check them</h3>
+      <p>Checks every post: its picture or video is there, captions have at most 5 hashtags and fit Instagram's limit, and no date has passed. The full check also opens every file address and shop link online.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn primary" id="igchk" title="Checks files, captions and dates. Takes a few seconds.">✓ Quick check</button>
+        <button class="btn" id="igchkurls" title="Also opens every media address and shop link online. About 1 minute.">Full check (about 1 min)</button>
+      </div>
+      <div class="result" id="igchkres"></div>
+    </div>
+    <div class="card step">
+      <h3><span class="num">3</span>Download the plan</h3>
+      <p>For loading into Metricool or checking by hand. Nothing here publishes anything.</p>
+      <?php foreach ([['schedule.csv', 'Plan as a spreadsheet', 'One line per post: date, type, book, file, caption, link. Opens in Excel (view only, don\'t save).'],
+                      ['metricool.json', 'Plan for Metricool', 'The same posts in Metricool\'s format, for scheduling.'],
+                      ['schedule.json', 'Plan as data', 'What this page reads. For the tools, not for people.']] as [$fn, $lbl, $why]):
+            $ok = is_file("$IGOUT/$fn"); ?>
+      <div class="dl"><div><b><?= h($lbl) ?></b><small><?= h($why) ?></small></div>
+        <?php if ($ok): ?><a class="btn small" href="<?= h(web_path(realpath($IGOUT)) . '/' . $fn) ?>" download title="Download <?= h($fn) ?>">⬇ <?= h($fn) ?></a><?php else: ?><span class="when">not made yet</span><?php endif; ?></div>
+      <?php endforeach; ?>
+      <?php if (is_file("$IGOUT/preview.html")): ?><div class="dl"><div><b>Preview page</b><small>The Instagram publisher's own day-by-day preview.</small></div><a class="btn small" href="<?= h(web_path(realpath($IGOUT)) . '/preview.html') ?>" target="_blank" rel="noopener" title="Opens in a new tab">Open ↗</a></div><?php endif; ?>
+    </div>
+  </div>
+<?php endif; ?>
 <?php if (!$ig): ?>
   <div class="empty-box">
     <h3>Instagram plan not here yet</h3>
     This tab reads <code><?= h($IGOUT) ?>\schedule.json</code>, written by the Instagram publisher.<br>Reload this page after it runs.
   </div>
 <?php else: ?>
-  <p class="intro">The Instagram plan: reels, posts and stories with their caption and date. Click any one to see it large (reels play). Pink boxes are pictures or videos the Instagram publisher hasn't made yet.</p>
+  <h2>The plan</h2>
+  <p class="intro">Reels, posts and stories with their caption and date. Click any one to see it large (reels play). Red striped boxes are pictures or videos that haven't been made yet.</p>
   <div class="stats">
     <div class="stat big"><b><?= $todayIg ?></b><span>go live today</span></div>
     <?php foreach (['REEL' => 'reels', 'POST' => 'posts', 'STORY' => 'stories'] as $k => $lbl): ?>
@@ -633,6 +794,44 @@ const check = async (urls, btn) => {
   show(box, j.ok, j.ok ? '✔ Ready for Pinterest bulk upload.' : '✖ Not ready yet. Problems found:', j);
 };
 $('#chk').onclick = e => check(false, e.target); $('#chkurls').onclick = e => check(true, e.target);
+
+// ---------- Instagram: make (background job with progress), check ----------
+async function igPoll() {
+  const box = $('#igmakeres'), btn = $('#igmake button');
+  const j = await fetch('?action=ig_status').then(r => r.json()).catch(() => null);
+  if (!j) return;
+  if (j.running) {
+    sessionStorage.setItem('igwatch', '1'); btn.disabled = true; btn.textContent = 'Making posts…';
+    const pct = j.progress ? Math.round(j.progress[0] / j.progress[1] * 100) : 5;
+    const mins = Math.max(0, Math.round((Date.now() / 1000 - j.started) / 60));
+    box.className = 'result run';
+    box.innerHTML = `Working… ${j.progress ? `item ${j.progress[0]} of ${j.progress[1]}` : 'starting'} · ${mins} min so far. You can keep using the page.<div class="bar-p"><i style="width:${pct}%"></i></div>`;
+    setTimeout(igPoll, 3000);
+  } else if (j.done && sessionStorage.getItem('igwatch')) {
+    sessionStorage.removeItem('igwatch'); btn.disabled = false; btn.textContent = '▶ Make posts';
+    const last = (j.log.trim().split('\n').pop() || '');
+    show(box, j.ok, j.ok ? '✔ Posts made. ' + last.replace(/Open .*$/, '') + ' Reloading the page…' : '✖ The posts could not be made.', {log: j.log, hint: /No module named/.test(j.log) ? 'Python is missing a tool. In cmder run: pip install pillow imageio-ffmpeg' : ''});
+    if (j.ok) setTimeout(() => location.reload(), 2500);
+  }
+}
+if ($('#igmake')) {
+  $('#igmake').onsubmit = async e => {
+    e.preventDefault();
+    const video = !e.target.novideo.checked;
+    if (!confirm('Make all Instagram posts again?' + (video ? ' This renders every reel video and takes about 5 minutes.' : '') + ' It replaces the current posts and plan. Nothing is published.')) return;
+    const box = $('#igmakeres');
+    const j = await fetch('?action=ig_make', {method: 'POST', body: new FormData(e.target)}).then(r => r.json()).catch(err => ({ok: false, hint: 'The page could not reach Laragon. Is it running?', log: String(err)}));
+    if (!j.ok) { show(box, false, '✖ Could not start.', j); return; }
+    sessionStorage.setItem('igwatch', '1'); igPoll();
+  };
+  igPoll();
+  const igcheck = async (urls, btn) => {
+    const fd = new FormData(); if (urls) fd.append('urls', '1');
+    const box = $('#igchkres'), j = await run('ig_check', fd, box, btn, 'Checking…', urls ? 45 : 2);
+    show(box, j.ok, j.ok ? `✔ All ${j.rows} posts look ready${urls ? `, ${j.opened} links opened` : ''}.` : '✖ Not ready yet. Problems found:', j);
+  };
+  $('#igchk').onclick = e => igcheck(false, e.target); $('#igchkurls').onclick = e => igcheck(true, e.target);
+}
 </script>
 </body>
 </html>
