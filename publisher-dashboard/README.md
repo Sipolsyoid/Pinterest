@@ -31,6 +31,8 @@ In the large view, the ← → keys move between posts and Esc closes it.
 
 **⬇ Export everything** (top right): one zip with all Pinterest upload files, the Instagram plan (spreadsheet, Metricool file, data) and a README.txt explaining each file. Handy for sending everything to someone in one go.
 
+**🖨 Weekly plan** (next to the tabs): one A4 page with the next 7 days of pins and posts, for anyone on the team. Print it or save it as PDF.
+
 ## Where things come from
 
 | What | Folder |

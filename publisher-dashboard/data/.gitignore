@@ -1,0 +1,4 @@
+# The activity log stays on this computer: never committed.
+*
+!.gitignore
+!.htaccess

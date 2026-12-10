@@ -8,6 +8,7 @@ declare(strict_types=1);
 date_default_timezone_set('Europe/Madrid');
 
 define('LASTCHECK', sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'cuentos-publisher-lastcheck.json');
+define('LASTCHECK_IG', sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'cuentos-publisher-lastcheck-ig.json');
 const DEFAULT_MEDIA_BASE = 'https://raw.githubusercontent.com/Sipolsyoid/Pinterest/main/pinterest-publisher/output/pins';
 
 // Works from either repo: C:\laragon\www\pinterest (Sipolsyoid/Pinterest) or C:\laragon\www\cuentoconvalores.
@@ -34,6 +35,22 @@ if (!function_exists('array_is_list')) { function array_is_list(array $a): bool 
 function h(?string $s): string { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
 function local_only(): void {
     if (!in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true)) { http_response_code(403); exit('Local use only'); }
+}
+// ---------- activity log: who did what on this page (each person types their name once per browser) ----------
+define('ACTDIR', __DIR__ . DIRECTORY_SEPARATOR . 'data');
+define('ACTLOG', ACTDIR . DIRECTORY_SEPARATOR . 'activity.jsonl');
+function who(): string {
+    $n = trim((string)preg_replace('/[\x00-\x1f<>]/u', '', rawurldecode((string)($_COOKIE['pubname'] ?? ''))));
+    return $n !== '' ? mb_substr($n, 0, 40) : '(no name)';
+}
+function act(string $what, ?bool $ok = null): void {
+    if (!is_dir(ACTDIR)) @mkdir(ACTDIR, 0777, true);
+    @file_put_contents(ACTLOG, json_encode(['at' => time(), 'who' => who(), 'what' => $what, 'ok' => $ok], JSON_UNESCAPED_UNICODE) . "\n", FILE_APPEND | LOCK_EX);
+}
+function read_act(int $max = 1000): array {
+    if (!is_file(ACTLOG)) return [];
+    $lines = array_slice(file(ACTLOG, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [], -$max);
+    return array_reverse(array_values(array_filter(array_map(fn($l) => json_decode($l, true), $lines), 'is_array')));
 }
 function read_csv(string $file): array {
     if (!is_file($file)) return [];
@@ -88,6 +105,7 @@ if ($action === 'csv') {                         // download, bytes untouched (k
     if (!is_file($f)) { http_response_code(404); exit('This file has not been made yet. Press "Make pins" first.'); }
     header('Content-Type: text/csv; charset=utf-8');
     header('Content-Disposition: attachment; filename="' . basename($f) . '"');
+    act('Downloaded ' . basename($f));
     readfile($f); exit;
 }
 if (($action === 'generate' || $action === 'check') && $_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -101,6 +119,7 @@ if (($action === 'generate' || $action === 'check') && $_SERVER['REQUEST_METHOD'
         $res = run_python($ROOT, $args);
         $links = preg_match('/(\d+) links opened/', $res['log'], $m) ? (int)$m[1] : 0;
         @file_put_contents(LASTCHECK, json_encode(['ok' => $res['ok'], 'at' => time(), 'full' => !empty($_POST['urls']), 'links' => $links, 'problems' => $res['problems']]));
+        act('Pinterest ' . (!empty($_POST['urls']) ? 'full' : 'quick') . ' check', $res['ok']);
         echo json_encode($res); exit;
     }
     $media = trim($_POST['media_base'] ?? DEFAULT_MEDIA_BASE);
@@ -110,7 +129,9 @@ if (($action === 'generate' || $action === 'check') && $_SERVER['REQUEST_METHOD'
     $args = [$PIN . DIRECTORY_SEPARATOR . 'generate.py', '--media-base', $media];
     if ($start !== '') { $args[] = '--start'; $args[] = $start; }
     if (!empty($_POST['january'])) $args[] = '--january';
-    echo json_encode(run_python($ROOT, $args)); exit;
+    $res = run_python($ROOT, $args);
+    act('Made the pins' . ($start !== '' ? ' from ' . date('j M', strtotime($start)) : '') . (!empty($_POST['january']) ? ', with the January batch' : ''), $res['ok']);
+    echo json_encode($res); exit;
 }
 
 // ---------- Instagram actions: make (in the background, it can take 5 minutes), status, check ----------
@@ -160,6 +181,7 @@ if ($action === 'ig_make' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         exec('cd ' . escapeshellarg($IGROOT) . ' && (' . $cmd . ' && echo 0 > ' . escapeshellarg("$IGJOB.done") . ' || echo 1 > ' . escapeshellarg("$IGJOB.done") . ') > /dev/null 2>&1 &');
     }
+    act('Started making the Instagram posts' . ($start !== '' ? ' from ' . date('j M', strtotime($start)) : '') . ($video ? ', with videos' : ''));
     echo json_encode(['ok' => true, 'started' => true, 'video' => $video]); exit;
 }
 if ($action === 'ig_check' && $_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -218,6 +240,8 @@ if ($action === 'ig_check' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     // group repeated problems so the list stays readable
     $short = array_slice($probs, 0, 10);
     if ($total > 10) $short[] = '… and ' . ($total - 10) . ' more';
+    act('Instagram ' . (!empty($_POST['urls']) ? 'full' : 'quick') . ' check', $total === 0);
+    @file_put_contents(LASTCHECK_IG, json_encode(['ok' => $total === 0, 'at' => time(), 'full' => !empty($_POST['urls']), 'links' => $opened, 'problems' => $short]));
     echo json_encode(['ok' => $total === 0, 'problems' => $short, 'rows' => count($rows), 'opened' => $opened,
         'hint' => $total && preg_grep('/HTTP 404|no answer/', $probs) ? 'Some media addresses don\'t open. The Instagram files are not online yet: they need to be uploaded to the address shown, or made again with the right address under "Advanced".' : '']);
     exit;
@@ -240,6 +264,15 @@ class SimpleZip {
         return $this->data . $this->dir . pack('VvvvvVVv', 0x06054b50, 0, 0, $this->n, $this->n, strlen($this->dir), strlen($this->data), 0);
     }
 }
+if ($action === 'activity_csv') {
+    local_only();
+    header('Content-Type: text/csv; charset=utf-8');
+    header('Content-Disposition: attachment; filename="activity-log-' . date('Y-m-d') . '.csv"');
+    $out = fopen('php://output', 'w'); fwrite($out, "\xEF\xBB\xBF");
+    fputcsv($out, ['Date', 'Time', 'Who', 'What', 'Result'], ',', '"', '');
+    foreach (read_act(100000) as $a) fputcsv($out, [date('Y-m-d', (int)$a['at']), date('H:i', (int)$a['at']), $a['who'], $a['what'], $a['ok'] === null ? '' : ($a['ok'] ? 'OK' : 'Problems')], ',', '"', '');
+    exit;
+}
 if ($action === 'export') {
     local_only();
     $stamp = date('Y-m-d_Hi');
@@ -254,6 +287,7 @@ if ($action === 'export') {
     $out = $zip->bytes();
     header('Content-Type: application/zip');
     header('Content-Disposition: attachment; filename="cuentos-con-valores-export-' . $stamp . '.zip"');
+    act('Exported everything (zip)');
     header('Content-Length: ' . strlen($out));
     echo $out; exit;
 }
@@ -321,8 +355,89 @@ $igHasTool = is_file("$IGDIR/generate.py");
 $today = date('Y-m-d');
 $last = is_file(LASTCHECK) ? json_decode((string)file_get_contents(LASTCHECK), true) : null;
 $stale = $last && $genAt && $genAt > $last['at'];      // pins were made again after the last check
+$lastIg = is_file(LASTCHECK_IG) ? json_decode((string)file_get_contents(LASTCHECK_IG), true) : null;
+$staleIg = $lastIg && $igMadeAt && $igMadeAt > $lastIg['at'];
+$nowM = date('Y-m-d\TH:i'); $tomorrow = date('Y-m-d', strtotime('+1 day'));
+$pastPins = count(array_filter($pins, fn($p) => $p['when'] && $p['when'] < $nowM));
+$pastIg = count(array_filter($ig, fn($p) => $p['when'] && $p['state'] === 'scheduled' && $p['when'] < $nowM));
 $todayPins = count(array_filter($pins, fn($p) => $p['batch'] === 'today' || substr((string)$p['when'], 0, 10) === $today));
 $todayIg = count(array_filter($ig, fn($p) => $p['state'] === 'today' || substr((string)$p['when'], 0, 10) === $today));
+// ---------- weekly plan for the team: a printable one-page summary ----------
+if (($_GET['view'] ?? '') === 'week') {
+    act('Opened the weekly plan');
+    $from = $today; $to = date('Y-m-d', strtotime("$today +6 days"));
+    $days = []; for ($i = 0; $i < 7; $i++) $days[date('Y-m-d', strtotime("$today +$i days"))] = [];
+    $launch = [];
+    foreach ($pins as $p) {
+        if (!$p['when']) { $launch[] = $p; continue; }
+        $d = substr($p['when'], 0, 10);
+        if (isset($days[$d])) $days[$d][] = ['t' => substr($p['when'], 11), 'ch' => 'Pinterest', 'kind' => $p['boardTop'], 'title' => $p['title'], 'img' => $p['img']];
+    }
+    $igNames = ['REEL' => 'Reel (video)', 'POST' => 'Post', 'STORY' => 'Story'];
+    foreach ($ig as $p) {
+        if ($p['state'] === 'backlog') continue;
+        $d = $p['when'] ? substr($p['when'], 0, 10) : $today;
+        if (isset($days[$d])) $days[$d][] = ['t' => $p['when'] ? substr($p['when'], 11) : 'today', 'ch' => 'Instagram', 'kind' => $igNames[$p['type']] ?? $p['type'], 'title' => $p['book'], 'img' => $p['img']];
+    }
+    foreach ($days as &$list) usort($list, fn($a, $b) => strcmp($a['t'], $b['t'])); unset($list);
+    $all = array_merge(...array_values($days));
+    $nPin = count(array_filter($all, fn($r) => $r['ch'] === 'Pinterest'));
+    $nIg = count($all) - $nPin;
+    $igKinds = array_count_values(array_map(fn($r) => $r['kind'], array_filter($all, fn($r) => $r['ch'] === 'Instagram')));
+    $fmt = fn($d, $f) => date($f, strtotime($d));
+    ?><!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Weekly plan · Cuentos con Valores · <?= h($fmt($from, 'j M')) ?>–<?= h($fmt($to, 'j M Y')) ?></title>
+<style>
+@page{size:A4;margin:12mm}
+*{box-sizing:border-box}body{font:12px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;color:#1f2328;margin:0;padding:24px;background:#f5f6f8}
+.page{max-width:800px;margin:auto;background:#fff;padding:22px 26px;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+h1{font-size:20px;margin:0}.sub{color:#5b636d;margin:2px 0 12px}
+.sum{display:flex;gap:10px;margin-bottom:12px}.sum div{flex:1;border:1px solid #e3e6ea;border-radius:10px;padding:8px 10px}.sum b{font-size:20px;display:block}
+.p{color:#e60023}.i{color:#c13584}
+.launch{border:1px dashed #e3e6ea;border-radius:10px;padding:8px 10px;margin-bottom:12px}.launch .th{display:flex;gap:3px;flex-wrap:wrap;margin-top:5px}.launch img{width:20px;height:30px;object-fit:cover;border-radius:3px}
+.days{columns:2;column-gap:14px}
+.day{break-inside:avoid;border:1px solid #e3e6ea;border-radius:10px;padding:6px 8px;margin:0 0 10px}
+.day h3{font-size:13px;margin:0 0 4px;display:flex;justify-content:space-between}.day h3 span{color:#5b636d;font-weight:400}
+.row{display:flex;gap:7px;align-items:center;padding:3px 0;border-top:1px solid #f0f1f3}.row:first-of-type{border-top:0}
+.row img,.row .ph{width:22px;height:33px;object-fit:cover;border-radius:3px;flex:0 0 auto;background:#eee}
+.row .t{width:46px;font-weight:700;flex:0 0 auto}.row .x{min-width:0}.row .x b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:280px}
+.ch{font-size:10px;font-weight:700}.k{font-size:10px;color:#5b636d}
+.foot{color:#5b636d;font-size:11px;margin-top:6px}
+.bar{max-width:800px;margin:0 auto 12px;display:flex;gap:8px}.bar button,.bar a{font:inherit;font-size:14px;font-weight:700;padding:9px 16px;border-radius:10px;border:1px solid #e3e6ea;background:#fff;color:#1f2328;text-decoration:none;cursor:pointer}
+.bar button{background:#1f2328;color:#fff;border-color:#1f2328}
+@media print{body{background:#fff;padding:0;font-size:10.5px}.page{box-shadow:none;padding:0;max-width:none}.bar{display:none}
+  .row{padding:1px 0}.row img,.row .ph{width:16px;height:24px}.row .t{width:38px}.day{margin-bottom:6px;padding:4px 7px}.day h3{font-size:12px;margin-bottom:2px}
+  h1{font-size:17px}.sum{margin-bottom:8px}.sum div{padding:5px 8px}.sum b{font-size:16px}.launch{margin-bottom:8px;padding:5px 8px}.launch img{width:14px;height:21px}.row .x b{max-width:250px}.row img,.launch img{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style></head><body>
+<div class="bar"><button onclick="print()" title="In the print window, choose 'Save as PDF' to get a file">🖨 Print or save as PDF</button><a href="./">← Back to the dashboard</a></div>
+<div class="page">
+  <h1>Social media plan for the week</h1>
+  <div class="sub">Editorial Cuentos con Valores · <?= h($fmt($from, 'l j F')) ?> to <?= h($fmt($to, 'l j F Y')) ?> · times are Spanish time</div>
+  <div class="sum">
+    <div><b><?= count($all) ?></b>posts this week</div>
+    <div><b class="p"><?= $nPin ?></b>on Pinterest</div>
+    <div><b class="i"><?= $nIg ?></b>on Instagram<?= $igKinds ? ' (' . h(implode(', ', array_map(fn($k, $v) => "$v " . (['Reel (video)' => ['reel', 'reels'], 'Post' => ['post', 'posts'], 'Story' => ['story', 'stories']][$k][$v > 1 ? 1 : 0] ?? $k), array_keys($igKinds), $igKinds))) . ')' : '' ?></div>
+  </div>
+  <?php if ($launch): ?>
+  <div class="launch"><b class="p"><?= count($launch) ?> Pinterest launch pins</b> go live as soon as the Pinterest files are uploaded: the 4 lead books, their Christmas gift pins and gift ideas by age.
+    <div class="th"><?php foreach ($launch as $p) echo '<img src="' . h($p['img']) . '" alt="" title="' . h($p['title']) . '">'; ?></div></div>
+  <?php endif; ?>
+  <div class="days">
+  <?php foreach ($days as $d => $list): ?>
+    <div class="day"><h3><?= h($fmt($d, 'l j M')) ?><?= $d === $today ? ' · today' : '' ?> <span><?= count($list) ?> <?= count($list) === 1 ? 'post' : 'posts' ?></span></h3>
+    <?php if (!$list): ?><div class="k">Nothing planned.</div><?php endif; ?>
+    <?php foreach ($list as $r): ?>
+      <div class="row"><div class="t"><?= h($r['t']) ?></div><?= $r['img'] ? '<img src="' . h($r['img']) . '" alt="">' : '<div class="ph"></div>' ?>
+        <div class="x"><b><?= h($r['title']) ?></b><span class="ch <?= $r['ch'] === 'Pinterest' ? 'p' : 'i' ?>"><?= h($r['ch']) ?></span> <span class="k">· <?= h($r['kind']) ?></span></div></div>
+    <?php endforeach; ?>
+    </div>
+  <?php endforeach; ?>
+  </div>
+  <div class="foot">Prepared <?= h(date('j F Y, H:i')) ?>. Pictures and texts can still be changed before they go out. Nothing goes out until the Pinterest files are uploaded and Instagram is connected in Metricool.</div>
+</div>
+</body></html><?php
+    exit;
+}
 ?><!DOCTYPE html>
 <html lang="en">
 <head>
@@ -336,6 +451,10 @@ body.ig{--acc:var(--ig)}
 header{background:#fff;border-bottom:1px solid var(--line);padding:12px 24px;display:flex;align-items:center;gap:20px;position:sticky;top:0;z-index:20;flex-wrap:wrap}
 header h1{font-size:18px;margin:0}header .sub{color:var(--muted);font-size:13px}
 .tabs{display:flex;gap:6px;margin-left:auto}.tabs button{border:2px solid var(--line);background:#fff;padding:8px 16px;border-radius:99px;font:inherit;font-weight:700;cursor:pointer;color:var(--muted)}
+.stale{border-left:4px solid #d08a00;background:#fff8e6;margin-bottom:16px}
+.tabs button[data-t=activity].on{background:var(--ink);border-color:var(--ink);color:#fff}
+.namebar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:16px;border-left:4px solid var(--ink)}.namebar form{display:flex;gap:6px;margin-left:auto}.namebar input{padding:6px 10px;border:2px solid var(--line);border-radius:8px;font:inherit}
+.acttable{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;font-size:14px}.acttable th,.acttable td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line)}.acttable th{background:#f4f4f6;font-size:13px;color:var(--muted)}
 .tabs button[data-t=overview].on{background:var(--ink);border-color:var(--ink);color:#fff}.tabs button[data-t=pinterest].on{background:var(--pin);border-color:var(--pin);color:#fff}.tabs button[data-t=instagram].on{background:var(--ig);border-color:var(--ig);color:#fff}
 .tabs .n{font-weight:400;opacity:.85;font-size:12px}
 main{padding:20px 24px 60px;max-width:1400px;margin:auto}.tab{display:none}.tab.on{display:block}
@@ -430,11 +549,17 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px}
     <button data-t="overview" class="on" title="Today and the next 7 days on both channels">Overview</button>
     <button data-t="pinterest" title="All pins, the calendar, and the files to upload">Pinterest <span class="n"><?= count($pins) ?> pins</span></button>
     <button data-t="instagram" title="All reels, posts and stories with their captions">Instagram <span class="n"><?= count($ig) ?> posts</span></button>
+    <button data-t="activity" title="Who did what on this page, and when">Activity</button>
   </nav>
+  <button class="btn small" id="whoami" title="Change your name" data-noi18n hidden></button>
   <a class="btn small" href="?action=export" id="exportbtn" title="One zip with all Pinterest upload files and the Instagram plan (CSV, Metricool, data), plus a note explaining each file">⬇ Export everything</a>
   <button class="btn small" id="helpbtn" title="Show how to use this page">? Help</button>
 </header>
 <main>
+<div class="card namebar" id="namebar" hidden>
+  <b>Your name</b> <span class="when">so the Activity tab shows who made, checked or downloaded what. It stays in this browser.</span>
+  <form id="nameform"><input type="text" id="nameinput" maxlength="40" placeholder="e.g. Ana" autocomplete="given-name"><button class="btn small primary" type="submit">Save</button><button class="btn small" type="button" id="namelater">Not now</button></form>
+</div>
 <div class="card help" id="help" hidden>
   <button class="x" id="helpx" title="Hide this help. Open it again with ? Help at the top.">✕</button>
   <h3>How to use this page</h3>
@@ -449,21 +574,33 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px}
 
 <!-- ===================== PINTEREST ===================== -->
 <section class="tab on" id="overview">
+<?php if ($pastPins || $pastIg): ?>
+  <div class="card stale">
+    <b>⚠ Some dates have already passed.</b> <?= $pastPins ? $pastPins . ' ' . ($pastPins === 1 ? 'pin is' : 'pins are') . ' dated before now, and Pinterest refuses those. ' : '' ?><?= $pastIg ? $pastIg . ' Instagram ' . ($pastIg === 1 ? 'post is' : 'posts are') . ' dated before now. ' : '' ?>Nothing is live yet, so move the plan to start tomorrow: same pins and posts, same order, new dates.
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+      <?php if ($pastPins): ?><button class="btn small primary" data-roll="pin">▶ Move the pins to start tomorrow</button><?php endif; ?>
+      <?php if ($pastIg && $igHasTool): ?><button class="btn small primary" data-roll="ig">▶ Move the Instagram plan to start tomorrow</button><?php endif; ?>
+    </div>
+  </div>
+<?php endif; ?>
   <p class="intro">What goes out today and over the next 7 days, on both channels. Click any line to see the post large. Times are Madrid time.</p>
   <div class="stats">
     <div class="stat big"><b id="ov-today">0</b><span>go out today</span></div>
     <div class="stat click" data-go="pinterest"><b style="color:var(--pin)" id="ov-pin">0</b><span>Pinterest pins this week</span></div>
     <div class="stat click" data-go="instagram"><b style="color:var(--ig)" id="ov-ig">0</b><span>Instagram posts this week</span></div>
-    <div class="stat click" data-go="pinterest" title="Open the Pinterest tab to run a check">
-      <?php if (!$last): ?><b style="color:var(--muted)">–</b><span>files not checked yet</span>
-      <?php else: ?><b style="color:<?= $last['ok'] && !$stale ? 'var(--ok)' : 'var(--bad)' ?>"><?= $last['ok'] ? ($stale ? 'Check again' : '✔ Ready') : '✖ Problems' ?></b>
-      <span>last <?= $last['full'] ? 'full ' : 'quick ' ?>check <?= h(date('j M, H:i', (int)$last['at'])) ?><?= $last['full'] && $last['links'] ? ' · ' . (int)$last['links'] . ' links opened' : '' ?><?= $stale ? ' · pins changed since' : '' ?></span><?php endif; ?>
+    <?php foreach ([['pinterest', 'Pinterest', $last, $stale, 'pins'], ['instagram', 'Instagram', $lastIg, $staleIg, 'posts']] as [$tabId, $name, $lc, $st, $what]): ?>
+    <div class="stat click" data-go="<?= $tabId ?>" title="Open the <?= $name ?> tab to run a check">
+      <?php if (!$lc): ?><b style="color:var(--muted)">–</b><span><?= $name ?>: not checked yet</span>
+      <?php else: ?><b style="color:<?= $lc['ok'] && !$st ? 'var(--ok)' : 'var(--bad)' ?>"><?= $lc['ok'] ? ($st ? 'Check again' : '✔ Ready') : '✖ Problems' ?></b>
+      <span><?= $name ?>: last <?= $lc['full'] ? 'full ' : 'quick ' ?>check <?= h(date('j M, H:i', (int)$lc['at'])) ?><?= $lc['full'] && $lc['links'] ? ' · ' . (int)$lc['links'] . ' links opened' : '' ?><?= $st ? " · $what changed since" : '' ?></span><?php endif; ?>
     </div>
+    <?php endforeach; ?>
   </div>
   <?php if ($last && !$last['ok'] && !empty($last['problems'])): ?>
   <div class="result bad" style="display:block">Problems found in the last check:<ul style="margin:6px 0"><?php foreach ($last['problems'] as $pr) echo '<li>' . h($pr) . '</li>'; ?></ul></div>
   <?php endif; ?>
   <div class="filters" style="position:static">
+    <a class="btn small" href="?view=week" target="_blank" rel="noopener" title="A clean one-page summary of the next 7 days, ready to print or save as PDF" style="order:9;margin-left:auto">🖨 Weekly plan</a>
     <span class="grp"><button class="chip on" data-ov="">Both channels</button><button class="chip" data-ov="pin">Pinterest only</button><button class="chip" data-ov="ig">Instagram only</button></span>
   </div>
   <div id="ovlist"></div>
@@ -605,6 +742,31 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px}
 </section>
 </main>
 
+<?php $acts = read_act(); $actToday = array_filter($acts, fn($a) => date('Y-m-d', (int)$a['at']) === $today); $actPeople = array_values(array_unique(array_map(fn($a) => $a['who'], $acts))); sort($actPeople); ?>
+<section class="tab" id="activity">
+  <p class="intro">Everything done on this page: who made, checked, downloaded or exported what, and when. Newest first. Times are Madrid time. Copying text isn't logged.</p>
+  <div class="stats">
+    <div class="stat big"><b><?= count($actToday) ?></b><span>things done today</span></div>
+    <div class="stat"><b><?= count(array_unique(array_map(fn($a) => $a['who'], $actToday))) ?></b><span>people today</span></div>
+    <div class="stat"><b><?= count($acts) ?></b><span>in the log</span></div>
+  </div>
+  <div class="filters" style="position:static">
+    <select id="actwho"><option value="">Everyone</option><?php foreach ($actPeople as $pp) echo '<option>' . h($pp) . '</option>'; ?></select>
+    <span class="grp"><button class="chip on" data-aw="all">All dates</button><button class="chip" data-aw="today">Today</button></span>
+    <a class="btn small" href="?action=activity_csv" style="margin-left:auto" title="The whole log as a spreadsheet">⬇ Download the log (CSV)</a>
+  </div>
+<?php if (!$acts): ?>
+  <div class="empty-box"><b>Nothing logged yet.</b><br>Making, checking, downloading and exporting show up here, with the name of whoever did it.</div>
+<?php else: ?>
+  <table class="acttable"><thead><tr><th>When</th><th>Who</th><th>What</th><th>Result</th></tr></thead><tbody>
+  <?php foreach ($acts as $a): $d = date('Y-m-d', (int)$a['at']); ?>
+    <tr data-who="<?= h($a['who']) ?>" data-day="<?= $d ?>"><td><?= h(($d === $today ? 'Today' : date('D j M', (int)$a['at'])) . ', ' . date('H:i', (int)$a['at'])) ?></td><td data-noi18n><?= h($a['who']) ?></td><td><?= h($a['what']) ?></td><td><?= $a['ok'] === null ? '' : ($a['ok'] ? '<span style="color:var(--ok)">✔ OK</span>' : '<span style="color:var(--bad)">✖ Problems</span>') ?></td></tr>
+  <?php endforeach; ?>
+  </tbody></table>
+  <p class="when" id="actempty" hidden>Nothing matches these filters.</p>
+<?php endif; ?>
+</section>
+
 <div id="lb"><button class="x">✕ Close</button><button class="nav prev">‹</button><button class="nav next">›</button><div class="box"><div class="media" id="lbm"></div><div class="info" id="lbi"></div></div></div>
 <div class="toast" id="toast"></div>
 
@@ -634,7 +796,39 @@ function tab(t) {
   history.replaceState(null, '', '#' + t);
 }
 $$('.tabs button').forEach(b => b.onclick = () => tab(b.dataset.t));
-if (['#pinterest', '#instagram'].includes(location.hash)) tab(location.hash.slice(1));
+if (['#pinterest', '#instagram', '#activity'].includes(location.hash)) tab(location.hash.slice(1));
+
+// ---------- move a stale plan forward: same pins/posts, starting tomorrow ----------
+const TOMORROW = '<?= $tomorrow ?>';
+$$('[data-roll]').forEach(b => b.onclick = () => {
+  const ig = b.dataset.roll === 'ig', f = $(ig ? '#igmake' : '#gen'); if (!f) return;
+  tab(ig ? 'instagram' : 'pinterest'); f.querySelector('[name=start]').value = TOMORROW;
+  const nv = f.querySelector('[name=novideo]'); if (nv) nv.checked = true;
+  f.scrollIntoView({block: 'center'}); f.requestSubmit();
+});
+
+// ---------- your name (for the Activity tab) ----------
+const NAMEKEY = 'publisher-name';
+function setName(n) {
+  n = (n || '').trim().slice(0, 40);
+  if (n) { localStorage.setItem(NAMEKEY, n); document.cookie = 'pubname=' + encodeURIComponent(n) + ';path=/;max-age=31536000;SameSite=Lax'; }
+  const w = $('#whoami'); w.hidden = !n; w.textContent = '👤 ' + n;
+  $('#namebar').hidden = !!n || sessionStorage.getItem('publisher-name-later') === '1';
+}
+setName(localStorage.getItem(NAMEKEY));
+$('#nameform').onsubmit = e => { e.preventDefault(); setName($('#nameinput').value); };
+$('#namelater').onclick = () => { sessionStorage.setItem('publisher-name-later', '1'); $('#namebar').hidden = true; };
+$('#whoami').onclick = () => { $('#nameinput').value = localStorage.getItem(NAMEKEY) || ''; sessionStorage.removeItem('publisher-name-later'); $('#namebar').hidden = false; $('#nameinput').focus(); };
+
+// ---------- activity filters ----------
+if ($('#actwho')) {
+  let aw = 'all';
+  const af = () => { let n = 0; const who = $('#actwho').value;
+    $$('.acttable tbody tr').forEach(r => { const show = (!who || r.dataset.who === who) && (aw === 'all' || r.dataset.day === TODAY); r.hidden = !show; n += show; });
+    if ($('#actempty')) $('#actempty').hidden = n > 0; };
+  $('#actwho').onchange = af;
+  $$('[data-aw]').forEach(b => b.onclick = () => { aw = b.dataset.aw; $$('[data-aw]').forEach(x => x.classList.toggle('on', x === b)); af(); });
+}
 $$('[data-go]').forEach(el => el.onclick = () => { tab(el.dataset.go); scrollTo(0, 0); });
 
 // ---------- shared calendar / grid ----------
@@ -805,15 +999,21 @@ document.addEventListener('keydown', e => { if (!cur) return; if (e.key === 'Esc
 let toastT; function toast(t) { const el = $('#toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => el.style.display = 'none', 1600); }
 
 // ---------- buttons that run the python tools ----------
+const FRIENDLY = 'Something went wrong on this computer. Reload the page and try once more. If it happens again, open Details and send that text to whoever looks after this page.';
 async function run(action, body, box, btn, label, secs) {
   btn.disabled = true; const old = btn.textContent; btn.textContent = label;
   box.className = 'result run'; box.innerHTML = 'Working… <div class="bar-p"><i></i></div>';
   const bar = box.querySelector('i'); let t = 0; const tick = setInterval(() => { t++; bar.style.width = Math.min(95, t / secs * 100) + '%'; }, 1000);
-  try { const r = await fetch('?action=' + action, {method: 'POST', body}); return await r.json(); }
+  let r;
+  try { r = await fetch('?action=' + action, {method: 'POST', body}); }
   catch (err) { return {ok: false, log: String(err), hint: 'The page could not reach Laragon. Is it running?'}; }
+  const raw = await r.text();
+  try { return JSON.parse(raw); }
+  catch (err) { return {ok: false, log: 'HTTP ' + r.status + '\n' + raw.replace(/<[^>]+>/g, '').trim().slice(0, 2000), hint: FRIENDLY}; }
   finally { clearInterval(tick); btn.disabled = false; btn.textContent = old; }
 }
 function show(box, ok, msg, j) {
+  if (!ok && !j.hint && !(j.problems && j.problems.length)) j = Object.assign({}, j, {hint: FRIENDLY});
   box.className = 'result ' + (ok ? 'ok' : 'bad');
   box.innerHTML = esc(msg) + (j.problems && j.problems.length ? '<ul style="margin:6px 0">' + j.problems.map(p => '<li>' + esc(p) + '</li>').join('') + '</ul>' : '') + (j.hint ? '<b>' + esc(j.hint) + '</b>' : '') + (j.log ? `<details><summary>Details</summary><pre>${esc(j.log)}</pre></details>` : '');
 }
@@ -868,6 +1068,133 @@ if ($('#igmake')) {
   };
   $('#igchk').onclick = e => igcheck(false, e.target); $('#igchkurls').onclick = e => igcheck(true, e.target);
 }
+</script>
+<script>
+// ---------- ES / EN switch: translates the page's own labels, never the pins' or posts' text ----------
+(() => {
+const ES = {
+  // header, tabs, help
+  'Publisher · Editorial Cuentos con Valores': 'Publicador · Editorial Cuentos con Valores',
+  'Madrid time · only on this computer': 'hora de Madrid · solo en este ordenador',
+  'Overview': 'Resumen', '⬇ Export everything': '⬇ Exportar todo', '? Help': '? Ayuda',
+  'How to use this page': 'Cómo usar esta página',
+  'shows what goes out today and over the next 7 days, on Pinterest and Instagram. Click any line to see the post large.': 'muestra lo que sale hoy y en los próximos 7 días, en Pinterest e Instagram. Haz clic en una línea para verla en grande.',
+  'shows every pin. Switch between': 'muestra todos los pines. Cambia entre',
+  ', filter by date or board, or search a book. The 3 steps at the top make the pins, check them, and download the files for Pinterest.': ', filtra por fecha o tablero, o busca un libro. Los 3 pasos de arriba crean los pines, los revisan y descargan los archivos para Pinterest.',
+  'shows every reel 🎬, post 🖼 and story ⏱. Use': 'muestra cada reel 🎬, publicación 🖼 e historia ⏱. Usa',
+  'to paste the text, hashtags included, into Instagram or Metricool.': 'para pegar el texto, con hashtags, en Instagram o Metricool.',
+  'In the large view, use the ← → keys to move to the next post and Esc to close.': 'En la vista grande, usa las teclas ← → para pasar a la siguiente y Esc para cerrar.',
+  'Nothing here publishes anything. Posts only go out once the files are uploaded to Pinterest or the plan is loaded in Metricool.': 'Nada de aquí publica nada. Solo se publica cuando los archivos se suben a Pinterest o el plan se carga en Metricool.',
+  // overview
+  'What goes out today and over the next 7 days, on both channels. Click any line to see the post large. Times are Madrid time.': 'Lo que sale hoy y en los próximos 7 días, en los dos canales. Haz clic en una línea para verla en grande. Horas de Madrid.',
+  'go out today': 'salen hoy', 'go live today': 'salen hoy', 'Pinterest pins this week': 'pines de Pinterest esta semana', 'Instagram posts this week': 'publicaciones de Instagram esta semana',
+  '✔ Ready': '✔ Listo', 'Check again': 'Revisar otra vez', '✖ Problems': '✖ Problemas', 'not checked yet': 'aún sin revisar',
+  'last full check': 'última revisión completa', 'last quick check': 'última revisión rápida', 'links opened': 'enlaces abiertos',
+  'pins changed since': 'los pines cambiaron después', 'posts changed since': 'las publicaciones cambiaron después',
+  'Problems found in the last check:': 'Problemas en la última revisión:',
+  '🖨 Weekly plan': '🖨 Plan semanal', 'Both channels': 'Los dos canales', 'Pinterest only': 'Solo Pinterest', 'Instagram only': 'Solo Instagram',
+  'Today': 'Hoy', 'Tomorrow': 'Mañana', 'Week of': 'Semana del', 'Times are Madrid time': 'Horas de Madrid',
+  // pinterest tab
+  'Every pin the editorial will publish on Pinterest, with its picture, text, board and date. Click any pin to see it large. When you\'re happy, download the files and upload them in Pinterest (Settings → Bulk create Pins).': 'Todos los pines que la editorial publicará en Pinterest, con imagen, texto, tablero y fecha. Haz clic en un pin para verlo en grande. Cuando esté bien, descarga los archivos y súbelos en Pinterest (Configuración → Crear pines en bloque).',
+  'pins in total': 'pines en total', 'scheduled, next 4 weeks': 'programados, próximas 4 semanas', 'January batch': 'lote de enero', 'boards': 'tableros',
+  'pins last made': 'pines creados por última vez', 'never': 'nunca', 'every pin has a picture and link': 'todos los pines tienen imagen y enlace',
+  'pins missing a picture or link (click)': 'pines sin imagen o enlace (clic)',
+  'What to do': 'Qué hacer', 'Make the pins': 'Crear los pines', 'Check them': 'Revisarlos', 'Download and upload to Pinterest': 'Descargar y subir a Pinterest',
+  'Builds every pin picture and the upload files from the book catalogue. Takes about 10–30 seconds and replaces the current pins.': 'Crea las imágenes de los pines y los archivos de subida a partir del catálogo. Tarda unos 10–30 segundos y sustituye los pines actuales.',
+  'First scheduled day': 'Primer día programado', 'Also make the January batch': 'Crear también el lote de enero',
+  'Advanced: where the pictures are hosted': 'Avanzado: dónde están alojadas las imágenes',
+  '▶ Make pins': '▶ Crear pines', 'Making pins…': 'Creando pines…',
+  'Checks the files against Pinterest\'s rules (titles, text length, dates). The full check also opens every picture and shop link.': 'Revisa los archivos con las reglas de Pinterest (títulos, longitud, fechas). La revisión completa también abre cada imagen y enlace de la tienda.',
+  '✓ Quick check': '✓ Revisión rápida', 'Full check (1–2 min)': 'Revisión completa (1–2 min)', 'Full check (about 1 min)': 'Revisión completa (aprox. 1 min)', 'Checking…': 'Revisando…', 'Working…': 'Trabajando…',
+  'Don\'t open and save these files in Excel: it breaks the accents.': 'No abras ni guardes estos archivos en Excel: rompe los acentos.',
+  'not made yet': 'aún no creado', 'All pins': 'Todos los pines', 'Pins': 'Pines', 'No pins yet.': 'Aún no hay pines.',
+  'Search a book or word…': 'Busca un libro o palabra…', 'All dates': 'Todas las fechas', 'This week': 'Esta semana', 'January': 'Enero',
+  'Missing picture or link': 'Sin imagen o enlace', 'All boards': 'Todos los tableros', 'Calendar': 'Calendario', 'Grid': 'Cuadrícula',
+  'Launch pins': 'Pines de lanzamiento', 'Next 4 weeks': 'Próximas 4 semanas', 'Everything': 'Todo',
+  'Goes live on upload': 'Sale al subirlo', 'No picture': 'Sin imagen', 'No link': 'Sin enlace', 'No shop link': 'Sin enlace a la tienda',
+  'Search words': 'Palabras de búsqueda', 'Section': 'Sección', 'Board': 'Tablero',
+  'Upload first. No date, so they go live as soon as you upload.': 'Súbelo primero. Sin fecha, así que salen en cuanto lo subes.',
+  'Upload second. Pinterest publishes each pin on its date.': 'Súbelo después. Pinterest publica cada pin en su fecha.',
+  'Bedtime and Día de la Paz pins, 6–28 Jan. Upload in early January.': 'Pines de la hora de dormir y del Día de la Paz, 6–28 ene. Súbelo a principios de enero.',
+  'Launch pins and the next 4 weeks in one file (no January).': 'Pines de lanzamiento y las próximas 4 semanas en un archivo (sin enero).',
+  'One line per post: date, type, book, file, caption, link. Opens in Excel (view only, don\'t save).': 'Una línea por publicación: fecha, tipo, libro, archivo, texto, enlace. Se abre en Excel (solo para ver, no guardar).',
+  'The same posts in Metricool\'s format, for scheduling.': 'Las mismas publicaciones en el formato de Metricool, para programarlas.',
+  'What this page reads. For the tools, not for people.': 'Lo que lee esta página. Para las herramientas, no para personas.',
+  'The Instagram publisher\'s own day-by-day preview.': 'La vista previa día a día del publicador de Instagram.',
+  'Open ↗': 'Abrir ↗', '= short video': '= vídeo corto', '= picture in the feed': '= imagen en el feed', '= vertical picture, gone after 24 h': '= imagen vertical, desaparece a las 24 h',
+  'Download this file for Pinterest bulk upload': 'Descarga este archivo para la subida en bloque a Pinterest',
+  'Builds the reels, posts, stories and captions from the book catalogue, and the 4-week plan. With videos it takes about 5 minutes; you can keep using the page meanwhile. It replaces the current posts.': 'Crea los reels, publicaciones, historias y textos a partir del catálogo, y el plan de 4 semanas. Con vídeos tarda unos 5 minutos; puedes seguir usando la página mientras tanto. Sustituye las publicaciones actuales.',
+  'Checks every post: its picture or video is there, captions have at most 5 hashtags and fit Instagram\'s limit, and no date has passed. The full check also opens every file address and shop link online.': 'Revisa cada publicación: que tenga su imagen o vídeo, que el texto tenga como máximo 5 hashtags y quepa en el límite de Instagram, y que ninguna fecha haya pasado. La revisión completa también abre cada archivo y enlace de la tienda en línea.',
+  'Reels, posts and stories with their caption and date. Click any one to see it large (reels play). Red striped boxes are pictures or videos that haven\'t been made yet.': 'Reels, publicaciones e historias con su texto y fecha. Haz clic en una para verla en grande (los reels se reproducen). Los recuadros rayados en rojo son imágenes o vídeos que aún no se han creado.',
+  'Launch pins: no date, they go live as soon as the file is uploaded': 'Pines de lanzamiento: sin fecha, salen en cuanto se sube el archivo',
+  'No date: posts for today (any time) and reserve posts': 'Sin fecha: publicaciones para hoy (a cualquier hora) y de reserva',
+  'Activity': 'Actividad', 'Everyone': 'Todos', 'things done today': 'acciones hoy', 'people today': 'personas hoy', 'in the log': 'en el registro',
+  '⬇ Download the log (CSV)': '⬇ Descargar el registro (CSV)', 'Nothing logged yet.': 'Aún no hay nada registrado.', 'When': 'Cuándo', 'Who': 'Quién', 'What': 'Qué', 'Result': 'Resultado',
+  '✔ OK': '✔ OK', 'Your name': 'Tu nombre', 'Save': 'Guardar', 'Not now': 'Ahora no', 'e.g. Ana': 'p. ej. Ana', 'Change your name': 'Cambiar tu nombre',
+  'so the Activity tab shows who made, checked or downloaded what. It stays in this browser.': 'para que la pestaña Actividad muestre quién creó, revisó o descargó qué. Se guarda en este navegador.',
+  'Everything done on this page: who made, checked, downloaded or exported what, and when. Newest first. Times are Madrid time. Copying text isn\'t logged.': 'Todo lo hecho en esta página: quién creó, revisó, descargó o exportó qué, y cuándo. Lo más reciente primero. Horas de Madrid. Copiar texto no se registra.',
+  'Making, checking, downloading and exporting show up here, with the name of whoever did it.': 'Aquí aparecen las creaciones, revisiones, descargas y exportaciones, con el nombre de quien lo hizo.',
+  'Made the pins': 'Pines creados', 'from': 'desde', ', with the January batch': ', con el lote de enero', 'Started making the Instagram posts': 'Empezó a crear las publicaciones de Instagram', ', with videos': ', con vídeos',
+  'Pinterest quick check': 'Revisión rápida de Pinterest', 'Pinterest full check': 'Revisión completa de Pinterest', 'Instagram quick check': 'Revisión rápida de Instagram', 'Instagram full check': 'Revisión completa de Instagram',
+  'Downloaded': 'Descargó', 'Exported everything (zip)': 'Exportó todo (zip)', 'Opened the weekly plan': 'Abrió el plan semanal', 'The whole log as a spreadsheet': 'Todo el registro como hoja de cálculo',
+  'Who did what on this page, and when': 'Quién hizo qué en esta página, y cuándo',
+  '⚠ Some dates have already passed.': '⚠ Algunas fechas ya han pasado.', 'Nothing is live yet, so move the plan to start tomorrow: same pins and posts, same order, new dates.': 'Aún no hay nada publicado, así que mueve el plan para empezar mañana: mismos pines y publicaciones, mismo orden, fechas nuevas.',
+  '▶ Move the pins to start tomorrow': '▶ Mover los pines para empezar mañana', '▶ Move the Instagram plan to start tomorrow': '▶ Mover el plan de Instagram para empezar mañana',
+  'pins are dated before now, and Pinterest refuses those.': 'pines tienen fecha pasada, y Pinterest los rechaza.', 'pin is dated before now, and Pinterest refuses those.': 'pin tiene fecha pasada, y Pinterest lo rechaza.',
+  'Instagram posts are dated before now.': 'publicaciones de Instagram tienen fecha pasada.', 'Instagram post is dated before now.': 'publicación de Instagram tiene fecha pasada.',
+  // instagram tab
+  'Make the posts': 'Crear las publicaciones', 'First day of the plan': 'Primer día del plan', 'Keep the reels already made (fast)': 'Mantener los reels ya creados (rápido)',
+  'Advanced: where the files will be online': 'Avanzado: dónde estarán los archivos en línea', '▶ Make posts': '▶ Crear publicaciones', 'Last made:': 'Creado por última vez:',
+  'Download the plan': 'Descargar el plan', 'For loading into Metricool or checking by hand. Nothing here publishes anything.': 'Para cargar en Metricool o revisar a mano. Nada de aquí publica nada.',
+  'Plan as a spreadsheet': 'Plan en hoja de cálculo', 'Plan for Metricool': 'Plan para Metricool', 'Plan as data': 'Plan como datos', 'Preview page': 'Página de vista previa',
+  'The plan': 'El plan', 'All posts': 'Todas las publicaciones', 'reels': 'reels', 'posts': 'publicaciones', 'stories': 'historias', 'pins': 'pines',
+  'in reserve (no date)': 'en reserva (sin fecha)', 'media missing (click to see)': 'faltan archivos (clic para ver)', 'all media ready': 'todos los archivos listos',
+  'All types': 'Todos los tipos', '🎬 Reels': '🎬 Reels', '🖼 Posts': '🖼 Publicaciones', '⏱ Stories': '⏱ Historias', 'Reserve': 'Reserva', 'Reserve (no date)': 'Reserva (sin fecha)', 'No date': 'Sin fecha', 'Media missing': 'Faltan archivos',
+  'Post': 'Publicación', 'Story': 'Historia', 'post': 'publicación',
+  // lightbox, copy, empty states
+  '✕ Close': '✕ Cerrar', 'Copy title': 'Copiar título', 'Copy description': 'Copiar descripción', 'Copy link': 'Copiar enlace', 'Copy caption': 'Copiar texto',
+  'Copy caption (with hashtags)': 'Copiar texto (con hashtags)', 'Copy hashtags only': 'Copiar solo hashtags', 'Open link': 'Abrir enlace', 'Open shop page': 'Abrir página de la tienda',
+  'Title copied': 'Título copiado', 'Description copied': 'Descripción copiada', 'Link copied': 'Enlace copiado', 'Caption copied (with hashtags)': 'Texto copiado (con hashtags)',
+  'Hashtags copied': 'Hashtags copiados', 'Copied': 'Copiado', 'Nothing to copy': 'Nada que copiar',
+  'Nothing matches these filters.': 'Nada coincide con estos filtros.', 'Show everything': 'Mostrar todo', 'Showing': 'Mostrando', 'of': 'de', '⚠ Picture missing': '⚠ Falta la imagen', 'no file': 'sin archivo', 'Python was not found.': 'No se encuentra Python.',
+  'Stories have no caption.': 'Las historias no llevan texto.', 'The link goes on the story as a link sticker.': 'El enlace va en la historia como sticker de enlace.',
+  // results and errors
+  '✔ Pins made. Reloading the page…': '✔ Pines creados. Recargando la página…', '✖ The pins could not be made.': '✖ No se pudieron crear los pines.',
+  '✔ Ready for Pinterest bulk upload.': '✔ Listo para la subida en bloque a Pinterest.', '✖ Not ready yet. Problems found:': '✖ Aún no está listo. Problemas encontrados:',
+  '✖ The posts could not be made.': '✖ No se pudieron crear las publicaciones.', '✖ Could not start.': '✖ No se pudo empezar.', 'Details': 'Detalles',
+  'The page could not reach Laragon. Is it running?': 'La página no llega a Laragon. ¿Está encendido?',
+  'Something went wrong on this computer. Reload the page and try once more. If it happens again, open Details and send that text to whoever looks after this page.': 'Algo falló en este ordenador. Recarga la página e inténtalo otra vez. Si se repite, abre Detalles y envía ese texto a quien mantiene esta página.',
+  'Make all pins again? This replaces the current pictures and upload files.': '¿Crear todos los pines otra vez? Sustituye las imágenes y archivos de subida actuales.',
+  // weekdays and months (dates written by the page)
+  'Monday': 'lunes', 'Tuesday': 'martes', 'Wednesday': 'miércoles', 'Thursday': 'jueves', 'Friday': 'viernes', 'Saturday': 'sábado', 'Sunday': 'domingo',
+  'Mon': 'lun', 'Tue': 'mar', 'Wed': 'mié', 'Thu': 'jue', 'Fri': 'vie', 'Sat': 'sáb', 'Sun': 'dom',
+  'December': 'diciembre', 'Dec': 'dic', 'Jan': 'ene', 'Feb': 'feb', 'today': 'hoy',
+};
+const keys = Object.keys(ES).sort((a, b) => b.length - a.length);
+const rx = new RegExp(keys.map(k => (/^\w/.test(k) ? '\\b' : '') + k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + (/\w$/.test(k) ? '\\b' : '')).join('|'), 'g');
+const PAT = [[/✔ All (\d+) posts look ready/g, '✔ Las $1 publicaciones están listas'], [/, (\d+) links opened/g, ', $1 enlaces abiertos'],
+  [/✔ Posts made\./g, '✔ Publicaciones creadas.'], [/Reloading the page…/g, 'Recargando la página…']];
+const tr = s => { if (s.trim() === 'and') return s.replace('and', 'y'); for (const [r, t] of PAT) s = s.replace(r, t); return s.replace(rx, m => ES[m] ?? m); };
+const SKIP = 'script,style,pre,code,textarea,.txt,.t,.tx,.hashes,.when b,#lbi h3,[data-noi18n]';
+const isEs = () => localStorage.getItem('publisher-lang') === 'es';
+function walk(root) {
+  if (root.nodeType === 3) { const p = root.parentElement; if (p && !p.closest(SKIP)) { const t = tr(root.nodeValue); if (t !== root.nodeValue) root.nodeValue = t; } return; }
+  if (root.nodeType !== 1 || root.closest(SKIP)) return;
+  for (const a of ['title', 'placeholder']) if (root.hasAttribute(a)) { const t = tr(root.getAttribute(a)); if (t !== root.getAttribute(a)) root.setAttribute(a, t); }
+  for (const c of [...root.childNodes]) walk(c);
+}
+const btn = document.createElement('button');
+btn.className = 'btn small'; btn.id = 'langbtn'; btn.setAttribute('data-noi18n', '');
+btn.textContent = isEs() ? 'EN' : 'ES'; btn.title = isEs() ? 'Show this page in English' : 'Ver esta página en español';
+btn.onclick = () => { localStorage.setItem('publisher-lang', isEs() ? 'en' : 'es'); location.reload(); };
+document.querySelector('header').insertBefore(btn, document.getElementById('helpbtn'));
+if (!isEs()) return;
+document.documentElement.lang = 'es';
+const _confirm = window.confirm.bind(window); window.confirm = m => _confirm(tr(String(m)));
+walk(document.body);
+new MutationObserver(ms => { for (const m of ms) { if (m.type === 'characterData') walk(m.target); else m.addedNodes.forEach(walk); } })
+  .observe(document.body, {childList: true, subtree: true, characterData: true});
+})();
 </script>
 </body>
 </html>
