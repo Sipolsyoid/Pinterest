@@ -1,0 +1,62 @@
+# User guide
+
+This guide is for the people who use the publisher dashboard. Nothing here needs technical knowledge, and nothing on the dashboard publishes anything: pins go out only when the files are uploaded to Pinterest, and Instagram posts only when the plan is loaded in Metricool.
+
+Open **http://localhost/pinterest/publisher-dashboard/** on the office computer (Laragon must be running: *Start All*). The dashboard only answers that computer.
+
+The first time you open it, a bar at the top asks for **your name**. Write it and click *Save*: everything you do is then logged with your name in the **Activity** tab (it stays in that browser; click 👤 at the top to change it). *Not now* hides the bar until the browser is closed.
+
+At the top: **ES / EN** switches the page to Spanish or English, **◐** switches light or dark, **? Help** shows a short guide, **⬇ Export everything** downloads one zip with all the files.
+
+---
+
+## Every morning (2 minutes)
+
+1. Open the dashboard. The **Overview** shows what goes out today and over the next 7 days.
+2. If a yellow **⚠ Some dates have already passed** box is there, press **Move the pins / the Instagram plan to start tomorrow**. It keeps the same pins and posts in the same order and only changes the dates. (Until the Pinterest account is set up, the first dates pass every day.)
+3. Press **🩺 Self-test**. All green (**PASS**) means everything is ready. Anything else says what to do on the line below it.
+4. Need it on paper? **🖨 Weekly plan** gives one A4 page with the next 7 days: ★ marks the 4 lead books, 🎁 the Christmas and Reyes gift pins.
+
+---
+
+## Overview
+
+- **Go out today**, **Pinterest pins this week**, **Instagram posts this week**, and the last check of each channel (**✔ Ready**, **Check again** if something changed since, or **✖ Problems**). Click a stat to open its tab.
+- The list of the next 7 days: click any line to see the post large.
+- **Books: what's planned for each one** (click to open): for each book, its pins and Instagram posts and the next date on each channel; ★ books first. Click a book to see its pins.
+
+## Pinterest
+
+Three steps at the top:
+
+1. **Make the pins**: rebuilds every pin picture and upload file from the book catalogue (about 30 seconds). It asks before replacing anything.
+2. **Check them**: *Quick check* (a few seconds) looks at Pinterest's rules; *Full check* (1–2 minutes) also opens every picture and shop link.
+3. **Download** the upload files: *Launch pins* first, then *Next 4 weeks*; the *January batch* in early January. Don't open and save them in Excel: it breaks the accents.
+
+Below: every pin as a **Calendar** or a **Grid**, with filters (today, this week, January, by board, search). Click a pin for the large view with **Copy title / description / link**.
+
+## Instagram
+
+The same three steps: **Make the posts** (tick *Keep the reels already made* to finish in seconds), **Check them**, **Download the plan** (spreadsheet, Metricool file). Each reel 🎬, post 🖼 and story ⏱ has **Copy caption** (with hashtags), **Copy hashtags only** and **Copy link**, ready to paste into Instagram or Metricool.
+
+## Activity
+
+Everything done on the dashboard, newest first: who made, checked, moved, downloaded or exported what, and when. Filter by person or today; **Download the log (CSV)**. Copying text isn't logged.
+
+---
+
+## Keyboard
+
+**Tab** moves between pins, posts, books and buttons; **Enter** opens; in the large view **← →** go to the previous / next and **Esc** closes.
+
+## When something goes wrong
+
+| What you see | What to do |
+|---|---|
+| The page doesn't open | Start Laragon (*Start All*) |
+| ⚠ Some dates have already passed | Press the *Move … to start tomorrow* button |
+| Full check: pictures don't open (404) | The newest pictures aren't on GitHub yet: commit and push, then check again |
+| "Python was not found" / "needs the image library" | Ask whoever looks after the computer; the self-test says what to install |
+| Not sure what's wrong | Press **🩺 Self-test** and follow the line under anything that isn't PASS |
+
+What changed and when is in **changes.md**.

@@ -17,6 +17,7 @@ The newest week first. Each line is something the team will notice on the dashbo
 - **Dark mode**, like the Influencer monitor: the page follows the computer's light or dark setting; the **◐** button at the top switches it for that browser.
 - **Works with the keyboard and screen readers:** Tab reaches every pin, post, book and stat, Enter opens it, Esc closes the large view and goes back to where you were; every picture says which pin or post it is.
 - **Weekly plan marks what matters:** ★ next to the 4 lead books (11 of this week's 35 posts) and a 🎁 tag on Christmas and Reyes gift pins; the footer says who prepared it. Still one A4 page.
+- **user-guide.md** for the team, with a 2-minute morning routine: open the dashboard, move the dates if the ⚠ box asks, press Self-test.
 - **Clearer errors:** when something fails, the message always says what to do next.
 
 **Wednesday 9 December:** the dashboard got its Overview, the Make / Check / Download steps on both tabs, the calendar and grid views with filters, the big preview with copy buttons, the help panel, the phone layout, **⬇ Export everything** (one zip) and the printable weekly plan. Instagram pictures and videos (145 files, 82 MB) went online on GitHub, so scheduling tools can fetch them; full check: 106 posts, 249 links open.
