@@ -264,6 +264,19 @@ class SimpleZip {
         return $this->data . $this->dir . pack('VvvvvVVv', 0x06054b50, 0, 0, $this->n, $this->n, strlen($this->dir), strlen($this->data), 0);
     }
 }
+if ($action === 'selftest' && $_SERVER['REQUEST_METHOD'] === 'POST') {   // selftest.py: checks everything, only reads
+    local_only();
+    header('Content-Type: application/json; charset=utf-8');
+    @set_time_limit(300);
+    $st = $HERE . DIRECTORY_SEPARATOR . 'selftest.py';
+    if (!is_file($st)) { echo json_encode(['ok' => false, 'hint' => 'selftest.py is missing in ' . $HERE]); exit; }
+    $args = [$st]; if (!empty($_POST['online'])) $args[] = '--online';
+    $res = run_python($HERE, $args);
+    $lines = array_values(array_filter(array_map('rtrim', explode("\n", str_replace("\r", '', $res['log']))), fn($l) => preg_match('/^(PASS|WARN|FAIL) |^\s+-> |passed, /', $l)));
+    $sum = preg_match('/(\d+) passed, (\d+) to look at, (\d+) failed/', $res['log'], $m) ? [(int)$m[1], (int)$m[2], (int)$m[3]] : null;
+    act('Self-test' . (!empty($_POST['online']) ? ' (online)' : '') . ($sum ? ": $sum[0] passed, $sum[1] to look at, $sum[2] failed" : ''), $sum ? $sum[2] === 0 : false);
+    echo json_encode(['ok' => $sum !== null && $sum[2] === 0, 'lines' => $lines, 'sum' => $sum, 'log' => $sum ? '' : $res['log'], 'hint' => $sum ? '' : $res['hint']]); exit;
+}
 if ($action === 'activity_csv') {
     local_only();
     header('Content-Type: text/csv; charset=utf-8');
@@ -358,6 +371,18 @@ $stale = $last && $genAt && $genAt > $last['at'];      // pins were made again a
 $lastIg = is_file(LASTCHECK_IG) ? json_decode((string)file_get_contents(LASTCHECK_IG), true) : null;
 $staleIg = $lastIg && $igMadeAt && $igMadeAt > $lastIg['at'];
 $nowM = date('Y-m-d\TH:i'); $tomorrow = date('Y-m-d', strtotime('+1 day'));
+// ---------- books: what's planned for each one (★ books first), like "Influencers per book" in the Influencer monitor ----------
+$bookRows = [];
+$cfgBooks = is_file("$PIN/pins_config.json") ? (json_decode((string)file_get_contents("$PIN/pins_config.json"), true)['books'] ?? []) : [];
+foreach ($cfgBooks as $bt => $bc) {
+    $low = mb_strtolower($bt);
+    $bp = array_values(array_filter($pins, fn($p) => str_contains(mb_strtolower($p['title']), $low)));
+    $bi = array_values(array_filter($ig, fn($p) => mb_strtolower($p['book']) === $low));
+    $next = function (array $list) use ($nowM) { $d = array_filter(array_map(fn($p) => $p['when'], $list), fn($w) => $w && $w >= $nowM); sort($d); return $d[0] ?? null; };
+    $bookRows[] = ['title' => $bt, 'star' => $bc['star'] ?? null, 'pins' => count($bp), 'launch' => count(array_filter($bp, fn($p) => !$p['when'])),
+        'nextPin' => $next($bp), 'ig' => count($bi), 'reserve' => count(array_filter($bi, fn($p) => $p['state'] === 'backlog')), 'nextIg' => $next($bi)];
+}
+usort($bookRows, fn($a, $b) => [$a['star'] === null, $a['star'] ?? 0, $a['title']] <=> [$b['star'] === null, $b['star'] ?? 0, $b['title']]);
 $pastPins = count(array_filter($pins, fn($p) => $p['when'] && $p['when'] < $nowM));
 $pastIg = count(array_filter($ig, fn($p) => $p['when'] && $p['state'] === 'scheduled' && $p['when'] < $nowM));
 $todayPins = count(array_filter($pins, fn($p) => $p['batch'] === 'today' || substr((string)$p['when'], 0, 10) === $today));
@@ -451,6 +476,8 @@ body.ig{--acc:var(--ig)}
 header{background:#fff;border-bottom:1px solid var(--line);padding:12px 24px;display:flex;align-items:center;gap:20px;position:sticky;top:0;z-index:20;flex-wrap:wrap}
 header h1{font-size:18px;margin:0}header .sub{color:var(--muted);font-size:13px}
 .tabs{display:flex;gap:6px;margin-left:auto}.tabs button{border:2px solid var(--line);background:#fff;padding:8px 16px;border-radius:99px;font:inherit;font-weight:700;cursor:pointer;color:var(--muted)}
+.stline{font-family:Consolas,monospace;font-size:13px;white-space:pre-wrap;margin:1px 0}.stline.PASS{color:var(--ok)}.stline.WARN{color:#a86b00}.stline.FAIL{color:var(--bad);font-weight:700}.stline.fix{color:var(--ink)}
+.books{margin-top:18px}.books summary{cursor:pointer;display:flex;gap:10px;flex-wrap:wrap;align-items:baseline}.books table{margin-top:8px}.bookrow{cursor:pointer}.bookrow:hover td{background:#f7f7fa}.bookrow.none td{color:var(--bad)}
 .stale{border-left:4px solid #d08a00;background:#fff8e6;margin-bottom:16px}
 .tabs button[data-t=activity].on{background:var(--ink);border-color:var(--ink);color:#fff}
 .namebar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:16px;border-left:4px solid var(--ink)}.namebar form{display:flex;gap:6px;margin-left:auto}.namebar input{padding:6px 10px;border:2px solid var(--line);border-radius:8px;font:inherit}
@@ -568,6 +595,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px}
     <li><b>Pinterest</b> shows every pin. Switch between <b>Calendar</b> and <b>Grid</b>, filter by date or board, or search a book. The 3 steps at the top make the pins, check them, and download the files for Pinterest.</li>
     <li><b>Instagram</b> shows every reel 🎬, post 🖼 and story ⏱. Use <b>Copy caption</b> to paste the text, hashtags included, into Instagram or Metricool.</li>
     <li>In the large view, use the ← → keys to move to the next post and Esc to close.</li>
+    <li><b>Activity</b> shows who made, checked or downloaded what, and when. <b>🩺 Self-test</b> on the Overview checks everything in a few seconds.</li>
   </ol>
   <p class="when">Nothing here publishes anything. Posts only go out once the files are uploaded to Pinterest or the plan is loaded in Metricool.</p>
 </div>
@@ -600,10 +628,26 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px}
   <div class="result bad" style="display:block">Problems found in the last check:<ul style="margin:6px 0"><?php foreach ($last['problems'] as $pr) echo '<li>' . h($pr) . '</li>'; ?></ul></div>
   <?php endif; ?>
   <div class="filters" style="position:static">
-    <a class="btn small" href="?view=week" target="_blank" rel="noopener" title="A clean one-page summary of the next 7 days, ready to print or save as PDF" style="order:9;margin-left:auto">🖨 Weekly plan</a>
+    <button class="btn small" id="stbtn" style="order:8;margin-left:auto" title="Checks pins, Instagram, the catalogue and this page in about 5 seconds. Only reads.">🩺 Self-test</button>
+    <a class="btn small" href="?view=week" target="_blank" rel="noopener" title="A clean one-page summary of the next 7 days, ready to print or save as PDF" style="order:9">🖨 Weekly plan</a>
     <span class="grp"><button class="chip on" data-ov="">Both channels</button><button class="chip" data-ov="pin">Pinterest only</button><button class="chip" data-ov="ig">Instagram only</button></span>
   </div>
+  <div class="result" id="stres"></div>
   <div id="ovlist"></div>
+<?php if ($bookRows): $starRows = array_filter($bookRows, fn($r) => $r['star'] !== null); $empty = array_filter($bookRows, fn($r) => !$r['pins'] && !$r['ig']); ?>
+  <details class="card books" id="books">
+    <summary><b>Books: what's planned for each one</b> <span class="when"><?= count($bookRows) ?> books · ★ books: <?= array_sum(array_column($starRows, 'pins')) ?> pins, <?= array_sum(array_column($starRows, 'ig')) ?> Instagram posts<?= $empty ? ' · ' . count($empty) . ' with nothing planned' : '' ?></span></summary>
+    <p class="when">Click a book to see its pins. "Launch" pins go live as soon as the file is uploaded; Instagram "reserve" posts have no date yet.</p>
+    <table class="acttable"><thead><tr><th>Book</th><th>Pinterest pins</th><th>Next pin</th><th>Instagram</th><th>Next post</th></tr></thead><tbody>
+    <?php foreach ($bookRows as $r): $nd = fn($w) => $w ? date('D j M, H:i', strtotime($w)) : '–'; ?>
+      <tr class="bookrow<?= !$r['pins'] && !$r['ig'] ? ' none' : '' ?>" data-book="<?= h($r['title']) ?>" title="Show this book's pins">
+        <td data-noi18n><?= $r['star'] !== null ? '★ ' : '' ?><b><?= h($r['title']) ?></b></td>
+        <td><?= $r['pins'] ?><?= $r['launch'] ? ' <span class="when">(' . $r['launch'] . ' launch)</span>' : '' ?></td><td><?= h($nd($r['nextPin'])) ?></td>
+        <td><?= $r['ig'] ?><?= $r['reserve'] ? ' <span class="when">(' . $r['reserve'] . ' reserve)</span>' : '' ?></td><td><?= h($nd($r['nextIg'])) ?></td></tr>
+    <?php endforeach; ?>
+    </tbody></table>
+  </details>
+<?php endif; ?>
 </section>
 
 <section class="tab" id="pinterest">
@@ -806,6 +850,22 @@ $$('[data-roll]').forEach(b => b.onclick = () => {
   const nv = f.querySelector('[name=novideo]'); if (nv) nv.checked = true;
   f.scrollIntoView({block: 'center'}); f.requestSubmit();
 });
+
+// ---------- self-test ----------
+$('#stbtn').onclick = async e => {
+  const box = $('#stres'), j = await run('selftest', new FormData(), box, e.target, 'Testing…', 6);
+  if (!j.lines) { show(box, false, '✖ The self-test could not run.', j); return; }
+  box.className = 'result ' + (j.ok ? 'ok' : 'bad');
+  box.innerHTML = j.lines.map(l => `<div data-noi18n class="stline ${/^\s+->/.test(l) ? 'fix' : l.slice(0, 4)}">${esc(l)}</div>`).join('');
+};
+
+// ---------- books table: click a book to see its pins ----------
+$$('.bookrow').forEach(r => r.onclick = () => {
+  const q = $('#pq'); if (!q) return;
+  tab('pinterest'); q.value = r.dataset.book; q.dispatchEvent(new Event('input'));
+  q.scrollIntoView({block: 'start'});
+});
+const booksEl = $('#books'); if (booksEl) { booksEl.open = localStorage.getItem('publisher-books-open') === '1'; booksEl.ontoggle = () => localStorage.setItem('publisher-books-open', booksEl.open ? '1' : '0'); }
 
 // ---------- your name (for the Activity tab) ----------
 const NAMEKEY = 'publisher-name';
@@ -1142,6 +1202,12 @@ const ES = {
   '▶ Move the pins to start tomorrow': '▶ Mover los pines para empezar mañana', '▶ Move the Instagram plan to start tomorrow': '▶ Mover el plan de Instagram para empezar mañana',
   'pins are dated before now, and Pinterest refuses those.': 'pines tienen fecha pasada, y Pinterest los rechaza.', 'pin is dated before now, and Pinterest refuses those.': 'pin tiene fecha pasada, y Pinterest lo rechaza.',
   'Instagram posts are dated before now.': 'publicaciones de Instagram tienen fecha pasada.', 'Instagram post is dated before now.': 'publicación de Instagram tiene fecha pasada.',
+  '🩺 Self-test': '🩺 Autoprueba', 'Testing…': 'Probando…', '✖ The self-test could not run.': '✖ No se pudo hacer la autoprueba.',
+  'Checks pins, Instagram, the catalogue and this page in about 5 seconds. Only reads.': 'Revisa pines, Instagram, el catálogo y esta página en unos 5 segundos. Solo lee.',
+  'shows who made, checked or downloaded what, and when.': 'muestra quién creó, revisó o descargó qué, y cuándo.', 'on the Overview checks everything in a few seconds.': 'en el Resumen lo revisa todo en unos segundos.',
+  'Books: what\'s planned for each one': 'Libros: lo planificado para cada uno', 'Book': 'Libro', 'Pinterest pins': 'Pines de Pinterest', 'Next pin': 'Próximo pin', 'Next post': 'Próxima publicación',
+  'Click a book to see its pins. "Launch" pins go live as soon as the file is uploaded; Instagram "reserve" posts have no date yet.': 'Haz clic en un libro para ver sus pines. Los pines de "lanzamiento" salen en cuanto se sube el archivo; las publicaciones de "reserva" de Instagram aún no tienen fecha.',
+  'books': 'libros', '★ books:': 'libros ★:', 'Instagram posts': 'publicaciones de Instagram', 'with nothing planned': 'sin nada planificado', 'launch': 'lanzamiento', 'reserve': 'reserva', "Show this book's pins": 'Ver los pines de este libro',
   // instagram tab
   'Make the posts': 'Crear las publicaciones', 'First day of the plan': 'Primer día del plan', 'Keep the reels already made (fast)': 'Mantener los reels ya creados (rápido)',
   'Advanced: where the files will be online': 'Avanzado: dónde estarán los archivos en línea', '▶ Make posts': '▶ Crear publicaciones', 'Last made:': 'Creado por última vez:',

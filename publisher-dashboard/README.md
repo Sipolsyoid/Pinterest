@@ -11,9 +11,13 @@ It only runs on this computer, needs no login, and **never publishes anything**.
 
 The first time, a short "How to use this page" panel appears at the top. Close it with ✕ and bring it back with **? Help**.
 
-## The three tabs
+The first time on a computer, a bar asks for **your name**: type it and Save, so the Activity tab shows who did what. *Not now* hides it until the browser is closed. Click 👤 your name at the top to change it. **ES / EN** at the top switches the page between English and Spanish (the pins' and posts' own text stays as it is).
 
-**Overview**: what goes out today and over the next 7 days, on both channels, in one list. At the top: how many posts go out today, and the result and time of the last check. Click any line to see the post large.
+## The four tabs
+
+**Overview**: what goes out today and over the next 7 days, on both channels, in one list. At the top: how many posts go out today, and the result and time of the last Pinterest and Instagram checks. Click any line to see the post large.
+- If a date has already passed, a yellow ⚠ box offers **Move the pins / the Instagram plan to start tomorrow**: same pins and posts, same order, new dates.
+- **🩺 Self-test** checks everything in about 5 seconds (Python, catalogue, the upload files, the pictures, the Instagram plan, this page) and says what to do about anything that isn't right.
 
 **Pinterest**: every pin.
 - **1 Make the pins**: rebuilds all pin pictures and upload files from the book catalogue (about 30 seconds). It asks before replacing anything.
@@ -29,9 +33,11 @@ The first time, a short "How to use this page" panel appears at the top. Close i
 
 In the large view, the ← → keys move between posts and Esc closes it.
 
+**Activity**: everything done on this page, newest first: who made, checked, downloaded or exported what, and when. Filter by person or today; **Download the log (CSV)**. Copying text isn't logged. The log is kept in `publisher-dashboard\data\` on this computer and never goes to GitHub.
+
 **⬇ Export everything** (top right): one zip with all Pinterest upload files, the Instagram plan (spreadsheet, Metricool file, data) and a README.txt explaining each file. Handy for sending everything to someone in one go.
 
-**🖨 Weekly plan** (next to the tabs): one A4 page with the next 7 days of pins and posts, for anyone on the team. Print it or save it as PDF.
+**🖨 Weekly plan** (on the Overview): one A4 page with the next 7 days of pins and posts, for anyone on the team. Print it or save it as PDF.
 
 ## Where things come from
 
@@ -49,5 +55,6 @@ The pictures go online when the repo is pushed to GitHub. Run a **Full check** a
 - **The page doesn't open:** Laragon isn't running. Start it.
 - **"Python was not found":** the page uses Laragon's Python (`C:\laragon\bin\python\`). Install Python from python.org with "Add to PATH" ticked, then restart Laragon.
 - **"Python needs the image library":** in cmder, run `pip install pillow` (add `imageio-ffmpeg` for Instagram videos).
-- **A date is in the past:** make the pins or posts again with tomorrow as the first day.
+- **A date is in the past:** press **Move … to start tomorrow** on the Overview.
+- **Not sure what's wrong:** press **🩺 Self-test** on the Overview.
 - **Full check shows HTTP 404:** those files aren't on GitHub yet. Commit and push, then check again.

@@ -1,23 +1,28 @@
-# Demo 19:30 — Pinterest for Cuentos con Valores (5 min)
+# Demo — Pinterest + Instagram publisher for Cuentos con Valores (7 min)
 
-1. **Goal (30 s).** Pinterest brings parents and teachers in Spain to our shop: they search "cuentos con valores", "libros para bebés", "regalos de Navidad/Reyes", "recursos para primaria" and save pins for months.
+Open **http://localhost/pinterest/publisher-dashboard/** in the browser on this PC (Laragon running). Everything below is clicks, no commands.
 
-2. **One command builds everything (1 min).** In cmder:
-   `cd /d C:\laragon\www\pinterest && python pinterest-publisher\generate.py --start 2026-12-09 --january --media-base https://raw.githubusercontent.com/Sipolsyoid/Pinterest/main/pinterest-publisher/output/pins`
-   → 90 pins + 15 January pins in ~10 s. Open `pinterest-publisher\output\preview.jpg` (all pins in publishing order).
+1. **Goal (30 s).** Pinterest and Instagram bring parents and teachers in Spain to our shop. Pinterest pins are found by search ("cuentos con valores", "regalos de Navidad/Reyes", "recursos para primaria") and saved for months; Instagram keeps the books in front of followers.
 
-3. **What one pin contains (1 min).** Open `output\pins\barquito-navidad.jpg` and the matching row in `pins_today.csv`: Spanish title with search words, description, board, shop link with UTM tags (so we see Pinterest sales in shop analytics), publish date.
+2. **Made for the team (45 s).** The first time, the page asks for **your name**; the **Activity** tab then shows who made, checked, downloaded or exported what, and when (CSV download). **ES / EN** switches the whole page to Spanish. **? Help** opens a short guide.
 
-4. **Plan built into the CSV (1 min).**
-   - Today: 11 pins — the 4 ★ books + their Christmas gift pins + 3 gift round-ups by age.
-   - 9 Dec → 5 Jan: 79 pins, 2–3 a day at 09:00 / 14:00 / 20:30 Madrid. All Christmas gift pins out by 14 Dec; 3 "Regalos de Reyes" pins 27 Dec–2 Jan; teacher pins 2–5 Jan before school.
-   - January batch (`pins_enero.csv`, 15 pins): "read every night" bedtime pins 6–17 Jan, Día de la Paz (30 Jan) pins for teachers 18–28 Jan.
-   - Boards: bebés / infantil / primaria / by value (8 sections) / Regalos de Navidad / Recursos para docentes / Cuentos para dormir.
+3. **Overview tab (1 min).** One screen for both channels: how many pins and posts are planned, what goes out today and this week, and the last **Pinterest and Instagram** checks ("✔ Ready"). If a date has passed while we wait for the account, a ⚠ box offers **Move to start tomorrow**: same pins and posts, new dates. **🩺 Self-test** checks everything in 5 seconds: today **15 passed, 0 failed**.
 
-5. **Checked and ready (30 s).** `python pinterest-publisher\check.py --urls` → "OK: ready for Pinterest bulk upload" (format rules + every image and shop link opens). Images hosted free on GitHub.
+4. **Pinterest tab: Make → Check → Download (1.5 min).**
+   - **Make pins**: one click builds 109 pins (11 launch, 83 scheduled 11 Dec – 7 Jan, 15 in January) in ~10 s.
+   - **Check** / **Full check** (opens every picture and shop link: 214 today) → "Ready for Pinterest bulk upload".
+   - **Download** the CSVs: launch, scheduled, January, all.
+   - Calendar or grid, coloured by board; filters. Click a pin for a big preview with **Copy title / description / link**.
+   - Plan: Christmas gift pins out by 16 Dec; **Reyes Magos**: 3 gift round-ups (27 Dec, 30 Dec, 2 Jan) and a "Regalo de Reyes" pin for each ★ book on 3–5 Jan; teacher pins 2–5 Jan; bedtime pins 6–17 Jan; Día de la Paz pins 18–28 Jan. 2–3 a day at 09:00 / 14:00 / 20:30 Madrid.
 
-6. **Going live (30 s).** Needs only the business account (your decision on the email): Settings → Bulk create Pins → upload `pins_today.csv`, then `pins_scheduled.csv`. ~5 minutes.
+5. **Instagram tab: same 3 steps (1 min).** 106 posts (39 reels, 28 posts, 39 stories) from 11 Dec. **Check** confirms every file, 5 hashtags per caption, links with tracking. Reels / posts / stories badges, filters, **Copy caption / hashtags / link**. Pictures and videos are online on GitHub, so Metricool can fetch them.
 
-7. **Measure (30 s).** Weekly: impressions, saves, outbound clicks, shop visits from `utm_source=pinterest`. Plan in `plan-diciembre-enero.md`. Instagram publisher uses the same catalogue; calendars checked so the same book isn't pushed on both channels the same day (one deliberate overlap, 4 Jan).
+6. **For everyone (30 s).** **🖨 Weekly plan**: one A4 page with the next 7 days, to print or save as PDF. **⬇ Export everything**: one zip with all files. The page also fits a narrow window (it only answers this PC, by design).
 
-**Asks for the boss:** account email; OK that pins link to cuentosconvalor.es.
+7. **Going live (30 s).** Only blocker: the Pinterest business account (your decision on the email). Then Settings → Bulk create Pins → upload the launch and scheduled CSVs, ~5 minutes. Nothing is published until then.
+
+8. **Measure (30 s).** Weekly: impressions, saves, outbound clicks, shop visits from `utm_source=pinterest`. What changed each day is in `changes.md`.
+
+**Asks for the boss:** Pinterest account email; OK that pins link to cuentosconvalor.es.
+
+*Backup if the browser fails:* `python selftest.py --online` in cmder (C:\laragon\www\pinterest) gives the same result.

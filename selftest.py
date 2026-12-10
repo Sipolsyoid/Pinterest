@@ -1,0 +1,233 @@
+"""
+Self-test: checks the whole publisher in one go and says what is wrong in plain words.
+
+    cd /d C:\\laragon\\www\\pinterest && python selftest.py            (about 5 seconds)
+    cd /d C:\\laragon\\www\\pinterest && python selftest.py --online   (also opens every picture and link: 1-2 min)
+
+Run it before every commit. It only reads: nothing is made, changed, uploaded or published.
+Each line is PASS, WARN (works, but worth a look) or FAIL (something is broken), with what to do when not PASS.
+
+Checks:
+  python     the Python version and the picture library (Pillow)
+  catalogue  books.json, book_descriptions.json and a cover for every book in pins_config.json
+  pins       the 4 upload files: Pinterest's rules, dates not passed, titles not cut, every picture made
+  instagram  the plan (schedule.json): every picture/video in instagram/, 5 hashtags, links with tracking, dates
+  dashboard  the page's file, the activity log kept out of git, the page answers on http://localhost
+  online     (--online only) every pin picture, Instagram file and shop link opens
+"""
+
+import argparse
+import csv
+import glob
+import json
+import os
+import re
+import subprocess
+import sys
+import urllib.request
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+PIN = ROOT / "pinterest-publisher"
+PINOUT = PIN / "output"
+DASH = ROOT / "publisher-dashboard"
+RESULTS = []
+
+
+def say(status, area, what, fix=""):
+    RESULTS.append(status)
+    print(f"{status:<4}  {area:<9}  {what}" + (f"\n                 -> {fix}" if fix else ""), flush=True)
+
+
+def check(area, what, fn):
+    """Run one check; an error inside it is a FAIL with the error, never the end of the self-test."""
+    try:
+        fn()
+    except Exception as e:  # noqa: BLE001
+        say("FAIL", area, f"{what}: {type(e).__name__}: {e}")
+
+
+def read_csv(path):
+    with open(path, encoding="utf-8-sig", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def ig_dir():
+    for r in (ROOT, ROOT.parent / "cuentoconvalores"):
+        if (r / "instagram-publisher" / "output" / "schedule.json").is_file():
+            return r / "instagram-publisher" / "output"
+    return None
+
+
+# ---------- python ----------
+def python_version():
+    v = sys.version_info
+    ok = v >= (3, 9)
+    say("PASS" if ok else "FAIL", "python", f"Python {v.major}.{v.minor}.{v.micro}", "" if ok else "Install Python 3.9 or newer from python.org")
+
+
+def pillow():
+    try:
+        import PIL  # noqa: F401
+        say("PASS", "python", f"Pillow {PIL.__version__} (makes the pictures)")
+    except ImportError:
+        say("WARN", "python", "Pillow is not installed: the pins can't be made again", "In cmder: python -m pip install pillow")
+
+
+# ---------- catalogue ----------
+def catalogue():
+    books = json.load(open(ROOT / "books.json", encoding="utf-8"))["books"]
+    descs = json.load(open(ROOT / "book_descriptions.json", encoding="utf-8"))["books"]
+    say("PASS", "catalogue", f"{len(books)} books, {len(descs)} descriptions")
+
+
+def covers():
+    cfg = json.load(open(PIN / "pins_config.json", encoding="utf-8"))
+    have = {Path(p).stem.lower() for p in glob.glob(str(PIN / "covers" / "*.webp"))}
+    clean = lambda t: re.sub(r'[¿?¡!:,"]', "", t).replace("  ", " ").strip().lower()
+    missing = [t for t in cfg["books"] if clean(t) not in have]
+    if missing:
+        say("WARN", "catalogue", f"{len(missing)} books have no cover: {', '.join(missing[:4])}", "Put the cover (.webp) in pinterest-publisher\\covers")
+    else:
+        say("PASS", "catalogue", f"a cover for each of the {len(cfg['books'])} books")
+
+
+# ---------- pins ----------
+def pin_rules():
+    r = subprocess.run([sys.executable, str(PIN / "check.py")], capture_output=True, text=True, encoding="utf-8", errors="replace")
+    last = (r.stdout.strip().splitlines() or ["(no output)"])[-1]
+    if r.returncode == 0:
+        say("PASS", "pins", f"Pinterest's rules: {last}")
+    else:
+        probs = [l.strip() for l in r.stdout.splitlines() if ":" in l and "rows checked" not in l][:3]
+        fix = "Dates passed: press 'Move the pins to start tomorrow' on the dashboard" if "in the past" in r.stdout else "Open the dashboard, Pinterest tab, step 2 for the full list"
+        say("FAIL", "pins", "Pinterest's rules: " + "; ".join(probs or [last]), fix)
+
+
+def pin_rows():
+    files = {n: PINOUT / n for n in ("pins_today.csv", "pins_scheduled.csv", "pins.csv", "pins_enero.csv")}
+    counts = {n: len(read_csv(p)) for n, p in files.items() if p.is_file()}
+    say("PASS" if len(counts) == 4 else "WARN", "pins", ", ".join(f"{n} {c}" for n, c in counts.items()),
+        "" if len(counts) == 4 else "Make the pins on the dashboard with 'Also make the January batch' ticked")
+
+
+def pin_titles():
+    cut = [r["Title"] for n in ("pins.csv", "pins_enero.csv") if (PINOUT / n).is_file() for r in read_csv(PINOUT / n) if r["Title"].endswith("…")]
+    say("PASS" if not cut else "WARN", "pins", "no title cut off mid-word" if not cut else f"{len(cut)} titles end in '…': {cut[0][:60]}",
+        "" if not cut else "Make the pins again (generate.py shortens long titles cleanly)")
+
+
+def pin_pictures():
+    rows = [r for n in ("pins.csv", "pins_enero.csv") if (PINOUT / n).is_file() for r in read_csv(PINOUT / n)]
+    missing = [r["Media URL"].rsplit("/", 1)[-1] for r in rows if not (PINOUT / "pins" / r["Media URL"].rsplit("/", 1)[-1]).is_file()]
+    say("PASS" if not missing else "FAIL", "pins", f"all {len(rows)} pin pictures are in output\\pins" if not missing else f"{len(missing)} pictures missing: {missing[0]}",
+        "" if not missing else "Make the pins again on the dashboard")
+
+
+# ---------- instagram ----------
+def ig_plan():
+    d = ig_dir()
+    if not d:
+        say("WARN", "instagram", "no Instagram plan (schedule.json) found", "Make the posts on the dashboard, Instagram tab")
+        return
+    plan = json.load(open(d / "schedule.json", encoding="utf-8"))
+    media = ROOT / "instagram"
+    missing = [p["file"] for p in plan if not (media / p["file"]).is_file()]
+    tags = [p["id"] for p in plan if p.get("caption") and len(re.findall(r"#\w+", p["caption"])) > 5]
+    nolink = [p["id"] for p in plan if p.get("link") and "utm_" not in p["link"]]
+    now = datetime.now(timezone.utc)
+    past = 0
+    for p in plan:
+        if p["date"] and p["date"] != "backlog":
+            t = datetime.fromisoformat(p["date"])
+            if t.tzinfo is None:
+                t = t.astimezone()
+            past += t < now
+    say("PASS" if not missing else "FAIL", "instagram", f"{len(plan)} posts, every picture/video is in instagram\\" if not missing else f"{len(missing)} files missing in instagram\\: {missing[0]}",
+        "" if not missing else "Copy the Instagram output into C:\\laragon\\www\\pinterest\\instagram and commit it")
+    say("PASS" if not tags else "FAIL", "instagram", "captions have at most 5 hashtags" if not tags else f"{len(tags)} captions with more than 5 hashtags")
+    say("PASS" if not nolink else "WARN", "instagram", "every link has tracking tags (utm)" if not nolink else f"{len(nolink)} links without tracking tags")
+    say("PASS" if not past else "WARN", "instagram", "no date has passed" if not past else (f"{past} post is" if past == 1 else f"{past} posts are") + " dated before now",
+        "" if not past else "Press 'Move the Instagram plan to start tomorrow' on the dashboard")
+
+
+# ---------- dashboard ----------
+def dash_file():
+    php = sorted(glob.glob("C:/laragon/bin/php/php-*/php.exe"))
+    if not (DASH / "index.php").is_file():
+        say("FAIL", "dashboard", "publisher-dashboard\\index.php is missing")
+        return
+    if php:
+        r = subprocess.run([php[-1], "-l", str(DASH / "index.php")], capture_output=True, text=True)
+        ok = r.returncode == 0
+        say("PASS" if ok else "FAIL", "dashboard", "index.php has no PHP errors" if ok else "index.php: " + r.stdout.strip()[:120])
+    else:
+        say("PASS", "dashboard", "index.php is there (PHP not found here to test it)")
+
+
+def dash_log_private():
+    gi = DASH / "data" / ".gitignore"
+    tracked = ""
+    try:
+        tracked = subprocess.run(["git", "ls-files", "publisher-dashboard/data"], cwd=ROOT, capture_output=True, text=True).stdout
+    except FileNotFoundError:
+        pass
+    leak = [l for l in tracked.splitlines() if not l.endswith((".gitignore", ".htaccess"))]
+    ok = gi.is_file() and not leak
+    say("PASS" if ok else "FAIL", "dashboard", "the activity log stays on this computer (not in git)" if ok else "the activity log could end up on GitHub",
+        "" if ok else "Restore publisher-dashboard\\data\\.gitignore, then: git rm --cached publisher-dashboard/data/activity.jsonl")
+
+
+def dash_answers():
+    try:
+        with urllib.request.urlopen("http://localhost/pinterest/publisher-dashboard/", timeout=10) as r:
+            say("PASS", "dashboard", f"http://localhost/pinterest/publisher-dashboard/ answers ({r.status})")
+    except Exception as e:  # noqa: BLE001
+        say("WARN", "dashboard", f"the page doesn't answer: {str(e)[:60]}", "Start Laragon (Start All)")
+
+
+# ---------- online ----------
+def online():
+    r = subprocess.run([sys.executable, str(PIN / "check.py"), "--urls"], capture_output=True, text=True, encoding="utf-8", errors="replace")
+    opened = re.search(r"(\d+) links opened", r.stdout)
+    say("PASS" if r.returncode == 0 else "FAIL", "online", f"pins: {opened.group(1) if opened else '?'} pictures and shop links open" if r.returncode == 0 else "pins: some pictures or links don't open",
+        "" if r.returncode == 0 else "Push the latest commit (new pictures are online only after git push), then run again")
+    d = ig_dir()
+    if not d:
+        return
+    plan = json.load(open(d / "schedule.json", encoding="utf-8"))
+    urls = sorted({u for p in plan for u in (p.get("media_url"), p.get("link")) if u})
+    bad = []
+    for u in urls:
+        try:
+            req = urllib.request.Request(u, method="HEAD", headers={"User-Agent": "publisher-selftest"})
+            urllib.request.urlopen(req, timeout=20).close()
+        except Exception as e:  # noqa: BLE001
+            bad.append(f"{getattr(e, 'code', 'ERR')} {u}")
+    say("PASS" if not bad else "FAIL", "online", f"instagram: all {len(urls)} files and links open" if not bad else f"instagram: {len(bad)} don't open, e.g. {bad[0][:90]}",
+        "" if not bad else "Push the instagram\\ folder, or check the shop page still exists")
+
+
+def main():
+    ap = argparse.ArgumentParser(description="Checks the whole publisher. Only reads.")
+    ap.add_argument("--online", action="store_true", help="also open every picture, file and link (1-2 minutes)")
+    a = ap.parse_args()
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    print(f"Self-test {datetime.now():%Y-%m-%d %H:%M} (only reads; nothing is made, changed or published)\n", flush=True)
+    for area, what, fn in [
+        ("python", "Python", python_version), ("python", "Pillow", pillow),
+        ("catalogue", "catalogue", catalogue), ("catalogue", "covers", covers),
+        ("pins", "Pinterest rules", pin_rules), ("pins", "upload files", pin_rows), ("pins", "titles", pin_titles), ("pins", "pictures", pin_pictures),
+        ("instagram", "Instagram plan", ig_plan),
+        ("dashboard", "index.php", dash_file), ("dashboard", "activity log", dash_log_private), ("dashboard", "page", dash_answers),
+    ] + ([("online", "online", online)] if a.online else []):
+        check(area, what, fn)
+    passed, warn, fail = RESULTS.count("PASS"), RESULTS.count("WARN"), RESULTS.count("FAIL")
+    print(f"\n{passed} passed, {warn} to look at, {fail} failed", flush=True)
+    sys.exit(1 if fail else 0)
+
+
+if __name__ == "__main__":
+    main()
