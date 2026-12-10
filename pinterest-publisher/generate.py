@@ -155,6 +155,17 @@ def cut(s, n):
     return s if len(s) <= n else s[: n - 1].rsplit(" ", 1)[0] + "…"
 
 
+def fit_title(s, n=100):
+    """Pinterest titles: max 100 characters. Drop the last part after ', ' or ': ' (a subtitle or the kind of book)
+    instead of cutting a word in half; only cut with … if nothing can be dropped."""
+    while len(s) > n:
+        i = max(s.rfind(", "), s.rfind(": "))
+        if i < 20:
+            return cut(s, n)
+        s = s[:i]
+    return s
+
+
 def build_pins(cfg, books, descs, covers_dir):
     boards = cfg["boards"]
     cover_files = {cover_key(os.path.splitext(f)[0]): os.path.join(covers_dir, f) for f in os.listdir(covers_dir)}
@@ -178,7 +189,7 @@ def build_pins(cfg, books, descs, covers_dir):
 
         def add(kind, board, label, style, headline, title, desc, extra_kw, campaign):
             pins.append(dict(common, kind=kind, board=board, label=label, style=style, headline=headline,
-                             title=cut(title, 100), description=cut(desc, 500),
+                             title=fit_title(title), description=cut(desc, 500),
                              keywords=", ".join(dict.fromkeys(extra_kw + kw)),
                              link=f"{b['link']}?utm_source=pinterest&utm_medium=social&utm_campaign={campaign}",
                              file=f"{slug(t)}-{kind}.jpg"))
@@ -218,7 +229,7 @@ def build_pins(cfg, books, descs, covers_dir):
         pins.append(dict(book=f"Regalos {age}", covers=[p["cover"] for p in group], star=None, age=age, kind="navidad-lista",
                          board=boards["navidad"], label=LABEL["navidad"], style="navidad",
                          headline=f"Libros para regalar en Navidad a {AGE_PHRASE[age]}", badge=None,
-                         title=cut(f"Regalos de Navidad para {AGE_PHRASE[age]}: libros con valores", 100),
+                         title=fit_title(f"Regalos de Navidad para {AGE_PHRASE[age]}: libros con valores"),
                          description=cut(f"Ideas de regalo de Navidad y Reyes para {AGE_PHRASE[age]}: {names}. Cuentos con valores de {cfg['brand']}.", 500),
                          keywords=", ".join(["regalos de navidad para niños", "libros para regalar en navidad", "regalos reyes magos niños"] + BASE_KEYWORDS),
                          link=f"{cfg['catalogue_link']}?utm_source=pinterest&utm_medium=social&utm_campaign=navidad",
@@ -232,12 +243,21 @@ def build_pins(cfg, books, descs, covers_dir):
         pins.append(dict(book=f"Reyes {age}", covers=[p["cover"] for p in group], star=None, age=age, kind="reyes-lista",
                          board=boards["navidad"], label=LABEL["reyes"], style="navidad",
                          headline=f"Libros para regalar en Reyes a {AGE_PHRASE[age]}", badge=None,
-                         title=cut(f"Regalos de Reyes para {AGE_PHRASE[age]}: libros con valores", 100),
+                         title=fit_title(f"Regalos de Reyes para {AGE_PHRASE[age]}: libros con valores"),
                          description=cut(f"¿Qué pedir a los Reyes Magos? Ideas de regalo para {AGE_PHRASE[age]}: {names}. "
                                          f"Cuentos con valores para leer juntos todo el año, de {cfg['brand']}.", 500),
                          keywords=", ".join(["regalos reyes magos niños", "libros para regalar en reyes", "carta a los reyes magos"] + BASE_KEYWORDS),
                          link=f"{cfg['catalogue_link']}?utm_source=pinterest&utm_medium=social&utm_campaign=reyes",
                          file=f"regalos-reyes-{age}.jpg"))
+    # Reyes Magos for each ★ book: the last-minute gift pins, 3-5 Jan (the shopping peak before 6 Jan)
+    for p in [p for p in pins if p["kind"] == "navidad" and p["star"] is not None]:
+        pins.append(dict(p, kind="reyes", label=LABEL["reyes"],
+                         headline=p["headline"].replace("Regalo de Navidad", "Regalo de Reyes"),
+                         title=fit_title(p["title"].replace("Regalo de Navidad", "Regalo de Reyes")),
+                         description=cut("¿Qué pedir a los Reyes Magos? " + p["description"].replace("Idea de regalo de Navidad", "Idea de regalo de Reyes"), 500),
+                         keywords=", ".join(dict.fromkeys(["regalos reyes magos niños", "libros para regalar en reyes", "carta a los reyes magos"] + p["keywords"].split(", "))),
+                         link=p["link"].replace("utm_campaign=navidad", "utm_campaign=reyes"),
+                         file=p["file"].replace("-navidad.jpg", "-reyes.jpg")))
     return pins
 
 
@@ -257,7 +277,7 @@ def build_january(cfg, books, pins):
 
         def add(kind, board, label, style, headline, title, desc, kw, campaign):
             out.append(dict(common, kind=kind, board=board, label=label, style=style, headline=headline,
-                            title=cut(title, 100), description=cut(desc, 500),
+                            title=fit_title(title), description=cut(desc, 500),
                             keywords=", ".join(dict.fromkeys(kw + c.get("keywords", []) + BASE_KEYWORDS)),
                             link=f"{links[t]}?utm_source=pinterest&utm_medium=social&utm_campaign={campaign}",
                             file=f"{slug(t)}-{kind}.jpg"))
@@ -298,7 +318,8 @@ def schedule(pins, start, days, slots_utc):
     launch = sorted([p for p in pins if (p["star"] is not None and p["kind"] in ("main", "navidad")) or p["kind"] == "navidad-lista"],
                     key=lambda p: (p["kind"] != "main", p["kind"] == "navidad-lista", p["star"] if p["star"] is not None else 9))
     reyes = [p for p in pins if p["kind"] == "reyes-lista"]
-    rest = [p for p in pins if p not in launch and p not in reyes]
+    reyes_star = sorted([p for p in pins if p["kind"] == "reyes"], key=lambda p: p["star"])
+    rest = [p for p in pins if p not in launch and p not in reyes and p not in reyes_star]
     nav = [p for p in rest if p["kind"] == "navidad"]
     doc = [p for p in rest if p["kind"] == "docentes"]
     other = [p for p in rest if p["kind"] not in ("navidad", "docentes")]
@@ -349,6 +370,13 @@ def schedule(pins, start, days, slots_utc):
     for p, d in zip(reyes, reyes_days):
         if start <= d < end:
             p["date"] = dt.datetime.combine(d, dt.time(17, 0)).strftime("%Y-%m-%dT%H:%M:%S")
+            order.append(p)
+    # ★ books' Reyes pins: 3, 4 and 5 Jan at 18:00 Madrid, the 4th on 5 Jan at 12:00 Madrid
+    star_slots = [(dt.date(year + 1, 1, 3), dt.time(17, 0)), (dt.date(year + 1, 1, 4), dt.time(17, 0)),
+                  (dt.date(year + 1, 1, 5), dt.time(11, 0)), (dt.date(year + 1, 1, 5), dt.time(17, 0))]
+    for p, (d, t) in zip(reyes_star, star_slots):
+        if start <= d < end:
+            p["date"] = dt.datetime.combine(d, t).strftime("%Y-%m-%dT%H:%M:%S")
             order.append(p)
     order.sort(key=lambda p: p["date"])
     return launch, order
