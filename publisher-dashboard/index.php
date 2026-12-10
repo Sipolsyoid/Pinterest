@@ -44,6 +44,7 @@ function who(): string {
     return $n !== '' ? mb_substr($n, 0, 40) : '(no name)';
 }
 function act(string $what, ?bool $ok = null): void {
+    $what = str_replace('to start from ', 'to start on ', $what);
     if (!is_dir(ACTDIR)) @mkdir(ACTDIR, 0777, true);
     @file_put_contents(ACTLOG, json_encode(['at' => time(), 'who' => who(), 'what' => $what, 'ok' => $ok], JSON_UNESCAPED_UNICODE) . "\n", FILE_APPEND | LOCK_EX);
 }
@@ -130,7 +131,7 @@ if (($action === 'generate' || $action === 'check') && $_SERVER['REQUEST_METHOD'
     if ($start !== '') { $args[] = '--start'; $args[] = $start; }
     if (!empty($_POST['january'])) $args[] = '--january';
     $res = run_python($ROOT, $args);
-    act('Made the pins' . ($start !== '' ? ' from ' . date('j M', strtotime($start)) : '') . (!empty($_POST['january']) ? ', with the January batch' : ''), $res['ok']);
+    act((!empty($_POST['roll']) ? 'Moved the pins to start' : 'Made the pins') . ($start !== '' ? ' from ' . date('j M', strtotime($start)) : '') . (!empty($_POST['january']) ? ', with the January batch' : ''), $res['ok']);
     echo json_encode($res); exit;
 }
 
@@ -181,7 +182,7 @@ if ($action === 'ig_make' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         exec('cd ' . escapeshellarg($IGROOT) . ' && (' . $cmd . ' && echo 0 > ' . escapeshellarg("$IGJOB.done") . ' || echo 1 > ' . escapeshellarg("$IGJOB.done") . ') > /dev/null 2>&1 &');
     }
-    act('Started making the Instagram posts' . ($start !== '' ? ' from ' . date('j M', strtotime($start)) : '') . ($video ? ', with videos' : ''));
+    act((!empty($_POST['roll']) ? 'Moved the Instagram plan to start' : 'Started making the Instagram posts') . ($start !== '' ? ' from ' . date('j M', strtotime($start)) : '') . ($video ? ', with videos' : ''));
     echo json_encode(['ok' => true, 'started' => true, 'video' => $video]); exit;
 }
 if ($action === 'ig_check' && $_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -410,6 +411,12 @@ if (($_GET['view'] ?? '') === 'week') {
     $nIg = count($all) - $nPin;
     $igKinds = array_count_values(array_map(fn($r) => $r['kind'], array_filter($all, fn($r) => $r['ch'] === 'Instagram')));
     $fmt = fn($d, $f) => date($f, strtotime($d));
+    // ★ books and gift pins stand out, so anyone can see at a glance what matters this week
+    $stars = array_map(fn($r) => mb_strtolower($r['title']), array_filter($bookRows, fn($r) => $r['star'] !== null));
+    $isStar = fn(string $t) => (bool)array_filter($stars, fn($b) => str_contains(mb_strtolower($t), $b));
+    $gift = fn(string $t) => preg_match('/^Regalos? de Reyes/u', $t) ? 'Reyes' : (preg_match('/^Regalos? de Navidad/u', $t) ? 'Navidad' : '');
+    $nStar = count(array_filter($all, fn($r) => $isStar($r['title'])));
+    $by = who();
     ?><!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Weekly plan · Cuentos con Valores · <?= h($fmt($from, 'j M')) ?>–<?= h($fmt($to, 'j M Y')) ?></title>
 <style>
@@ -428,6 +435,7 @@ h1{font-size:20px;margin:0}.sub{color:#5b636d;margin:2px 0 12px}
 .row .t{width:46px;font-weight:700;flex:0 0 auto}.row .x{min-width:0}.row .x b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:280px}
 .ch{font-size:10px;font-weight:700}.k{font-size:10px;color:#5b636d}
 .foot{color:#5b636d;font-size:11px;margin-top:6px}
+.star{color:#b36f00}.gift{font-size:10px;font-weight:700;color:#1a7f37;border:1px solid #bfe3c9;border-radius:99px;padding:0 5px;margin-left:3px}
 .bar{max-width:800px;margin:0 auto 12px;display:flex;gap:8px}.bar button,.bar a{font:inherit;font-size:14px;font-weight:700;padding:9px 16px;border-radius:10px;border:1px solid #e3e6ea;background:#fff;color:#1f2328;text-decoration:none;cursor:pointer}
 .bar button{background:#1f2328;color:#fff;border-color:#1f2328}
 @media print{body{background:#fff;padding:0;font-size:10.5px}.page{box-shadow:none;padding:0;max-width:none}.bar{display:none}
@@ -441,6 +449,7 @@ h1{font-size:20px;margin:0}.sub{color:#5b636d;margin:2px 0 12px}
   <div class="sum">
     <div><b><?= count($all) ?></b>posts this week</div>
     <div><b class="p"><?= $nPin ?></b>on Pinterest</div>
+    <div><b class="star">★ <?= $nStar ?></b>about the 4 lead books</div>
     <div><b class="i"><?= $nIg ?></b>on Instagram<?= $igKinds ? ' (' . h(implode(', ', array_map(fn($k, $v) => "$v " . (['Reel (video)' => ['reel', 'reels'], 'Post' => ['post', 'posts'], 'Story' => ['story', 'stories']][$k][$v > 1 ? 1 : 0] ?? $k), array_keys($igKinds), $igKinds))) . ')' : '' ?></div>
   </div>
   <?php if ($launch): ?>
@@ -452,13 +461,13 @@ h1{font-size:20px;margin:0}.sub{color:#5b636d;margin:2px 0 12px}
     <div class="day"><h3><?= h($fmt($d, 'l j M')) ?><?= $d === $today ? ' · today' : '' ?> <span><?= count($list) ?> <?= count($list) === 1 ? 'post' : 'posts' ?></span></h3>
     <?php if (!$list): ?><div class="k">Nothing planned.</div><?php endif; ?>
     <?php foreach ($list as $r): ?>
-      <div class="row"><div class="t"><?= h($r['t']) ?></div><?= $r['img'] ? '<img src="' . h($r['img']) . '" alt="">' : '<div class="ph"></div>' ?>
-        <div class="x"><b><?= h($r['title']) ?></b><span class="ch <?= $r['ch'] === 'Pinterest' ? 'p' : 'i' ?>"><?= h($r['ch']) ?></span> <span class="k">· <?= h($r['kind']) ?></span></div></div>
+      <div class="row"><div class="t"><?= h($r['t']) ?></div><?= $r['img'] ? '<img src="' . h($r['img']) . '" alt="' . h($r['title']) . '">' : '<div class="ph"></div>' ?>
+        <div class="x"><b><?= $isStar($r['title']) ? '<span class="star">★</span> ' : '' ?><?= h($r['title']) ?></b><span class="ch <?= $r['ch'] === 'Pinterest' ? 'p' : 'i' ?>"><?= h($r['ch']) ?></span> <span class="k">· <?= h($r['kind']) ?></span><?= ($g = $gift($r['title'])) ? ' <span class="gift">🎁 ' . $g . '</span>' : '' ?></div></div>
     <?php endforeach; ?>
     </div>
   <?php endforeach; ?>
   </div>
-  <div class="foot">Prepared <?= h(date('j F Y, H:i')) ?>. Pictures and texts can still be changed before they go out. Nothing goes out until the Pinterest files are uploaded and Instagram is connected in Metricool.</div>
+  <div class="foot">★ = one of the 4 lead books · 🎁 = Christmas or Reyes gift pin. Prepared <?= h(date('j F Y, H:i')) ?><?= $by !== '(no name)' ? ' by ' . h($by) : '' ?>. Pictures and texts can still be changed before they go out. Nothing goes out until the Pinterest files are uploaded and Instagram is connected in Metricool.</div>
 </div>
 </body></html><?php
     exit;
@@ -468,92 +477,96 @@ h1{font-size:20px;margin:0}.sub{color:#5b636d;margin:2px 0 12px}
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>(t=>{if(t)document.documentElement.dataset.theme=t})(localStorage.getItem("publisher-theme"))</script>
 <title>Publisher · Cuentos con Valores</title>
 <style>
-:root{--ink:#1f2328;--muted:#5b636d;--line:#e3e6ea;--bg:#f5f6f8;--pin:#e60023;--ig:#c13584;--ok:#1a7f37;--bad:#cf222e;--acc:var(--pin)}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:6px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+:root{--card:#fff;--soft:#f0f1f3;--okbg:#e9f7ee;--badbg:#fdecee;--warnbg:#fff8e6;--ink:#1f2328;--muted:#5b636d;--line:#e3e6ea;--bg:#f5f6f8;--pin:#e60023;--ig:#c13584;--ok:#1a7f37;--bad:#cf222e;--acc:var(--pin)}
 body.ig{--acc:var(--ig)}
 *{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg)}
-header{background:#fff;border-bottom:1px solid var(--line);padding:12px 24px;display:flex;align-items:center;gap:20px;position:sticky;top:0;z-index:20;flex-wrap:wrap}
+header{background:var(--card);border-bottom:1px solid var(--line);padding:12px 24px;display:flex;align-items:center;gap:20px;position:sticky;top:0;z-index:20;flex-wrap:wrap}
 header h1{font-size:18px;margin:0}header .sub{color:var(--muted);font-size:13px}
-.tabs{display:flex;gap:6px;margin-left:auto}.tabs button{border:2px solid var(--line);background:#fff;padding:8px 16px;border-radius:99px;font:inherit;font-weight:700;cursor:pointer;color:var(--muted)}
+.tabs{display:flex;gap:6px;margin-left:auto}.tabs button{border:2px solid var(--line);background:var(--card);padding:8px 16px;border-radius:99px;font:inherit;font-weight:700;cursor:pointer;color:var(--muted)}
 .stline{font-family:Consolas,monospace;font-size:13px;white-space:pre-wrap;margin:1px 0}.stline.PASS{color:var(--ok)}.stline.WARN{color:#a86b00}.stline.FAIL{color:var(--bad);font-weight:700}.stline.fix{color:var(--ink)}
-.books{margin-top:18px}.books summary{cursor:pointer;display:flex;gap:10px;flex-wrap:wrap;align-items:baseline}.books table{margin-top:8px}.bookrow{cursor:pointer}.bookrow:hover td{background:#f7f7fa}.bookrow.none td{color:var(--bad)}
-.stale{border-left:4px solid #d08a00;background:#fff8e6;margin-bottom:16px}
-.tabs button[data-t=activity].on{background:var(--ink);border-color:var(--ink);color:#fff}
+.books{margin-top:18px}.books summary{cursor:pointer;display:flex;gap:10px;flex-wrap:wrap;align-items:baseline}.books table{margin-top:8px}.bookrow{cursor:pointer}.bookrow:hover td{background:var(--soft)}.bookrow.none td{color:var(--bad)}
+.stale{border-left:4px solid #d08a00;background:var(--card)8e6;margin-bottom:16px}
+.tabs button[data-t=activity].on{background:var(--ink);border-color:var(--ink);color:var(--card)}
 .namebar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:16px;border-left:4px solid var(--ink)}.namebar form{display:flex;gap:6px;margin-left:auto}.namebar input{padding:6px 10px;border:2px solid var(--line);border-radius:8px;font:inherit}
-.acttable{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;font-size:14px}.acttable th,.acttable td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line)}.acttable th{background:#f4f4f6;font-size:13px;color:var(--muted)}
-.tabs button[data-t=overview].on{background:var(--ink);border-color:var(--ink);color:#fff}.tabs button[data-t=pinterest].on{background:var(--pin);border-color:var(--pin);color:#fff}.tabs button[data-t=instagram].on{background:var(--ig);border-color:var(--ig);color:#fff}
+.acttable{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden;font-size:14px}.acttable th,.acttable td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line)}.acttable th{background:var(--soft);font-size:13px;color:var(--muted)}
+.tabs button[data-t=overview].on{background:var(--ink);border-color:var(--ink);color:var(--card)}.tabs button[data-t=pinterest].on{background:var(--pin);border-color:var(--pin);color:#fff}.tabs button[data-t=instagram].on{background:var(--ig);border-color:var(--ig);color:#fff}
 .tabs .n{font-weight:400;opacity:.85;font-size:12px}
 main{padding:20px 24px 60px;max-width:1400px;margin:auto}.tab{display:none}.tab.on{display:block}
 .intro{font-size:15px;color:var(--muted);margin:0 0 16px;max-width:900px}
-.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
 h2{font-size:17px;margin:26px 0 10px}h3{margin:0 0 6px;font-size:15px}
-.stats{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:6px}.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 16px;min-width:140px}
+.stats{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:6px}.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 16px;min-width:140px}
 .stat b{display:block;font-size:24px}.stat span{color:var(--muted);font-size:13px}.stat.big{border-color:var(--acc)}.stat.big b{color:var(--acc)}
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
 .step .num{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--acc);color:#fff;font-weight:800;font-size:14px;margin-right:6px}
 .step p{color:var(--muted);font-size:13px;margin:4px 0 12px}
-.btn{font:inherit;font-weight:700;border:1px solid var(--line);background:#fff;padding:9px 14px;border-radius:10px;cursor:pointer;text-decoration:none;color:var(--ink);display:inline-flex;gap:6px;align-items:center}
+.btn{font:inherit;font-weight:700;border:1px solid var(--line);background:var(--card);padding:9px 14px;border-radius:10px;cursor:pointer;text-decoration:none;color:var(--ink);display:inline-flex;gap:6px;align-items:center}
 .btn:hover{border-color:var(--ink)}.btn.primary{background:var(--acc);border-color:var(--acc);color:#fff}.btn:disabled{opacity:.6;cursor:wait}
 .btn.small{padding:5px 10px;font-size:13px}
 .dl{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.dl:first-of-type{border-top:0}.dl div{flex:1}.dl small{display:block;color:var(--muted);font-size:12px}
 .opts{display:flex;flex-direction:column;gap:8px;font-size:13px;margin-bottom:12px}.opts input[type=text]{width:100%;font:inherit;font-size:12px;padding:5px 7px;border:1px solid var(--line);border-radius:6px}
 details summary{cursor:pointer;color:var(--muted);font-size:13px}
-.result{margin-top:12px;border-radius:10px;padding:10px 12px;font-size:14px;display:none}.result.ok{display:block;background:#e9f7ee;color:var(--ok)}.result.bad{display:block;background:#fdecee;color:var(--bad)}
-.result.run{display:block;background:#f0f1f3;color:var(--muted)}.result pre{white-space:pre-wrap;font-size:12px;color:var(--ink);max-height:200px;overflow:auto;margin:8px 0 0}
+.result{margin-top:12px;border-radius:10px;padding:10px 12px;font-size:14px;display:none}.result.ok{display:block;background:var(--okbg);color:var(--ok)}.result.bad{display:block;background:var(--badbg);color:var(--bad)}
+.result.run{display:block;background:var(--soft);color:var(--muted)}.result pre{white-space:pre-wrap;font-size:12px;color:var(--ink);max-height:200px;overflow:auto;margin:8px 0 0}
 .bar-p{height:6px;background:#e3e6ea;border-radius:9px;overflow:hidden;margin-top:8px}.bar-p i{display:block;height:100%;width:0;background:var(--acc);transition:width .5s linear}
 .filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;position:sticky;top:62px;z-index:10;background:var(--bg);padding:10px 0}
-.chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}.chip.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
 .filters input[type=search]{font:inherit;padding:7px 12px;border:1px solid var(--line);border-radius:99px;min-width:220px}
-.filters select{font:inherit;font-size:13px;padding:6px 10px;border:1px solid var(--line);border-radius:99px;background:#fff}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:99px;overflow:hidden;margin-left:auto}.seg button{border:0;background:#fff;padding:7px 14px;font:inherit;font-size:13px;cursor:pointer}.seg button.on{background:var(--ink);color:#fff}
+.filters select{font:inherit;font-size:13px;padding:6px 10px;border:1px solid var(--line);border-radius:99px;background:var(--card)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:99px;overflow:hidden;margin-left:auto}.seg button{border:0;background:var(--card);padding:7px 14px;font:inherit;font-size:13px;cursor:pointer}.seg button.on{background:var(--ink);color:var(--card)}
 .count{color:var(--muted);font-size:13px}
 .week{margin-bottom:14px}.week h4{margin:0 0 6px;font-size:13px;color:var(--muted)}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
-.day{background:#fff;border:1px solid var(--line);border-radius:10px;min-height:120px;padding:6px}.day.empty{background:transparent;border-style:dashed}.day.today{outline:2px solid var(--acc)}
+.day{background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:120px;padding:6px}.day.empty{background:transparent;border-style:dashed}.day.today{outline:2px solid var(--acc)}
 .day .d{font-weight:700;font-size:12px;margin-bottom:4px;display:flex;justify-content:space-between}.day .d span{color:var(--muted);font-weight:400}
 .thumbs{display:flex;flex-wrap:wrap;gap:4px}.thumbs .th{width:46px;cursor:pointer;position:relative}.thumbs img,.thumbs .ph{width:46px;height:69px;object-fit:cover;border-radius:5px;display:block;border:1px solid var(--line)}
 .thumbs .th b{position:absolute;left:2px;bottom:2px;background:rgba(0,0,0,.65);color:#fff;font-size:10px;padding:0 3px;border-radius:3px}
 .thumbs .th:hover img{outline:2px solid var(--acc)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
-.item{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;transition:transform .1s}.item:hover{transform:translateY(-2px);border-color:var(--acc)}
-.item img,.item .ph{width:100%;aspect-ratio:2/3;object-fit:cover;background:#eee;display:block}
+.item{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;transition:transform .1s}.item:hover{transform:translateY(-2px);border-color:var(--acc)}
+.item img,.item .ph{width:100%;aspect-ratio:2/3;object-fit:cover;background:var(--soft);display:block}
 .item .b{padding:8px 10px;display:flex;flex-direction:column;gap:5px}.item .t{font-weight:600;font-size:13px}
-.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;background:#f0f1f3;color:var(--muted);font-weight:600}.tag.live{background:#ffe8ea;color:var(--pin)}
-.tag.REEL{background:#f3e8ff;color:#7a2fb5}.tag.POST{background:#e7f0ff;color:#1f5fbf}.tag.STORY{background:#fff1dc;color:#9a5b00}.tag.backlog{background:#eee;color:#666}
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;background:var(--soft);color:var(--muted);font-weight:600}.tag.live{background:#ffe8ea;color:var(--pin)}
+.tag.REEL{background:#f3e8ff;color:#7a2fb5}.tag.POST{background:#e7f0ff;color:#1f5fbf}.tag.STORY{background:var(--card)1dc;color:#9a5b00}.tag.backlog{background:var(--soft);color:#666}
 .when{font-size:12px;color:var(--muted)}
 .grp{display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center}.grp+.grp{padding-left:8px;border-left:1px solid var(--line)}
-.tag.miss{background:#fdecee;color:var(--bad)}.ph.miss{background:repeating-linear-gradient(135deg,#fdecee 0 12px,#fff5f6 12px 24px);color:var(--bad)}
+.tag.miss{background:var(--badbg);color:var(--bad)}.ph.miss{background:repeating-linear-gradient(135deg,#fdecee 0 12px,#fff5f6 12px 24px);color:var(--bad)}
 .th.REEL img,.th.REEL .ph{border:2px solid #7a2fb5}.th.POST img,.th.POST .ph{border:2px solid #1f5fbf}.th.STORY img,.th.STORY .ph{border:2px solid #d98a00}
 .th.REEL b{background:#7a2fb5}.th.POST b{background:#1f5fbf}.th.STORY b{background:#b36f00}
 .legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:-4px 0 8px}
 .item .acts{display:flex;gap:6px;flex-wrap:wrap}.item .acts .btn{padding:3px 8px;font-size:12px}
 .hashes{display:flex;flex-wrap:wrap;gap:4px}.hashes span{font-size:12px;background:#f3e8ff;color:#7a2fb5;border-radius:99px;padding:1px 8px}
 .bdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
-.legend button{border:0;background:none;font:inherit;font-size:12px;color:var(--muted);cursor:pointer;padding:2px 4px;border-radius:6px}.legend button:hover,.legend button.on{background:#fff;color:var(--ink)}
+.legend button{border:0;background:none;font:inherit;font-size:12px;color:var(--muted);cursor:pointer;padding:2px 4px;border-radius:6px}.legend button:hover,.legend button.on{background:var(--card);color:var(--ink)}
 .ovday{margin:18px 0 8px;font-size:15px;display:flex;gap:8px;align-items:baseline}.ovday small{color:var(--muted);font-weight:400}
-.ovrow{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:6px;cursor:pointer}.ovrow:hover{border-color:var(--ink)}
+.ovrow{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:6px;cursor:pointer}.ovrow:hover{border-color:var(--ink)}
 .ovrow .tm{width:64px;font-weight:700;font-size:14px;flex:0 0 auto}.ovrow .tm small{display:block;font-weight:400;color:var(--muted);font-size:11px}
 .ovrow img,.ovrow .ph{width:40px;height:60px;object-fit:cover;border-radius:6px;flex:0 0 auto;font-size:10px}
 .ovrow .tx{flex:1;min-width:0}.ovrow .tx b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ch{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;color:#fff}.ch.pin{background:var(--pin)}.ch.ig{background:var(--ig)}
 .help{position:relative;margin-bottom:16px;border-color:var(--ink)}.help ol{margin:6px 0 8px;padding-left:20px}.help li{margin:4px 0}
-.help .x{position:absolute;top:10px;right:10px;border:0;background:#f0f1f3;border-radius:99px;width:28px;height:28px;cursor:pointer}
+.help .x{position:absolute;top:10px;right:10px;border:0;background:var(--soft);border-radius:99px;width:28px;height:28px;cursor:pointer}
 #helpbtn{margin-left:4px}#exportbtn{margin-left:4px}
 .empty-box .btn{margin-top:10px}
 .stat.click{cursor:pointer}.stat.click:hover{border-color:var(--acc)}
 .ph{background:linear-gradient(135deg,#fbe3ef,#efe7ff);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--ig);font-weight:700;font-size:12px;text-align:center}
-.empty-box{background:#fff;border:1px dashed var(--line);border-radius:14px;padding:40px;text-align:center;color:var(--muted)}
+.empty-box{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:40px;text-align:center;color:var(--muted)}
 #lb{position:fixed;inset:0;background:rgba(15,17,20,.82);display:none;z-index:50;align-items:center;justify-content:center;padding:20px}#lb.on{display:flex}
-#lb .box{background:#fff;border-radius:16px;max-width:1000px;width:100%;max-height:92vh;display:flex;overflow:hidden}
+#lb .box{background:var(--card);border-radius:16px;max-width:1000px;width:100%;max-height:92vh;display:flex;overflow:hidden}
 #lb .media{background:#111;flex:0 0 auto;display:flex;align-items:center;justify-content:center}#lb .media img,#lb .media video{max-height:92vh;max-width:460px;display:block}
 #lb .info{padding:20px 22px;overflow:auto;display:flex;flex-direction:column;gap:10px;flex:1}#lb .info h3{font-size:19px}
-#lb .txt{white-space:pre-wrap;font-size:14px;background:#f6f7f9;border-radius:10px;padding:10px}
-#lb .nav{position:fixed;top:50%;transform:translateY(-50%);background:#fff;border:0;width:44px;height:44px;border-radius:50%;font-size:22px;cursor:pointer}
-#lb .prev{left:16px}#lb .next{right:16px}#lb .x{position:fixed;top:14px;right:16px;background:#fff;border:0;border-radius:99px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer}
+#lb .txt{white-space:pre-wrap;font-size:14px;background:var(--soft);border-radius:10px;padding:10px}
+#lb .nav{position:fixed;top:50%;transform:translateY(-50%);background:var(--card);border:0;width:44px;height:44px;border-radius:50%;font-size:22px;cursor:pointer}
+#lb .prev{left:16px}#lb .next{right:16px}#lb .x{position:fixed;top:14px;right:16px;background:var(--card);border:0;border-radius:99px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer}
 #lb .row{display:flex;gap:8px;flex-wrap:wrap}
 .kbd{font-size:12px;color:var(--muted)}
-.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 16px;border-radius:99px;display:none;z-index:60}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:8px 16px;border-radius:99px;display:none;z-index:60}
 @media (max-width:720px){
   header{padding:10px 14px;gap:8px;position:static}header .sub{display:none}header h1{font-size:16px}.tabs{margin-left:0;width:100%}.tabs button{flex:1;padding:8px 10px}
   main{padding:14px 12px 50px}.intro{font-size:14px}
@@ -567,6 +580,11 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px}
   #lb .nav{top:auto;bottom:14px;transform:none}#lb .x{top:8px;right:8px}
   .dl{flex-wrap:wrap}
 }
+
+/* dark mode: follows the computer's setting; the ◐ button at the top overrides it on this browser */
+:root[data-theme=dark]{--ink:#e6e9ed;--muted:#9aa3ad;--line:#30363d;--bg:#14171b;--card:#1c2128;--soft:#262c34;--okbg:#16301f;--badbg:#3a1d20;--warnbg:#33290f;--ok:#4cc26a;--bad:#ff7b72;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--ink:#e6e9ed;--muted:#9aa3ad;--line:#30363d;--bg:#14171b;--card:#1c2128;--soft:#262c34;--okbg:#16301f;--badbg:#3a1d20;--warnbg:#33290f;--ok:#4cc26a;--bad:#ff7b72;color-scheme:dark}}
+:root[data-theme=dark] img,:root[data-theme=dark] video{filter:brightness(.92)}
 </style>
 </head>
 <body>
@@ -580,6 +598,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px}
   </nav>
   <button class="btn small" id="whoami" title="Change your name" data-noi18n hidden></button>
   <a class="btn small" href="?action=export" id="exportbtn" title="One zip with all Pinterest upload files and the Instagram plan (CSV, Metricool, data), plus a note explaining each file">⬇ Export everything</a>
+  <button class="btn small" id="themebtn" title="Light or dark page (this browser only)" aria-label="Light or dark page" data-noi18n>◐</button>
   <button class="btn small" id="helpbtn" title="Show how to use this page">? Help</button>
 </header>
 <main>
@@ -588,7 +607,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px}
   <form id="nameform"><input type="text" id="nameinput" maxlength="40" placeholder="e.g. Ana" autocomplete="given-name"><button class="btn small primary" type="submit">Save</button><button class="btn small" type="button" id="namelater">Not now</button></form>
 </div>
 <div class="card help" id="help" hidden>
-  <button class="x" id="helpx" title="Hide this help. Open it again with ? Help at the top.">✕</button>
+  <button class="x" id="helpx" aria-label="Hide help" title="Hide this help. Open it again with ? Help at the top.">✕</button>
   <h3>How to use this page</h3>
   <ol>
     <li><b>Overview</b> shows what goes out today and over the next 7 days, on Pinterest and Instagram. Click any line to see the post large.</li>
@@ -811,7 +830,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px}
 <?php endif; ?>
 </section>
 
-<div id="lb"><button class="x">✕ Close</button><button class="nav prev">‹</button><button class="nav next">›</button><div class="box"><div class="media" id="lbm"></div><div class="info" id="lbi"></div></div></div>
+<div id="lb" role="dialog" aria-modal="true" aria-label="Large view"><button class="x">✕ Close</button><button class="nav prev" aria-label="Previous">‹</button><button class="nav next" aria-label="Next">›</button><div class="box"><div class="media" id="lbm"></div><div class="info" id="lbi"></div></div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -848,7 +867,8 @@ $$('[data-roll]').forEach(b => b.onclick = () => {
   const ig = b.dataset.roll === 'ig', f = $(ig ? '#igmake' : '#gen'); if (!f) return;
   tab(ig ? 'instagram' : 'pinterest'); f.querySelector('[name=start]').value = TOMORROW;
   const nv = f.querySelector('[name=novideo]'); if (nv) nv.checked = true;
-  f.scrollIntoView({block: 'center'}); f.requestSubmit();
+  let r = f.querySelector('[name=roll]'); if (!r) { r = document.createElement('input'); r.type = 'hidden'; r.name = 'roll'; f.appendChild(r); } r.value = '1';
+  f.scrollIntoView({block: "center"}); f.requestSubmit(); r.remove();
 });
 
 // ---------- self-test ----------
@@ -866,6 +886,36 @@ $$('.bookrow').forEach(r => r.onclick = () => {
   q.scrollIntoView({block: 'start'});
 });
 const booksEl = $('#books'); if (booksEl) { booksEl.open = localStorage.getItem('publisher-books-open') === '1'; booksEl.ontoggle = () => localStorage.setItem('publisher-books-open', booksEl.open ? '1' : '0'); }
+
+// ---------- light / dark: the computer's setting, unless chosen here ----------
+$('#themebtn').onclick = () => {
+  const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  const t = dark ? 'light' : 'dark'; document.documentElement.dataset.theme = t; localStorage.setItem('publisher-theme', t);
+};
+
+// ---------- keyboard and screen readers: every clickable card works with Tab + Enter, every picture says what it is ----------
+const CLICKABLE = '[data-i], .ovrow, .stat.click, .bookrow, .legend [data-b], #pprobstat, #missstat';
+function a11y(root) {
+  (root.querySelectorAll ? root : document).querySelectorAll(CLICKABLE).forEach(el => {
+    if (!el.hasAttribute('tabindex')) { el.tabIndex = 0; el.setAttribute('role', 'button'); }
+  });
+  (root.querySelectorAll ? root : document).querySelectorAll('img[alt=""]').forEach(img => {
+    const host = img.closest('[title], .item, .ovrow, .row');
+    const t = host && (host.getAttribute('title') || (host.querySelector('.t, .tx b, h3') || {}).textContent);
+    if (t) img.alt = t.trim().slice(0, 140);
+  });
+}
+a11y(document);
+new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => n.nodeType === 1 && a11y(n.parentElement || n))))
+  .observe(document.body, {childList: true, subtree: true});
+document.addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches(CLICKABLE)) { e.preventDefault(); e.target.click(); }
+  if (e.key === 'Tab' && cur) {  // keep Tab inside the large view while it is open
+    const f = [...$('#lb').querySelectorAll('button, a[href], video')].filter(x => x.offsetParent);
+    if (f.length && e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+    else if (f.length && !e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+  }
+});
 
 // ---------- your name (for the Activity tab) ----------
 const NAMEKEY = 'publisher-name';
@@ -1026,7 +1076,8 @@ if (IG.length) setupList({
 
 // ---------- big preview ----------
 let cur = null;
-function openLb(state, i) { cur = {state, i}; renderLb(); $('#lb').classList.add('on'); }
+let lbFrom = null;
+function openLb(state, i) { if (!cur) lbFrom = document.activeElement; cur = {state, i}; renderLb(); $('#lb').classList.add('on'); $('#lb .x').focus(); }
 function renderLb() {
   const {state, i} = cur;
   if (state.kind === 'pin') {
@@ -1047,7 +1098,7 @@ function renderLb() {
   }
 }
 function stepLb(d) { const o = cur.state.order, k = o.indexOf(cur.i); if (k < 0) return; cur.i = o[(k + d + o.length) % o.length]; renderLb(); }
-function closeLb() { $('#lb').classList.remove('on'); $('#lbm').innerHTML = ''; cur = null; }
+function closeLb() { $('#lb').classList.remove('on'); $('#lbm').innerHTML = ''; cur = null; if (lbFrom && lbFrom.focus) lbFrom.focus(); lbFrom = null; }
 $('#lb .x').onclick = closeLb; $('#lb .prev').onclick = () => stepLb(-1); $('#lb .next').onclick = () => stepLb(1);
 $('#lb').onclick = e => { if (e.target.id === 'lb') closeLb(); };
 $('#lbi').addEventListener('click', e => {
@@ -1208,6 +1259,9 @@ const ES = {
   'Books: what\'s planned for each one': 'Libros: lo planificado para cada uno', 'Book': 'Libro', 'Pinterest pins': 'Pines de Pinterest', 'Next pin': 'Próximo pin', 'Next post': 'Próxima publicación',
   'Click a book to see its pins. "Launch" pins go live as soon as the file is uploaded; Instagram "reserve" posts have no date yet.': 'Haz clic en un libro para ver sus pines. Los pines de "lanzamiento" salen en cuanto se sube el archivo; las publicaciones de "reserva" de Instagram aún no tienen fecha.',
   'books': 'libros', '★ books:': 'libros ★:', 'Instagram posts': 'publicaciones de Instagram', 'with nothing planned': 'sin nada planificado', 'launch': 'lanzamiento', 'reserve': 'reserva', "Show this book's pins": 'Ver los pines de este libro',
+  'Light or dark page (this browser only)': 'Página clara u oscura (solo este navegador)',
+  'Large view': 'Vista grande', 'Previous': 'Anterior', 'Next': 'Siguiente', 'Hide help': 'Ocultar ayuda', 'Light or dark page': 'Página clara u oscura',
+  'Moved the pins to start on': 'Movió los pines para empezar el', 'Moved the Instagram plan to start on': 'Movió el plan de Instagram para empezar el',
   // instagram tab
   'Make the posts': 'Crear las publicaciones', 'First day of the plan': 'Primer día del plan', 'Keep the reels already made (fast)': 'Mantener los reels ya creados (rápido)',
   'Advanced: where the files will be online': 'Avanzado: dónde estarán los archivos en línea', '▶ Make posts': '▶ Crear publicaciones', 'Last made:': 'Creado por última vez:',
@@ -1246,7 +1300,7 @@ const isEs = () => localStorage.getItem('publisher-lang') === 'es';
 function walk(root) {
   if (root.nodeType === 3) { const p = root.parentElement; if (p && !p.closest(SKIP)) { const t = tr(root.nodeValue); if (t !== root.nodeValue) root.nodeValue = t; } return; }
   if (root.nodeType !== 1 || root.closest(SKIP)) return;
-  for (const a of ['title', 'placeholder']) if (root.hasAttribute(a)) { const t = tr(root.getAttribute(a)); if (t !== root.getAttribute(a)) root.setAttribute(a, t); }
+  for (const a of ['title', 'placeholder', 'aria-label']) if (root.hasAttribute(a)) { const t = tr(root.getAttribute(a)); if (t !== root.getAttribute(a)) root.setAttribute(a, t); }
   for (const c of [...root.childNodes]) walk(c);
 }
 const btn = document.createElement('button');

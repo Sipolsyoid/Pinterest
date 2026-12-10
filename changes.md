@@ -13,6 +13,10 @@ The newest week first. Each line is something the team will notice on the dashbo
 - **Titles no longer cut mid-word.** 2 titles went over Pinterest's 100 characters and ended in "…"; long titles now drop their last part instead ("…: Ciencia de la caca").
 - **Content check:** no duplicate titles or descriptions, 5–12 search words per pin, every Instagram caption with exactly 5 hashtags, every link with tracking tags and pointing to its own book.
 - **🩺 Self-test** on the Overview (or `python selftest.py` in cmder): 15 checks in about 5 seconds (Python, catalogue and covers, the 4 upload files, titles, pictures, the Instagram plan and its files, the dashboard), each with what to do when something is wrong. `--online` also opens every picture and link.
+- **Books table** on the Overview (like *Influencers per book*): for each of the 39 books, its Pinterest pins and Instagram posts and the next date on each; ★ books first with their total (17 pins, 13 Instagram posts). Click a book to see its pins. Every book has something planned.
+- **Dark mode**, like the Influencer monitor: the page follows the computer's light or dark setting; the **◐** button at the top switches it for that browser.
+- **Works with the keyboard and screen readers:** Tab reaches every pin, post, book and stat, Enter opens it, Esc closes the large view and goes back to where you were; every picture says which pin or post it is.
+- **Weekly plan marks what matters:** ★ next to the 4 lead books (11 of this week's 35 posts) and a 🎁 tag on Christmas and Reyes gift pins; the footer says who prepared it. Still one A4 page.
 - **Clearer errors:** when something fails, the message always says what to do next.
 
 **Wednesday 9 December:** the dashboard got its Overview, the Make / Check / Download steps on both tabs, the calendar and grid views with filters, the big preview with copy buttons, the help panel, the phone layout, **⬇ Export everything** (one zip) and the printable weekly plan. Instagram pictures and videos (145 files, 82 MB) went online on GitHub, so scheduling tools can fetch them; full check: 106 posts, 249 links open.

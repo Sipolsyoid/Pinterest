@@ -2,7 +2,7 @@
 Self-test: checks the whole publisher in one go and says what is wrong in plain words.
 
     cd /d C:\\laragon\\www\\pinterest && python selftest.py            (about 5 seconds)
-    cd /d C:\\laragon\\www\\pinterest && python selftest.py --online   (also opens every picture and link: 1-2 min)
+    cd /d C:\\laragon\\www\\pinterest && python selftest.py --online   (also opens every picture and link: about 4 min)
 
 Run it before every commit. It only reads: nothing is made, changed, uploaded or published.
 Each line is PASS, WARN (works, but worth a look) or FAIL (something is broken), with what to do when not PASS.
@@ -211,7 +211,7 @@ def online():
 
 def main():
     ap = argparse.ArgumentParser(description="Checks the whole publisher. Only reads.")
-    ap.add_argument("--online", action="store_true", help="also open every picture, file and link (1-2 minutes)")
+    ap.add_argument("--online", action="store_true", help="also open every picture, file and link (about 4 minutes)")
     a = ap.parse_args()
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")

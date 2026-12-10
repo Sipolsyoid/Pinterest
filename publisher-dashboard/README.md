@@ -11,12 +11,13 @@ It only runs on this computer, needs no login, and **never publishes anything**.
 
 The first time, a short "How to use this page" panel appears at the top. Close it with ✕ and bring it back with **? Help**.
 
-The first time on a computer, a bar asks for **your name**: type it and Save, so the Activity tab shows who did what. *Not now* hides it until the browser is closed. Click 👤 your name at the top to change it. **ES / EN** at the top switches the page between English and Spanish (the pins' and posts' own text stays as it is).
+The first time on a computer, a bar asks for **your name**: type it and Save, so the Activity tab shows who did what. *Not now* hides it until the browser is closed. Click 👤 your name at the top to change it. **◐** switches between a light and a dark page (it follows the computer's setting until you choose). **ES / EN** at the top switches the page between English and Spanish (the pins' and posts' own text stays as it is).
 
 ## The four tabs
 
 **Overview**: what goes out today and over the next 7 days, on both channels, in one list. At the top: how many posts go out today, and the result and time of the last Pinterest and Instagram checks. Click any line to see the post large.
 - If a date has already passed, a yellow ⚠ box offers **Move the pins / the Instagram plan to start tomorrow**: same pins and posts, same order, new dates.
+- **Books: what's planned for each one** (click to open): each book's pins and Instagram posts, and the next date on each channel; ★ books first. Click a book to see its pins.
 - **🩺 Self-test** checks everything in about 5 seconds (Python, catalogue, the upload files, the pictures, the Instagram plan, this page) and says what to do about anything that isn't right.
 
 **Pinterest**: every pin.
