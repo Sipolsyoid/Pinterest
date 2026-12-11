@@ -20,6 +20,7 @@ The newest week first. Each line is something the team will notice on the dashbo
 - **Reels caption check** in the self-test, like Instagram's: exactly 5 hashtags, no two reels with the same caption, under Instagram's 2,200 characters, every link to the shop with tracking, every dated reel a real video; `--online` also opens every reel's shop link. Book lists now link to the whole illustrated-books catalogue instead of the home page.
 - **ES / EN** now covers the Reels tab, the words editor and the reels on the Overview (Ficha del libro, Nuestra reseña, Lista de libros…); the reels' own Spanish text is unchanged.
 - **🎬 Make the videos** button on the Reels tab: the reel videos (about 7 minutes) are made in the background with a progress bar, like the Instagram posts, so nobody needs cmder. Logged in Activity.
+- **🖨 Weekly plan** now shows the dated factory reels (Instagram, 17:30) next to the pins, and the **Books** table on the Overview has *Factory reels* and *Next reel* columns.
 
 **Thursday 10 December (in numbers):** 109 pins ready (11 launch, 83 scheduled 11 Dec – 7 Jan, 15 in the January batch), 106 Instagram posts (39 reels, 28 posts, 39 stories), full online check: 214 pin pictures and shop links open. Self-test: 15 passed, 0 to look at, 0 failed.
 

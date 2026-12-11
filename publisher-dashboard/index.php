@@ -470,7 +470,10 @@ foreach ($cfgBooks as $bt => $bc) {
     $bp = array_values(array_filter($pins, fn($p) => str_contains(mb_strtolower($p['title']), $low)));
     $bi = array_values(array_filter($ig, fn($p) => mb_strtolower($p['book']) === $low));
     $next = function (array $list) use ($nowM) { $d = array_filter(array_map(fn($p) => $p['when'], $list), fn($w) => $w && $w >= $nowM); sort($d); return $d[0] ?? null; };
+    $br = array_values(array_filter($reels, fn($r) => in_array($bt, explode(' | ', $r['books']), true)));
+    $nextR = array_filter(array_map(fn($r) => str_replace(' ', 'T', $r['date'] ?? ''), $br), fn($w) => $w && $w >= $nowM); sort($nextR);
     $bookRows[] = ['title' => $bt, 'star' => $bc['star'] ?? null, 'pins' => count($bp), 'launch' => count(array_filter($bp, fn($p) => !$p['when'])),
+        'reels' => count($br), 'nextReel' => $nextR[0] ?? null,
         'nextPin' => $next($bp), 'ig' => count($bi), 'reserve' => count(array_filter($bi, fn($p) => $p['state'] === 'backlog')), 'nextIg' => $next($bi)];
 }
 usort($bookRows, fn($a, $b) => [$a['star'] === null, $a['star'] ?? 0, $a['title']] <=> [$b['star'] === null, $b['star'] ?? 0, $b['title']]);
@@ -495,11 +498,17 @@ if (($_GET['view'] ?? '') === 'week') {
         $d = $p['when'] ? substr($p['when'], 0, 10) : $today;
         if (isset($days[$d])) $days[$d][] = ['t' => $p['when'] ? substr($p['when'], 11) : 'today', 'ch' => 'Instagram', 'kind' => $igNames[$p['type']] ?? $p['type'], 'title' => $p['book'], 'img' => $p['img']];
     }
+    $rfNames = ['ficha' => 'Book card', 'resena' => 'Our review', 'lista' => 'Book list'];
+    foreach ($reels as $r) {
+        if (($r['date'] ?? '') === '') continue;
+        $d = substr($r['date'], 0, 10);
+        if (isset($days[$d])) $days[$d][] = ['t' => substr($r['date'], 11, 5), 'ch' => 'Instagram', 'kind' => 'Factory reel: ' . ($rfNames[$r['template']] ?? $r['template']), 'title' => $r['title'], 'img' => $rfWeb0 . '/' . $r['cover']];
+    }
     foreach ($days as &$list) usort($list, fn($a, $b) => strcmp($a['t'], $b['t'])); unset($list);
     $all = array_merge(...array_values($days));
     $nPin = count(array_filter($all, fn($r) => $r['ch'] === 'Pinterest'));
     $nIg = count($all) - $nPin;
-    $igKinds = array_count_values(array_map(fn($r) => $r['kind'], array_filter($all, fn($r) => $r['ch'] === 'Instagram')));
+    $igKinds = array_count_values(array_map(fn($r) => str_starts_with($r['kind'], 'Factory reel') ? 'Factory reel' : $r['kind'], array_filter($all, fn($r) => $r['ch'] === 'Instagram')));
     $fmt = fn($d, $f) => date($f, strtotime($d));
     // ★ books and gift pins stand out, so anyone can see at a glance what matters this week
     $stars = array_map(fn($r) => mb_strtolower($r['title']), array_filter($bookRows, fn($r) => $r['star'] !== null));
@@ -540,7 +549,7 @@ h1{font-size:20px;margin:0}.sub{color:#5b636d;margin:2px 0 12px}
     <div><b><?= count($all) ?></b>posts this week</div>
     <div><b class="p"><?= $nPin ?></b>on Pinterest</div>
     <div><b class="star">★ <?= $nStar ?></b>about the 4 lead books</div>
-    <div><b class="i"><?= $nIg ?></b>on Instagram<?= $igKinds ? ' (' . h(implode(', ', array_map(fn($k, $v) => "$v " . (['Reel (video)' => ['reel', 'reels'], 'Post' => ['post', 'posts'], 'Story' => ['story', 'stories']][$k][$v > 1 ? 1 : 0] ?? $k), array_keys($igKinds), $igKinds))) . ')' : '' ?></div>
+    <div><b class="i"><?= $nIg ?></b>on Instagram<?= $igKinds ? ' (' . h(implode(', ', array_map(fn($k, $v) => "$v " . (['Reel (video)' => ['reel', 'reels'], 'Factory reel' => ['factory reel', 'factory reels'], 'Post' => ['post', 'posts'], 'Story' => ['story', 'stories']][$k][$v > 1 ? 1 : 0] ?? $k), array_keys($igKinds), $igKinds))) . ')' : '' ?></div>
   </div>
   <?php if ($launch): ?>
   <div class="launch"><b class="p"><?= count($launch) ?> Pinterest launch pins</b> go live as soon as the Pinterest files are uploaded: the 4 lead books, their Christmas gift pins and gift ideas by age.
@@ -749,12 +758,12 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px}
   <details class="card books" id="books">
     <summary><b>Books: what's planned for each one</b> <span class="when"><?= count($bookRows) ?> books · ★ books: <?= array_sum(array_column($starRows, 'pins')) ?> pins, <?= array_sum(array_column($starRows, 'ig')) ?> Instagram posts<?= $empty ? ' · ' . count($empty) . ' with nothing planned' : '' ?></span></summary>
     <p class="when">Click a book to see its pins. "Launch" pins go live as soon as the file is uploaded; Instagram "reserve" posts have no date yet.</p>
-    <table class="acttable"><thead><tr><th>Book</th><th>Pinterest pins</th><th>Next pin</th><th>Instagram</th><th>Next post</th></tr></thead><tbody>
+    <table class="acttable"><thead><tr><th>Book</th><th>Pinterest pins</th><th>Next pin</th><th>Instagram</th><th>Next post</th><th>Factory reels</th><th>Next reel</th></tr></thead><tbody>
     <?php foreach ($bookRows as $r): $nd = fn($w) => $w ? date('D j M, H:i', strtotime($w)) : '–'; ?>
       <tr class="bookrow<?= !$r['pins'] && !$r['ig'] ? ' none' : '' ?>" data-book="<?= h($r['title']) ?>" title="Show this book's pins">
         <td data-noi18n><?= $r['star'] !== null ? '★ ' : '' ?><b><?= h($r['title']) ?></b></td>
         <td><?= $r['pins'] ?><?= $r['launch'] ? ' <span class="when">(' . $r['launch'] . ' launch)</span>' : '' ?></td><td><?= h($nd($r['nextPin'])) ?></td>
-        <td><?= $r['ig'] ?><?= $r['reserve'] ? ' <span class="when">(' . $r['reserve'] . ' reserve)</span>' : '' ?></td><td><?= h($nd($r['nextIg'])) ?></td></tr>
+        <td><?= $r['ig'] ?><?= $r['reserve'] ? ' <span class="when">(' . $r['reserve'] . ' reserve)</span>' : '' ?></td><td><?= h($nd($r['nextIg'])) ?></td><td><?= (int)$r['reels'] ?></td><td><?= h($nd($r['nextReel'])) ?></td></tr>
     <?php endforeach; ?>
     </tbody></table>
   </details>
@@ -1520,7 +1529,7 @@ const ES = {
   '✖ The videos could not be made.': '✖ No se pudieron crear los vídeos.',
   'Make the reel videos now? It takes about 7 minutes and replaces the reels already made. Nothing is published.': '¿Crear ahora los vídeos de los reels? Tarda unos 7 minutos y sustituye los reels ya hechos. No se publica nada.',
   'The reel videos are already being made. Wait for it to finish.': 'Ya se están creando los vídeos. Espera a que termine.',
-  'All 3 kinds': 'Los 3 tipos', 'Book card': 'Ficha del libro', 'Our review': 'Nuestra reseña', 'Book list': 'Lista de libros',
+  'All 3 kinds': 'Los 3 tipos', 'Book card': 'Ficha del libro', 'Our review': 'Nuestra reseña', 'Book list': 'Lista de libros', 'Factory reels': 'Reels de la fábrica', 'Next reel': 'Próximo reel', 'Factory reel': 'Reel de la fábrica',
   'Download the reel files': 'Descarga los archivos de los reels',
   ': one row per reel with a suggested date (one a day at 17:30 Madrid, ★ books and Christmas first; the rest in reserve), its file, caption (5 hashtags) and shop link with tracking.': ': una fila por reel con fecha sugerida (uno al día a las 17:30 de Madrid, primero los libros ★ y Navidad; el resto en reserva), su archivo, texto (5 hashtags) y enlace a la tienda con seguimiento.',
   "The 28 dated reels in Metricool's format. Metricool fetches the videos from GitHub, so push the reels\\ folder first (factory.py --copy-online).": 'Los 28 reels con fecha en el formato de Metricool. Metricool descarga los vídeos de GitHub: sube antes la carpeta reels\\ (factory.py --copy-online).',
