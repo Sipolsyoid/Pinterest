@@ -17,6 +17,7 @@ The newest week first. Each line is something the team will notice on the dashbo
 - **✎ Words on screen** on the Reels tab: pick a book, rewrite its 4 lines (the pitch is kept to 150 characters, like pequenolector), save: your name goes in *checked*, its pictures are remade at once, and the edit shows in Activity. No Excel needed.
 - **5 more book lists** (15 in all), like pequenolector's *Emociones y Valores* and *Formatos de Libro*: effort, friendship, bilingual español-inglés, stories in verse, and *Nuestros 4 imprescindibles* (the ★ books, dated 17 Dec, right after the Christmas list). Value lists need at least 3 books, so family and self-esteem wait for one more book each.
 - **user-guide.md** has a *Reels* section and a new line in *When something goes wrong*; **demo-script.md** has a 2-minute Reels step and the 2 new questions for the boss (what "trains the model" means; OK to put the dated reels online).
+- **Reels caption check** in the self-test, like Instagram's: exactly 5 hashtags, no two reels with the same caption, under Instagram's 2,200 characters, every link to the shop with tracking, every dated reel a real video; `--online` also opens every reel's shop link. Book lists now link to the whole illustrated-books catalogue instead of the home page.
 
 **Thursday 10 December (in numbers):** 109 pins ready (11 launch, 83 scheduled 11 Dec – 7 Jan, 15 in the January batch), 106 Instagram posts (39 reels, 28 posts, 39 stories), full online check: 214 pin pictures and shop links open. Self-test: 15 passed, 0 to look at, 0 failed.
 

@@ -43,6 +43,7 @@ OUT = os.path.join(HERE, "output")
 LINES = os.path.join(HERE, "book_lines.csv")
 W, H, FPS = 1080, 1920, 30
 SITE, BRAND = "cuentosconvalor.es", "Editorial Cuentos con Valores"
+CATALOGUE = "https://cuentosconvalor.es/libros-infantiles-ilustrados/"
 MEDIA_BASE = "https://raw.githubusercontent.com/Sipolsyoid/Pinterest/main/reels"  # where reels/ is online after a push
 UTM = "utm_source=instagram&utm_medium=reel&utm_campaign=reels-factory&utm_content={id}"
 
@@ -732,7 +733,7 @@ def main():
             frame, secs, style = make_lista(tpls[kind], lst)
         print(f"[{n}/{len(jobs)}] {kind:7} {rid}")
         render(frame, secs, mp4, jpg, args.stills)
-        link = lst and "https://" + SITE or it["link"]
+        link = lst and CATALOGUE or it["link"]  # a list goes to the whole illustrated-books catalogue
         rows.append({
             "date": "", "id": rid, "template": kind, "title": lst["title"] if lst else it["title"],
             "books": " | ".join(b["title"] for b in lst["books"]) if lst else it["title"],

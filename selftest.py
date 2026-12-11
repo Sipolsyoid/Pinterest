@@ -96,6 +96,19 @@ def reels():
             return say("FAIL", "reels", f"{len(missing)} reels in reels.csv have no file, e.g. {missing[0]}", "Run: python reels-factory\\factory.py")
         if bad_tags:
             return say("FAIL", "reels", f"{len(bad_tags)} captions without exactly 5 hashtags, e.g. {bad_tags[0]}", "Check HASHTAGS in factory.py")
+        caps = [r["caption"] for r in rr]
+        dup = sorted({r["id"] for r in rr if caps.count(r["caption"]) > 1})
+        if dup:
+            say("WARN", "reels", f"{len(dup)} reels share the same caption, e.g. {dup[0]}", "Rewrite one of them in book_lines.csv (✎ Words on screen)")
+        long_cap = [r["id"] for r in rr if len(r["caption"]) > 2200]
+        if long_cap:
+            return say("FAIL", "reels", f"{len(long_cap)} captions over Instagram's 2,200 characters, e.g. {long_cap[0]}", "Shorten the story or when line in book_lines.csv")
+        nolink = [r["id"] for r in rr if not r["link"].startswith("https://cuentosconvalor.es") or "utm_source=" not in r["link"]]
+        if nolink:
+            return say("FAIL", "reels", f"{len(nolink)} reels without a shop link with tracking, e.g. {nolink[0]}", "Run: python reels-factory\\factory.py")
+        novid = [r["id"] for r in rr if r.get("date") and not r["video"]]
+        if novid:
+            say("WARN", "reels", f"{len(novid)} dated reels are only a picture, no video yet, e.g. {novid[0]}", "Run: python reels-factory\\factory.py")
         made = f", last run {len(rr)} reels ({sum(1 for r in rr if r['video'])} videos)"
     checked = sum(1 for r in rows if r.get("checked", "").strip())
     say("PASS", "reels", f"{len(ex)} example pages -> {len(tpl)} templates, {len(rows)} books in book_lines.csv ({checked} checked by the team){made}")
@@ -234,6 +247,17 @@ def online():
     opened = re.search(r"(\d+) links opened", r.stdout)
     say("PASS" if r.returncode == 0 else "FAIL", "online", f"pins: {opened.group(1) if opened else '?'} pictures and shop links open" if r.returncode == 0 else "pins: some pictures or links don't open",
         "" if r.returncode == 0 else "Push the latest commit (new pictures are online only after git push), then run again")
+    out = RF / "output" / "reels.csv"
+    if out.is_file():
+        links = sorted({r["link"].split("?")[0] for r in read_csv(out)})
+        bad = []
+        for u in links:
+            try:
+                urllib.request.urlopen(urllib.request.Request(u, method="HEAD", headers={"User-Agent": "publisher-selftest"}), timeout=20).close()
+            except Exception as e:  # noqa: BLE001
+                bad.append(f"{getattr(e, 'code', 'ERR')} {u}")
+        say("PASS" if not bad else "FAIL", "online", f"reels: all {len(links)} shop links open" if not bad else f"reels: {len(bad)} shop links don't open, e.g. {bad[0][:90]}",
+            "" if not bad else "Check the book's link in books.json")
     d = ig_dir()
     if not d:
         return
