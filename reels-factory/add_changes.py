@@ -32,6 +32,7 @@ LINES = [
     "- **Overview** shows ✔ Posted on reels already ticked off, and the reels counter says how many of this week's reels are still to post.",
     "- **🖨 Weekly plan** shows ✔ posted by (name) on reels already ticked off.",
     "- **Reels tab filters**: *Still to post* and *Posted*, together with the kind buttons (e.g. reviews still to post).",
+    "- **Demo script** and **user guide**: Mark as posted and the new filters.",
     "- **Self-test** has a new *reels* line (examples → templates → lines → last run).",
 ]
 

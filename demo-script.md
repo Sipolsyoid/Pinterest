@@ -22,6 +22,7 @@ Open **http://localhost/pinterest/publisher-dashboard/** in the browser on this 
    - Play a ★ reel: Lara Cruz book card, then its review (pitch → story ending in a question → format → when to read + something to ask the child, the same order as pequenolector's "Nuestra reseña").
    - **✎ Words on screen**: change a line, save: the name goes in *checked*, the pictures are remade, Activity logs it. "Training" = the team's checked words + the examples; no AI model is trained.
    - Suggested dates (one a day at 17:30, ★ and Christmas first) and a **Metricool** file, like Instagram.
+   - **Mark as posted** on one reel: it shows ✔ with the name on the Overview and the Weekly plan, the filters **Still to post / Posted** split the grid, and **Move to start tomorrow** leaves it alone.
 
 7. **For everyone (30 s).** **🖨 Weekly plan**: one A4 page with the next 7 days (pins, posts and the daily factory reel), to print or save as PDF. **⬇ Export everything**: one zip with all files, the reels plan included. The Overview's **Books** table shows, per book, its pins, posts, factory reels and the next date of each. The page also fits a narrow window (it only answers this PC, by design).
 
