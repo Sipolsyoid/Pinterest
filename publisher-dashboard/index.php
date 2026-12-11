@@ -662,7 +662,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px}
 .tag.REEL{background:#f3e8ff;color:#7a2fb5}.tag.POST{background:#e7f0ff;color:#1f5fbf}.tag.STORY{background:var(--card)1dc;color:#9a5b00}.tag.backlog{background:var(--soft);color:#666}
 .when{font-size:12px;color:var(--muted)}
 .grp{display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center}.grp+.grp{padding-left:8px;border-left:1px solid var(--line)}
-.tag.miss{background:var(--badbg);color:var(--bad)}.ph.miss{background:repeating-linear-gradient(135deg,#fdecee 0 12px,#fff5f6 12px 24px);color:var(--bad)}
+.tag.miss{background:var(--badbg);color:var(--bad)}.tag.posted{background:var(--okbg);color:var(--ok)}.ph.miss{background:repeating-linear-gradient(135deg,#fdecee 0 12px,#fff5f6 12px 24px);color:var(--bad)}
 .th.REEL img,.th.REEL .ph{border:2px solid #7a2fb5}.th.POST img,.th.POST .ph{border:2px solid #1f5fbf}.th.STORY img,.th.STORY .ph{border:2px solid #d98a00}
 .th.REEL b{background:#7a2fb5}.th.POST b{background:#1f5fbf}.th.STORY b{background:#b36f00}
 .legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:-4px 0 8px}
@@ -1030,7 +1030,8 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px}
 const PINS = <?= json_encode($pins, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?>;
 const REELS = <?= json_encode(array_values(array_map(fn($r) => ['title' => $r['title'], 'kind' => $r['template'], 'when' => $r['date'],
   'video' => $r['video'] !== '' && is_file($RFOUT . '/' . $r['video']) ? $rfWeb0 . '/' . $r['video'] : '', 'img' => $rfWeb0 . '/' . $r['cover'],
-  'caption' => $r['caption'], 'link' => $r['link'], 'star' => $r['star']], array_filter($reels, fn($r) => ($r['date'] ?? '') !== ''))), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?>;
+  'caption' => $r['caption'], 'link' => $r['link'], 'star' => $r['star'],
+  'posted' => isset($rfPosted[$r['id']]) ? $rfPosted[$r['id']]['who'] : ''], array_filter($reels, fn($r) => ($r['date'] ?? '') !== ''))), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?>;
 const LINES = <?= json_encode(array_column($rfLines, null, 'book'), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?>;
 const RKIND = {ficha: 'Book card', resena: 'Our review', lista: 'Book list'};
 const IG = <?= json_encode($ig, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?>;
@@ -1312,7 +1313,9 @@ if (IG.length) setupList({
   IG.forEach((p, i) => { if (p.state === 'backlog') return; const d = p.when ? p.when.slice(0, 10) : TODAY; if (d >= TODAY && d < end) rows.push({kind: 'ig', i, d, t: p.when ? p.when.slice(11) : '', note: p.when ? '' : 'any time today', p}); });
   REELS.forEach((p, i) => { const d = p.when.slice(0, 10); if (d >= TODAY && d < end) rows.push({kind: 'reel', i, d, t: p.when.slice(11, 16), note: 'reels factory', p}); });
   rows.sort((a, b) => (a.d + (a.t || '00:00')).localeCompare(b.d + (b.t || '00:00')));
-  $('#ov-reel').textContent = rows.filter(r => r.kind === 'reel').length;
+  const wk = rows.filter(r => r.kind === 'reel'), left = wk.filter(r => !r.p.posted).length;
+  $('#ov-reel').textContent = wk.length;
+  if (wk.length && left < wk.length) $('#ov-reel').nextElementSibling.textContent = `factory reels this week, ${left} still to post`;
   $('#ov-today').textContent = rows.filter(r => r.d === TODAY).length;
   $('#ov-pin').textContent = rows.filter(r => r.kind === 'pin').length;
   $('#ov-ig').textContent = rows.filter(r => r.kind === 'ig').length;
@@ -1331,7 +1334,7 @@ if (IG.length) setupList({
       }
       const p = r.p, pin = r.kind === 'pin', reel = r.kind === 'reel';
       const media = reel ? `<img loading="lazy" src="${esc(p.img)}" alt="">` : pin ? (p.noImg ? '<div class="ph miss">!</div>' : `<img loading="lazy" src="${esc(p.img)}" alt="">`) : igMedia(p, true);
-      const what = reel ? `<span class="ch reel">Reel</span> <span class="tag">${esc(RKIND[p.kind] || p.kind)}</span>` : pin ? `<span class="ch pin">Pinterest</span> ${boardTag(p)}` : `<span class="ch ig">Instagram</span> ${typeTag(p)}`;
+      const what = reel ? `<span class="ch reel">Reel</span> <span class="tag">${esc(RKIND[p.kind] || p.kind)}</span>${p.posted ? ` <span class="tag posted">${localStorage.getItem('publisher-lang') === 'es' ? '✔ Publicado' : '✔ Posted'}</span>` : ''}` : pin ? `<span class="ch pin">Pinterest</span> ${boardTag(p)}` : `<span class="ch ig">Instagram</span> ${typeTag(p)}`;
       html += `<div class="ovrow" data-k="${r.kind}" data-i="${r.i}"><div class="tm">${r.t || '–'}<small>${r.note}</small></div>${media}<div class="tx"><b>${esc(reel ? (p.star ? '★ ' : '') + p.title : pin ? p.title : p.book)}</b>${what}</div></div>`;
     });
     $('#ovlist').innerHTML = html;
@@ -1601,7 +1604,7 @@ const rx = new RegExp(keys.map(k => (/^\w/.test(k) ? '\\b' : '') + k.replace(/[.
 const PAT = [[/✔ All (\d+) posts look ready/g, '✔ Las $1 publicaciones están listas'], [/, (\d+) links opened/g, ', $1 enlaces abiertos'],
   [/✔ Posts made\./g, '✔ Publicaciones creadas.'], [/reel (\d+) of (\d+) · (\d+) min so far\. You can keep using the page\./g, 'reel $1 de $2 · $3 min hasta ahora. Puedes seguir usando la página.'], [/Reloading the page…/g, 'Recargando la página…'],
   [/(\d+) of (\d+) books checked by the team\. Pick a book, rewrite, save: your name goes in "checked"\./g, '$1 de $2 libros revisados por el equipo. Elige un libro, reescribe y guarda: tu nombre va en «checked».'],
-  [/(\d+) characters/g, '$1 caracteres'], [/Checked by /g, 'Revisado por '],
+  [/factory reels this week, (\d+) still to post/g, 'reels de la fábrica esta semana, $1 por publicar'], [/(\d+) characters/g, '$1 caracteres'], [/Checked by /g, 'Revisado por '],
   [/The pitch is (\d+) characters: keep it to 150 \(one line, like pequenolector\)/g, 'El gancho tiene $1 caracteres: déjalo en 150 (una línea, como pequenolector)'],
   [/The "(\w+)" line is empty/g, 'La línea «$1» está vacía']];
 const tr = s => { if (s.trim() === 'and') return s.replace('and', 'y'); for (const [r, t] of PAT) s = s.replace(r, t); return s.replace(rx, m => ES[m] ?? m); };

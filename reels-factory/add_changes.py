@@ -29,6 +29,7 @@ LINES = [
     "- **User guide** and **demo script**: the Weekly plan, Export and Books table now mention the factory reels.",
     "- **⚠ Dates passed** box now covers the factory reels too, with **Move the factory reels to start tomorrow** (same reels, new dates, under a second; logged in Activity). The self-test warns when a reel date has passed.",
     "- **Mark as posted** on each reel (Reels tab): ticks it off with your name and the time, the Reels tab counts how many are on Instagram, and **Move** leaves a posted reel's date alone (it is not in the Metricool file any more). Logged in Activity.",
+    "- **Overview** shows ✔ Posted on reels already ticked off, and the reels counter says how many of this week's reels are still to post.",
     "- **Self-test** has a new *reels* line (examples → templates → lines → last run).",
 ]
 
