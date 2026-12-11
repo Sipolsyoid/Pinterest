@@ -385,6 +385,8 @@ if ($action === 'export') {
     foreach ($CSVS as [$f, $label, $why]) if (is_file("$PINOUT/$f")) { $zip->addFile("$PINOUT/$f", "pinterest/$f"); $list[] = "pinterest/$f  ($label: $why)"; }
     foreach (['schedule.csv' => 'Instagram plan as a spreadsheet', 'metricool.json' => 'Instagram plan for Metricool', 'schedule.json' => 'Instagram plan as data'] as $f => $label)
         if (is_file("$IGOUT/$f")) { $zip->addFile("$IGOUT/$f", "instagram/$f"); $list[] = "instagram/$f  ($label)"; }
+    foreach (['reels.csv' => 'factory reels: dates, captions and links (videos stay in reels-factory/output)', 'metricool.json' => 'dated factory reels for Metricool'] as $f => $label)
+        if (is_file("$RFOUT/$f")) { $zip->addFile("$RFOUT/$f", "reels/$f"); $list[] = "reels/$f  ($label)"; }
     $zip->addFromString('README.txt', "Editorial Cuentos con Valores: export of $stamp (Madrid time)\r\n\r\n" . implode("\r\n", $list)
         . "\r\n\r\nPinterest: Settings > Import content > upload the .csv files (launch pins first, then the next 4 weeks).\r\n"
         . "Don't open and save the .csv files in Excel before uploading: it breaks the accents.\r\n");
@@ -502,7 +504,7 @@ if (($_GET['view'] ?? '') === 'week') {
     foreach ($reels as $r) {
         if (($r['date'] ?? '') === '') continue;
         $d = substr($r['date'], 0, 10);
-        if (isset($days[$d])) $days[$d][] = ['t' => substr($r['date'], 11, 5), 'ch' => 'Instagram', 'kind' => 'Factory reel: ' . ($rfNames[$r['template']] ?? $r['template']), 'title' => $r['title'], 'img' => $rfWeb0 . '/' . $r['cover']];
+        if (isset($days[$d])) $days[$d][] = ['t' => substr($r['date'], 11, 5), 'ch' => 'Instagram', 'kind' => 'Factory reel: ' . ($rfNames[$r['template']] ?? $r['template']), 'title' => $r['title'], 'img' => $rfWeb0 . '/' . $r['cover'], 'star' => ($r['star'] ?? '') !== ''];
     }
     foreach ($days as &$list) usort($list, fn($a, $b) => strcmp($a['t'], $b['t'])); unset($list);
     $all = array_merge(...array_values($days));
@@ -514,7 +516,7 @@ if (($_GET['view'] ?? '') === 'week') {
     $stars = array_map(fn($r) => mb_strtolower($r['title']), array_filter($bookRows, fn($r) => $r['star'] !== null));
     $isStar = fn(string $t) => (bool)array_filter($stars, fn($b) => str_contains(mb_strtolower($t), $b));
     $gift = fn(string $t) => preg_match('/^Regalos? de Reyes/u', $t) ? 'Reyes' : (preg_match('/^Regalos? de Navidad/u', $t) ? 'Navidad' : '');
-    $nStar = count(array_filter($all, fn($r) => $isStar($r['title'])));
+    $nStar = count(array_filter($all, fn($r) => (!empty($r['star']) || $isStar($r['title']))));
     $by = who();
     ?><!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Weekly plan · Cuentos con Valores · <?= h($fmt($from, 'j M')) ?>–<?= h($fmt($to, 'j M Y')) ?></title>
@@ -561,7 +563,7 @@ h1{font-size:20px;margin:0}.sub{color:#5b636d;margin:2px 0 12px}
     <?php if (!$list): ?><div class="k">Nothing planned.</div><?php endif; ?>
     <?php foreach ($list as $r): ?>
       <div class="row"><div class="t"><?= h($r['t']) ?></div><?= $r['img'] ? '<img src="' . h($r['img']) . '" alt="' . h($r['title']) . '">' : '<div class="ph"></div>' ?>
-        <div class="x"><b><?= $isStar($r['title']) ? '<span class="star">★</span> ' : '' ?><?= h($r['title']) ?></b><span class="ch <?= $r['ch'] === 'Pinterest' ? 'p' : 'i' ?>"><?= h($r['ch']) ?></span> <span class="k">· <?= h($r['kind']) ?></span><?= ($g = $gift($r['title'])) ? ' <span class="gift">🎁 ' . $g . '</span>' : '' ?></div></div>
+        <div class="x"><b><?= (!empty($r['star']) || $isStar($r['title'])) ? '<span class="star">★</span> ' : '' ?><?= h($r['title']) ?></b><span class="ch <?= $r['ch'] === 'Pinterest' ? 'p' : 'i' ?>"><?= h($r['ch']) ?></span> <span class="k">· <?= h($r['kind']) ?></span><?= ($g = $gift($r['title'])) ? ' <span class="gift">🎁 ' . $g . '</span>' : '' ?></div></div>
     <?php endforeach; ?>
     </div>
   <?php endforeach; ?>
@@ -697,7 +699,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px}
     <button data-t="activity" title="Who did what on this page, and when">Activity</button>
   </nav>
   <button class="btn small" id="whoami" title="Change your name" data-noi18n hidden></button>
-  <a class="btn small" href="?action=export" id="exportbtn" title="One zip with all Pinterest upload files and the Instagram plan (CSV, Metricool, data), plus a note explaining each file">⬇ Export everything</a>
+  <a class="btn small" href="?action=export" id="exportbtn" title="One zip with all Pinterest upload files, the Instagram plan and the factory reels plan (CSV, Metricool, data), plus a note explaining each file">⬇ Export everything</a>
   <button class="btn small" id="themebtn" title="Light or dark page (this browser only)" aria-label="Light or dark page" data-noi18n>◐</button>
   <button class="btn small" id="helpbtn" title="Show how to use this page">? Help</button>
 </header>
