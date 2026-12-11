@@ -47,7 +47,7 @@ Reels in the style of **pequenolector.es**: 4 of its pages were saved once as ex
 2. **Make the reels**: remakes the 3 kinds of reel as pictures in about 20 seconds, to check the words. **🎬 Make the videos** makes the real reels in about 7 minutes, with a progress bar; you can keep using the page meanwhile.
 3. **Download**: *reels.csv* (every reel with its suggested date, caption and link), *Metricool* (the 28 dated reels), *book_lines.csv* (the words, for Excel).
 
-Each reel plays in place; filter by kind; **Copy caption** and **Shop page** under each one. Suggested dates: one reel a day at 17:30 Madrid (Instagram posts keep 20:00), ★ books and Christmas first; the rest are in reserve. The Overview lists the dated reels with the pins and posts.
+Each reel plays in place; filter by kind; **Copy caption**, **Shop page** and **Mark as posted** under each one (tick it once the reel is on Instagram: your name and the time are kept, and moving the dates leaves it alone). Suggested dates: one reel a day at 17:30 Madrid (Instagram posts keep 20:00), ★ books and Christmas first; the rest are in reserve. The Overview lists the dated reels with the pins and posts.
 
 ## Activity
 

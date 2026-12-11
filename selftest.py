@@ -110,7 +110,9 @@ def reels():
         if novid:
             say("WARN", "reels", f"{len(novid)} dated reels are only a picture, no video yet, e.g. {novid[0]}", "Run: python reels-factory\\factory.py")
         today = datetime.now().strftime("%Y-%m-%d")
-        past = [r["id"] for r in rr if r.get("date") and r["date"][:10] < today]
+        pf = RF / "output" / "posted.json"
+        posted = json.loads(pf.read_text(encoding="utf-8")) if pf.exists() else {}
+        past = [r["id"] for r in rr if r.get("date") and r["date"][:10] < today and r["id"] not in posted]
         if past:
             say("WARN", "reels", f"{len(past)} factory reels are dated before today, e.g. {past[0]}", "Press 'Move the factory reels to start tomorrow' on the dashboard")
         made = f", last run {len(rr)} reels ({sum(1 for r in rr if r['video'])} videos)"

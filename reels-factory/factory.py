@@ -536,7 +536,7 @@ def make_lista(tpl, lst):
 
 
 # ---------- suggested dates: one reel a day, at a time that doesn't clash with the Instagram plan (20:00) ----------
-def plan(rows, meta, start, days, slot):
+def plan(rows, meta, start, days, slot, taken=()):
     """★ books and Christmas first until 23 Dec, then lists, reviews and cards in turn. The rest stay in reserve (no date)."""
     from datetime import date, timedelta
     xmas_end = date(start.year if start.month == 12 else start.year - 1, 12, 23)
@@ -550,6 +550,8 @@ def plan(rows, meta, start, days, slot):
     order, used = [], set()
     d = start
     for i in range(days):
+        while d.isoformat() in taken:  # a day that already has a posted reel
+            d += timedelta(days=1)
         pool = first if d <= xmas_end else None
         pick = None
         if pool:
@@ -757,13 +759,18 @@ def main():
                     and os.path.exists(os.path.join(OUT, r["cover"]))]
         rows = kept + rows
     start = datetime.strptime(args.start, "%Y-%m-%d").date() if args.start else (datetime.now() + timedelta(days=1)).date()
-    rows = plan(rows, meta, start, args.days, args.time)
+    # reels the team marked as posted (dashboard ✔ Posted) keep their date; the others are planned around them
+    posted = load_json(OUT, "posted.json") if os.path.exists(os.path.join(OUT, "posted.json")) else {}
+    done = [r for r in rows if r["id"] in posted and r.get("date")]
+    todo = [r for r in rows if r not in done]
+    rows = sorted(done, key=lambda r: r["date"]) + plan(todo, meta, start, args.days - len([r for r in done if r["date"][:10] >= start.isoformat()]), args.time,
+                                                       taken={r["date"][:10] for r in done})
     with open(os.path.join(OUT, "reels.csv"), "w", encoding="utf-8-sig", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0].keys()) if rows else ["id"])
         w.writeheader()
         w.writerows(rows)
     preview(rows, args.stills)
-    mc = metricool(rows, args.media_base.rstrip("/"))
+    mc = metricool([r for r in rows if r["id"] not in posted], args.media_base.rstrip("/"))  # posted ones are out already
     if args.copy_online:
         print(f"Copied {copy_online(rows)} files of the {len(mc)} dated reels to reels/ (push it, then Metricool can fetch them)")
     print(f"metricool.json: {len(mc)} dated reels.")
