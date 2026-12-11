@@ -683,6 +683,7 @@ def main():
     ap.add_argument("--days", type=int, default=28, help="how many days get a reel (default 28; the rest stay in reserve)")
     ap.add_argument("--media-base", default=MEDIA_BASE, help="where the reels/ folder is online (for metricool.json)")
     ap.add_argument("--copy-online", action="store_true", help="copy the dated reels to reels/ in the repo, ready to push")
+    ap.add_argument("--redate", action="store_true", help="only give the reels already made new dates from --start (seconds, nothing is drawn)")
     ap.add_argument("--time", default="17:30", help="time of day, Madrid (default 17:30; the Instagram plan uses 20:00)")
     args = ap.parse_args()
 
@@ -712,11 +713,11 @@ def main():
             meta[f"lista-{lst['id']}"] = {"kind": "lista", "list": lst["key"]}
 
     jobs = []
-    for kind in ("ficha", "resena"):
+    for kind in (() if args.redate else ("ficha", "resena")):
         if kind in tpls and args.template in (None, kind):
             for it in sel:
                 jobs.append((kind, f"{slug(it['title'])}-{kind}", it, None))
-    if "lista" in tpls and args.template in (None, "lista") and not args.only and not args.book_row:
+    if "lista" in tpls and args.template in (None, "lista") and not args.only and not args.book_row and not args.redate:
         for lst in lists(tpls["lista"], items):
             jobs.append(("lista", f"lista-{lst['id']}", None, lst))
 
@@ -744,7 +745,13 @@ def main():
         })
     # a partial run (--template, --only, --star) updates its own rows and keeps the others
     old = os.path.join(OUT, "reels.csv")
-    if (args.template or args.only or args.star or args.book_row) and os.path.exists(old):
+    if args.redate:
+        if not os.path.exists(old):
+            raise SystemExit("No reels yet: make them first (python reels-factory\\factory.py)")
+        with open(old, encoding="utf-8-sig", newline="") as f:
+            rows = list(csv.DictReader(f))
+        args.stills = not any(r["video"] for r in rows)
+    elif (args.template or args.only or args.star or args.book_row) and os.path.exists(old):
         with open(old, encoding="utf-8-sig", newline="") as f:
             kept = [r for r in csv.DictReader(f) if r["id"] not in {x["id"] for x in rows}
                     and os.path.exists(os.path.join(OUT, r["cover"]))]

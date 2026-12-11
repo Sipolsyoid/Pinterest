@@ -25,7 +25,7 @@ cd /d C:\laragon\www\pinterest && python reels-factory\factory.py
 ```
 
 `--stills` makes one picture per reel in about 20 seconds: use it to check the words. Without it, the videos (about 5 minutes for all).
-Dates: one reel a day at 17:30 Madrid for 28 days from tomorrow (`--start`, `--days`, `--time`), ★ books and Christmas first; the rest stay in reserve.
+Dates: one reel a day at 17:30 Madrid for 28 days from tomorrow (`--start`, `--days`, `--time`), ★ books and Christmas first; the rest stay in reserve. `--redate` only gives the reels already made new dates (under a second, nothing is drawn): the dashboard's ⚠ box uses it.
 To schedule in Metricool: `python reels-factory\factory.py --copy-online` copies the 28 dated reels (about 45 MB) to `reels\`; push it, then load `output\metricool.json`.
 Options: `--template ficha|resena|lista`, `--only barquito`, `--star` (the 4 lead books + the lists).
 Needs Pillow and ffmpeg (`python -m pip install pillow imageio-ffmpeg`).

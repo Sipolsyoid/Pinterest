@@ -109,6 +109,10 @@ def reels():
         novid = [r["id"] for r in rr if r.get("date") and not r["video"]]
         if novid:
             say("WARN", "reels", f"{len(novid)} dated reels are only a picture, no video yet, e.g. {novid[0]}", "Run: python reels-factory\\factory.py")
+        today = datetime.now().strftime("%Y-%m-%d")
+        past = [r["id"] for r in rr if r.get("date") and r["date"][:10] < today]
+        if past:
+            say("WARN", "reels", f"{len(past)} factory reels are dated before today, e.g. {past[0]}", "Press 'Move the factory reels to start tomorrow' on the dashboard")
         made = f", last run {len(rr)} reels ({sum(1 for r in rr if r['video'])} videos)"
     checked = sum(1 for r in rows if r.get("checked", "").strip())
     say("PASS", "reels", f"{len(ex)} example pages -> {len(tpl)} templates, {len(rows)} books in book_lines.csv ({checked} checked by the team){made}")

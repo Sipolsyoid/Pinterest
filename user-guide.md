@@ -13,7 +13,7 @@ At the top: **ES / EN** switches the page to Spanish or English, **◐** switche
 ## Every morning (2 minutes)
 
 1. Open the dashboard. The **Overview** shows what goes out today and over the next 7 days.
-2. If a yellow **⚠ Some dates have already passed** box is there, press **Move the pins / the Instagram plan to start tomorrow**. It keeps the same pins and posts in the same order and only changes the dates. (Until the Pinterest account is set up, the first dates pass every day.)
+2. If a yellow **⚠ Some dates have already passed** box is there, press **Move the pins / the Instagram plan / the factory reels to start tomorrow**. It keeps the same pins and posts in the same order and only changes the dates. (Until the Pinterest account is set up, the first dates pass every day.)
 3. Press **🩺 Self-test**. All green (**PASS**) means everything is ready. Anything else says what to do on the line below it.
 4. Need it on paper? **🖨 Weekly plan** gives one A4 page with the next 7 days: ★ marks the 4 lead books (and the reels about them), 🎁 the Christmas and Reyes gift pins. The day's factory reel is there too, at 17:30, as *Instagram · Factory reel*.
 

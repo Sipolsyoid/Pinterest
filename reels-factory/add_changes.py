@@ -27,6 +27,7 @@ LINES = [
     "- **🖨 Weekly plan** now shows the dated factory reels (Instagram, 17:30) next to the pins, and the **Books** table on the Overview has *Factory reels* and *Next reel* columns.",
     "- **⬇ Export everything** now also holds the factory reels plan (reels/reels.csv and reels/metricool.json), and the Weekly plan marks reels about the ★ books with a star.",
     "- **User guide** and **demo script**: the Weekly plan, Export and Books table now mention the factory reels.",
+    "- **⚠ Dates passed** box now covers the factory reels too, with **Move the factory reels to start tomorrow** (same reels, new dates, under a second; logged in Activity). The self-test warns when a reel date has passed.",
     "- **Self-test** has a new *reels* line (examples → templates → lines → last run).",
 ]
 

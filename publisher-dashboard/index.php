@@ -175,6 +175,14 @@ if ($action === 'reelssave' && $_SERVER['REQUEST_METHOD'] === 'POST') {   // the
     act('Edited the reel words: ' . $book, $res['ok']);
     echo json_encode($res); exit;
 }
+if ($action === 'reelsmove' && $_SERVER['REQUEST_METHOD'] === 'POST') {   // same reels, new dates from tomorrow (nothing is drawn)
+    local_only();
+    header('Content-Type: application/json; charset=utf-8');
+    $start = date('Y-m-d', strtotime('+1 day'));
+    $res = run_python($HERE, [$RF . DIRECTORY_SEPARATOR . 'factory.py', '--redate', '--start', $start]);
+    act('Moved the factory reels to start from ' . date('j M', strtotime($start)), $res['ok']);
+    echo json_encode($res); exit;
+}
 // the videos take about 7 minutes: run in the background like the Instagram posts, the page polls rf_vstatus
 $RFJOB = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'cuentos-reels-job';
 if ($action === 'rf_vstatus') { local_only(); header('Content-Type: application/json; charset=utf-8'); echo json_encode(ig_job($RFJOB)); exit; }
@@ -481,6 +489,7 @@ foreach ($cfgBooks as $bt => $bc) {
 usort($bookRows, fn($a, $b) => [$a['star'] === null, $a['star'] ?? 0, $a['title']] <=> [$b['star'] === null, $b['star'] ?? 0, $b['title']]);
 $pastPins = count(array_filter($pins, fn($p) => $p['when'] && $p['when'] < $nowM));
 $pastIg = count(array_filter($ig, fn($p) => $p['when'] && $p['state'] === 'scheduled' && $p['when'] < $nowM));
+$pastReels = count(array_filter($reels, fn($r) => ($r['date'] ?? '') !== '' && str_replace(' ', 'T', $r['date']) < $nowM));
 $todayPins = count(array_filter($pins, fn($p) => $p['batch'] === 'today' || substr((string)$p['when'], 0, 10) === $today));
 $todayIg = count(array_filter($ig, fn($p) => $p['state'] === 'today' || substr((string)$p['when'], 0, 10) === $today));
 // ---------- weekly plan for the team: a printable one-page summary ----------
@@ -723,12 +732,14 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px}
 
 <!-- ===================== PINTEREST ===================== -->
 <section class="tab on" id="overview">
-<?php if ($pastPins || $pastIg): ?>
+<?php if ($pastPins || $pastIg || $pastReels): ?>
   <div class="card stale">
-    <b>⚠ Some dates have already passed.</b> <?= $pastPins ? $pastPins . ' ' . ($pastPins === 1 ? 'pin is' : 'pins are') . ' dated before now, and Pinterest refuses those. ' : '' ?><?= $pastIg ? $pastIg . ' Instagram ' . ($pastIg === 1 ? 'post is' : 'posts are') . ' dated before now. ' : '' ?>Nothing is live yet, so move the plan to start tomorrow: same pins and posts, same order, new dates.
+    <b>⚠ Some dates have already passed.</b> <?= $pastPins ? $pastPins . ' ' . ($pastPins === 1 ? 'pin is' : 'pins are') . ' dated before now, and Pinterest refuses those. ' : '' ?><?= $pastIg ? $pastIg . ' Instagram ' . ($pastIg === 1 ? 'post is' : 'posts are') . ' dated before now. ' : '' ?><?= $pastReels ? $pastReels . ' factory ' . ($pastReels === 1 ? 'reel is' : 'reels are') . ' dated before now. ' : '' ?>Nothing is live yet, so move the plan to start tomorrow: same pins and posts, same order, new dates.
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
       <?php if ($pastPins): ?><button class="btn small primary" data-roll="pin">▶ Move the pins to start tomorrow</button><?php endif; ?>
       <?php if ($pastIg && $igHasTool): ?><button class="btn small primary" data-roll="ig">▶ Move the Instagram plan to start tomorrow</button><?php endif; ?>
+      <?php if ($pastReels): ?><button class="btn small primary" id="reelsmove">▶ Move the factory reels to start tomorrow</button><?php endif; ?>
+      <div class="result" id="reelsmoveres"></div>
     </div>
   </div>
 <?php endif; ?>
@@ -1091,6 +1102,12 @@ $$('[data-roll]').forEach(b => b.onclick = () => {
   let r = f.querySelector('[name=roll]'); if (!r) { r = document.createElement('input'); r.type = 'hidden'; r.name = 'roll'; f.appendChild(r); } r.value = '1';
   f.scrollIntoView({block: "center"}); f.requestSubmit(); r.remove();
 });
+
+if ($('#reelsmove')) $('#reelsmove').onclick = async e => {
+  const box = $('#reelsmoveres'), j = await run('reelsmove', new FormData(), box, e.target, 'Moving…', 2);
+  show(box, j.ok, j.ok ? '✔ The factory reels now start tomorrow (same reels, same order). Reloading…' : '✖ The reels could not be moved.', j);
+  if (j.ok) setTimeout(() => location.reload(), 1500);
+};
 
 // ---------- self-test ----------
 $('#stbtn').onclick = async e => {
@@ -1483,7 +1500,7 @@ const ES = {
   '⚠ Some dates have already passed.': '⚠ Algunas fechas ya han pasado.', 'Nothing is live yet, so move the plan to start tomorrow: same pins and posts, same order, new dates.': 'Aún no hay nada publicado, así que mueve el plan para empezar mañana: mismos pines y publicaciones, mismo orden, fechas nuevas.',
   '▶ Move the pins to start tomorrow': '▶ Mover los pines para empezar mañana', '▶ Move the Instagram plan to start tomorrow': '▶ Mover el plan de Instagram para empezar mañana',
   'pins are dated before now, and Pinterest refuses those.': 'pines tienen fecha pasada, y Pinterest los rechaza.', 'pin is dated before now, and Pinterest refuses those.': 'pin tiene fecha pasada, y Pinterest lo rechaza.',
-  'Instagram posts are dated before now.': 'publicaciones de Instagram tienen fecha pasada.', 'Instagram post is dated before now.': 'publicación de Instagram tiene fecha pasada.',
+  'Instagram posts are dated before now.': 'publicaciones de Instagram tienen fecha pasada.', 'factory reels are dated before now.': 'reels de la fábrica tienen fecha pasada.', 'factory reel is dated before now.': 'reel de la fábrica tiene fecha pasada.', '▶ Move the factory reels to start tomorrow': '▶ Mover los reels de la fábrica para empezar mañana', 'Moving…': 'Moviendo…', '✔ The factory reels now start tomorrow (same reels, same order). Reloading…': '✔ Los reels de la fábrica empiezan mañana (los mismos, en el mismo orden). Recargando…', '✖ The reels could not be moved.': '✖ No se pudieron mover los reels.', 'Moved the factory reels to start on': 'Movió los reels de la fábrica para empezar el', 'Instagram post is dated before now.': 'publicación de Instagram tiene fecha pasada.',
   '🩺 Self-test': '🩺 Autoprueba', 'Testing…': 'Probando…', '✖ The self-test could not run.': '✖ No se pudo hacer la autoprueba.',
   'Checks pins, Instagram, the catalogue and this page in about 5 seconds. Only reads.': 'Revisa pines, Instagram, el catálogo y esta página en unos 5 segundos. Solo lee.',
   'shows who made, checked or downloaded what, and when.': 'muestra quién creó, revisó o descargó qué, y cuándo.', 'on the Overview checks everything in a few seconds.': 'en el Resumen lo revisa todo en unos segundos.',
