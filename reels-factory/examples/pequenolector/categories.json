@@ -1,0 +1,17 @@
+{
+ "page": "categories",
+ "url": "https://pequenolector.es/collections.html",
+ "saved": "2026-12-11",
+ "by_age": [
+  {"label": "Bebés (0-2)", "ours": "bebes"},
+  {"label": "Pequeños (2-4)", "ours": "infantil"},
+  {"label": "Preescolar (3-5)", "ours": "infantil"},
+  {"label": "Infantil (4-6)", "ours": "infantil"},
+  {"label": "Primeros Lectores (5-7)", "ours": "primaria"},
+  {"label": "Lectores Independientes (7-9)", "ours": "primaria"},
+  {"label": "Grado Medio (9-12)", "ours": "primaria"}
+ ],
+ "special_collections": ["Animales", "Formatos de Libro", "Celebraciones y Estaciones", "Emociones y Valores", "Naturaleza y Medioambiente", "Lugares y Escenarios", "Protagonistas", "Escolar y Aprendizaje"],
+ "genres_that_fit_us": ["Valores", "Emociones", "Familia", "Primer Libro", "Protagonista Animales", "Insectos", "Marinos", "Aves", "Ciencia", "Celebraciones", "Cuentos", "Idioma", "Aprendizaje"],
+ "notes": "They sort the same books many ways (age, topic, format, season). One book appears in many lists: that is how one catalogue makes hundreds of pages."
+}

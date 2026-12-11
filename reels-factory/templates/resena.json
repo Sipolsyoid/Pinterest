@@ -1,0 +1,53 @@
+{
+ "id": "resena",
+ "name": "Our review",
+ "what": "Their book review, as a reel: one paragraph per beat, always ending with something to do with the child.",
+ "seconds": 14,
+ "heading": "Nuestra reseña",
+ "beats": [
+  {
+   "at": 0.0,
+   "show": "label",
+   "text": "{heading}"
+  },
+  {
+   "at": 0.3,
+   "show": "cover_small"
+  },
+  {
+   "at": 1.0,
+   "show": "pitch",
+   "text": "{pitch}",
+   "rule": "one line: who wants what, what goes wrong; then kind of book + age",
+   "max_chars": 150
+  },
+  {
+   "at": 3.6,
+   "show": "story",
+   "text": "{story}",
+   "rule": "the setup in 3-5 short sentences, ends with a question the child wants answered",
+   "ends_with_question": true
+  },
+  {
+   "at": 6.2,
+   "show": "format",
+   "text": "{format}",
+   "rule": "pages, binding, publisher, and the feeling of the book (humour, tenderness...)"
+  },
+  {
+   "at": 8.8,
+   "show": "when",
+   "text": "{when}",
+   "rule": "who can read it alone or aloud, the moment of the year it fits, and one thing to ask or do with the child after reading"
+  },
+  {
+   "at": 11.4,
+   "show": "end"
+  }
+ ],
+ "derived_from": [
+  "examples/pequenolector/book-page.json"
+ ],
+ "made": "2026-12-11 08:02",
+ "tone": "short, warm, practical; talks to parents; Spanish from Spain"
+}

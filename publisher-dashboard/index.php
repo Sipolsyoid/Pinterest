@@ -104,8 +104,8 @@ if ($action === 'csv') {                         // download, bytes untouched (k
     local_only();
     $f = $PINOUT . DIRECTORY_SEPARATOR . ($CSVS[$_GET['f'] ?? ''][0] ?? 'pins.csv');
     if (!is_file($f)) { http_response_code(404); exit('This file has not been made yet. Press "Make pins" first.'); }
-    header('Content-Type: text/csv; charset=utf-8');
-    header('Content-Disposition: attachment; filename="' . basename($f) . '"');
+    header('Content-Type: ' . (str_ends_with($f, '.json') ? 'application/json' : 'text/csv') . '; charset=utf-8');
+    header('Content-Disposition: attachment; filename="' . (str_ends_with($f, '.json') ? 'reels-metricool.json' : basename($f)) . '"');
     act('Downloaded ' . basename($f));
     readfile($f); exit;
 }
@@ -132,6 +132,39 @@ if (($action === 'generate' || $action === 'check') && $_SERVER['REQUEST_METHOD'
     if (!empty($_POST['january'])) $args[] = '--january';
     $res = run_python($ROOT, $args);
     act((!empty($_POST['roll']) ? 'Moved the pins to start' : 'Made the pins') . ($start !== '' ? ' from ' . date('j M', strtotime($start)) : '') . (!empty($_POST['january']) ? ', with the January batch' : ''), $res['ok']);
+    echo json_encode($res); exit;
+}
+
+// ---------- Reels factory (reels-factory/: examples -> harness -> templates -> factory) ----------
+$RF = $HERE . DIRECTORY_SEPARATOR . 'reels-factory';
+$RFOUT = $RF . DIRECTORY_SEPARATOR . 'output';
+$reels = read_csv($RFOUT . DIRECTORY_SEPARATOR . 'reels.csv');
+$rfTemplates = glob($RF . '/templates/*.json') ?: [];
+$rfExamples = glob($RF . '/examples/*/*.json') ?: [];
+if ($action === 'reelscsv' || $action === 'reelslines' || $action === 'reelsmc') {
+    local_only();
+    $f = ['reelscsv' => $RFOUT . DIRECTORY_SEPARATOR . 'reels.csv', 'reelsmc' => $RFOUT . DIRECTORY_SEPARATOR . 'metricool.json', 'reelslines' => $RF . DIRECTORY_SEPARATOR . 'book_lines.csv'][$action];
+    if (!is_file($f)) { http_response_code(404); exit('Not made yet. Press "Make the reels" first.'); }
+    header('Content-Type: text/csv; charset=utf-8');
+    header('Content-Disposition: attachment; filename="' . basename($f) . '"');
+    act('Downloaded ' . basename($f));
+    readfile($f); exit;
+}
+if ($action === 'reelsmake' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    local_only();
+    header('Content-Type: application/json; charset=utf-8');
+    @set_time_limit(300);
+    if (!is_file($RF . '/harness.py')) { echo json_encode(['ok' => false, 'log' => 'reels-factory is missing in ' . $HERE, 'hint' => 'Copy the reels-factory folder into the repo']); exit; }
+    $res = run_python($HERE, [$RF . DIRECTORY_SEPARATOR . 'harness.py']);
+    if ($res['ok']) {
+        $args = [$RF . DIRECTORY_SEPARATOR . 'factory.py', '--stills'];
+        $t = $_POST['template'] ?? '';
+        if (in_array($t, ['ficha', 'resena', 'lista'], true)) { $args[] = '--template'; $args[] = $t; }
+        $res2 = run_python($HERE, $args);
+        $res2['log'] = $res['log'] . "\n" . $res2['log'];
+        $res = $res2;
+    }
+    act('Made the reels (pictures)' . (!empty($_POST['template']) ? ': ' . $_POST['template'] : ''), $res['ok']);
     echo json_encode($res); exit;
 }
 
@@ -594,6 +627,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px}
     <button data-t="overview" class="on" title="Today and the next 7 days on both channels">Overview</button>
     <button data-t="pinterest" title="All pins, the calendar, and the files to upload">Pinterest <span class="n"><?= count($pins) ?> pins</span></button>
     <button data-t="instagram" title="All reels, posts and stories with their captions">Instagram <span class="n"><?= count($ig) ?> posts</span></button>
+    <button data-t="reels" title="Reels made from the pequenolector.es examples">Reels <span class="n"><?= count($reels) ?></span></button>
     <button data-t="activity" title="Who did what on this page, and when">Activity</button>
   </nav>
   <button class="btn small" id="whoami" title="Change your name" data-noi18n hidden></button>
@@ -805,6 +839,54 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px}
 </section>
 </main>
 
+<?php $rfWeb = web_path($RFOUT); $rfKinds = ['ficha' => 'Book card', 'resena' => 'Our review', 'lista' => 'Book list']; ?>
+<section class="tab" id="reels">
+  <p class="intro">Reels in the style of <b>pequenolector.es</b>: 4 of its pages were saved once as examples, the harness turns them into 3 templates, and the factory fills them with our books. Nothing here browses the site or publishes anything.</p>
+  <div class="stats">
+    <div class="stat big"><b><?= count($reels) ?></b><span>reels</span></div>
+    <div class="stat"><b><?= count($rfExamples) ?></b><span>example pages</span></div>
+    <div class="stat"><b><?= count($rfTemplates) ?></b><span>templates</span></div>
+    <div class="stat"><b><?= count(array_filter($reels, fn($r) => $r['star'] !== '')) ?></b><span>with a ★ book</span></div>
+  </div>
+  <div class="steps">
+    <div class="card step">
+      <h3><span class="num">1</span>Check the words</h3>
+      <p>The words on screen are in <b>book_lines.csv</b>, one row per book. Rewrite what sounds wrong in Excel, put your name in <i>checked</i>, and save it back in <code>reels-factory\</code>.</p>
+      <a class="btn" href="?action=reelslines">⬇ book_lines.csv</a>
+    </div>
+    <div class="card step">
+      <h3><span class="num">2</span>Make the reels</h3>
+      <p>Remakes the templates from the examples, then one picture per reel (about 20 seconds). For the videos (about 7 minutes) run in cmder:<br><code data-noi18n>cd /d C:\laragon\www\pinterest &amp;&amp; python reels-factory\factory.py</code></p>
+      <form id="rfmake"><select name="template"><option value="">All 3 kinds</option><?php foreach ($rfKinds as $k => $v): ?><option value="<?= $k ?>"><?= h($v) ?></option><?php endforeach ?></select> <button class="btn primary" type="submit">Make the reels</button></form>
+      <div class="result" id="rfres"></div>
+    </div>
+    <div class="card step">
+      <h3><span class="num">3</span>Download</h3>
+      <p><b>reels.csv</b>: one row per reel with a suggested date (one a day at 17:30 Madrid, ★ books and Christmas first; the rest in reserve), its file, caption (5 hashtags) and shop link with tracking.</p>
+      <a class="btn" href="?action=reelscsv">⬇ reels.csv</a> <a class="btn" href="?action=reelsmc" title="The 28 dated reels in Metricool's format. Metricool fetches the videos from GitHub, so push the reels\ folder first (factory.py --copy-online).">⬇ Metricool</a>
+    </div>
+  </div>
+<?php if (!$reels): ?>
+  <div class="card empty-box">No reels yet. Press <b>Make the reels</b>.</div>
+<?php else: ?>
+  <div style="margin:14px 0"><?php foreach (['' => 'All'] + $rfKinds as $k => $v): ?><button class="btn small rfk<?= $k === '' ? ' primary' : '' ?>" data-k="<?= $k ?>"><?= h($v) ?> <span class="n"><?= $k === '' ? count($reels) : count(array_filter($reels, fn($r) => $r['template'] === $k)) ?></span></button> <?php endforeach ?></div>
+  <div class="grid" id="rfgrid">
+  <?php foreach ($reels as $r): ?>
+    <div class="card item" data-k="<?= h($r['template']) ?>">
+      <?php if ($r['video'] !== '' && is_file($RFOUT . '/' . $r['video'])): ?>
+        <video src="<?= h($rfWeb . '/' . $r['video']) ?>" poster="<?= h($rfWeb . '/' . $r['cover']) ?>" controls preload="none" style="width:100%;border-radius:8px"></video>
+      <?php else: ?>
+        <img src="<?= h($rfWeb . '/' . $r['cover']) ?>" alt="<?= h($r['title']) ?>" loading="lazy" style="width:100%;border-radius:8px">
+      <?php endif ?>
+      <div data-noi18n><b><?= h($r['star']) ?> <?= h($r['title']) ?></b></div>
+      <div class="when"><?= ($r['date'] ?? '') !== '' ? h(date('D j M', strtotime($r['date']))) . ' · ' . h(substr($r['date'], 11, 5)) . ' · ' : 'Reserve · ' ?><?= h($rfKinds[$r['template']] ?? $r['template']) ?> · <?= h($r['seconds']) ?> s<?= $r['lines_checked'] !== '' ? ' · ✓ ' . h($r['lines_checked']) : '' ?></div>
+      <div class="acts"><button class="btn rfcopy" data-c="<?= h($r['caption']) ?>">Copy caption</button><a class="btn" href="<?= h($r['link']) ?>" target="_blank" rel="noopener">Shop page</a></div>
+    </div>
+  <?php endforeach ?>
+  </div>
+<?php endif ?>
+</section>
+
 <?php $acts = read_act(); $actToday = array_filter($acts, fn($a) => date('Y-m-d', (int)$a['at']) === $today); $actPeople = array_values(array_unique(array_map(fn($a) => $a['who'], $acts))); sort($actPeople); ?>
 <section class="tab" id="activity">
   <p class="intro">Everything done on this page: who made, checked, downloaded or exported what, and when. Newest first. Times are Madrid time. Copying text isn't logged.</p>
@@ -859,7 +941,20 @@ function tab(t) {
   history.replaceState(null, '', '#' + t);
 }
 $$('.tabs button').forEach(b => b.onclick = () => tab(b.dataset.t));
-if (['#pinterest', '#instagram', '#activity'].includes(location.hash)) tab(location.hash.slice(1));
+if (['#pinterest', '#instagram', '#reels', '#activity'].includes(location.hash)) tab(location.hash.slice(1));
+
+// ---------- reels ----------
+$$('.rfk').forEach(b => b.onclick = () => {
+  $$('.rfk').forEach(x => x.classList.toggle('primary', x === b));
+  $$('#rfgrid .item').forEach(i => i.hidden = b.dataset.k !== '' && i.dataset.k !== b.dataset.k);
+});
+$$('.rfcopy').forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.c); b.textContent = 'Copied ✓'; } catch (e) { b.textContent = 'Copy failed'; } setTimeout(() => b.textContent = 'Copy caption', 1500); });
+if ($('#rfmake')) $('#rfmake').onsubmit = async e => {
+  e.preventDefault();
+  const box = $('#rfres'), j = await run('reelsmake', new FormData(e.target), box, e.target.querySelector('button'), 'Making…', 25);
+  show(box, j.ok, j.ok ? '✔ Reels made. Reloading…' : '✖ The reels could not be made.', j);
+  if (j.ok) setTimeout(() => location.reload(), 1200);
+};
 
 // ---------- move a stale plan forward: same pins/posts, starting tomorrow ----------
 const TOMORROW = '<?= $tomorrow ?>';

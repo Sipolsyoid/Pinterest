@@ -1,0 +1,54 @@
+# Reels factory
+
+Makes Instagram reels in the style of **pequenolector.es**, from our own catalogue.
+The boss's steps: example source files → harness → templates → factory → reels. No browsing the website on each run.
+
+```
+examples/pequenolector/*.json   the 4 example pages, saved once (structure only, see SOURCE.md)
+        │  harness.py            reads the examples, "learns" their rules
+        ▼
+templates/*.json                ficha, resena, lista: order of the parts, length limits, title formulas
+        │  factory.py            fills them with our books (books.json, pins_config.json, covers, book_lines.csv)
+        ▼
+output/<template>/*.mp4 + .jpg  1080x1920, 30 fps, H.264 + silent AAC
+output/reels.csv                one row per reel: id, books, seconds, files, caption (5 hashtags), shop link with tracking
+output/metricool.json           the dated reels in Metricool's format (videos fetched from GitHub reels/)
+output/preview.html             every reel on one page
+```
+
+## Run (cmder, one line each)
+
+```
+cd /d C:\laragon\www\pinterest && python reels-factory\harness.py
+cd /d C:\laragon\www\pinterest && python reels-factory\factory.py --stills
+cd /d C:\laragon\www\pinterest && python reels-factory\factory.py
+```
+
+`--stills` makes one picture per reel in about 20 seconds: use it to check the words. Without it, the videos (about 5 minutes for all).
+Dates: one reel a day at 17:30 Madrid for 28 days from tomorrow (`--start`, `--days`, `--time`), ★ books and Christmas first; the rest stay in reserve.
+To schedule in Metricool: `python reels-factory\factory.py --copy-online` copies the 28 dated reels (about 45 MB) to `reels\`; push it, then load `output\metricool.json`.
+Options: `--template ficha|resena|lista`, `--only barquito`, `--star` (the 4 lead books + the lists).
+Needs Pillow and ffmpeg (`python -m pip install pillow imageio-ffmpeg`).
+
+## The 3 templates (what we took from pequenolector.es)
+
+| Template | Their page | Our reel |
+|---|---|---|
+| **ficha** (9 s) | the book cards in their lists: cover, title, facts (age, language), a one-line pitch, always in the same order | the book, its facts as chips, then the pitch; end card with the shop |
+| **resena** (13 s) | "Nuestra reseña": pitch → story ending in a question → format and feeling → when to read it + something to do with the child | the same 4 paragraphs, one per beat, with progress dots |
+| **lista** (~15 s) | "N mejores libros de … para niños": one catalogue sorted many ways (age, topic, moment, series) | numbered covers, 1.4 s each: by age, bedtime, Christmas, in class, values, Pegaplaneta, the caterpillars, the fables |
+
+Left out on purpose: star ratings and page counts (we have no reader ratings or page numbers), and their texts and pictures.
+
+## The words on screen: book_lines.csv
+
+One row per book: `pitch`, `story`, `format`, `when`, `checked`. The first run writes **drafts** built from our catalogue.
+Open it in Excel, rewrite what sounds wrong, put your name in `checked`, save, run the factory again.
+The factory never overwrites a row that is already there; `python selftest.py` says how many rows are checked.
+
+## "Trains the model"
+
+Here it means: every rule in a template comes from an example file and says which one (`derived_from`).
+Save another page as an example, run `harness.py`, and the templates follow. No AI model is trained.
+
+Nothing here publishes anything. `output/` is not committed (videos are large); put it online like `instagram/` when the boss picks which reels go out.

@@ -1,0 +1,12 @@
+{
+ "page": "site",
+ "url": "https://pequenolector.es/",
+ "saved": "2026-12-11",
+ "idea": "A guide, not a shop: it helps a parent find the right book by age, kind of book or topic, and sends them to buy it elsewhere.",
+ "navigation": ["Libros por edad", "Libros por género", "Libros por tema", "Populares", "Novedades", "Recomendados", "Series"],
+ "home_blocks": ["category tiles with a picture and a short label", "popular lists, each a picture of covers + the list title", "link to all lists"],
+ "title_formula": ["{N} mejores libros de {tema} para niños", "{N} libros mejores de {autor}"],
+ "tone": "short, warm, practical; talks to parents; Spanish from Spain",
+ "share_buttons": ["Pinterest", "WhatsApp", "Facebook", "X"],
+ "social": ["Pinterest", "X", "Facebook", "Instagram"]
+}

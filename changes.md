@@ -4,6 +4,16 @@ The newest week first. Each line is something the team will notice on the dashbo
 
 ## Week of 7 December 2026
 
+**Friday 11 December:** new **reels factory** (`reels-factory/`), in the style of pequenolector.es, as the boss asked.
+- **Example source files:** 4 pequenolector.es pages (home, a book list, a book review, all categories) saved once as `examples/pequenolector/*.json`. Only the structure is kept (parts, order, lengths, title formulas), not their texts or pictures. Nothing browses the site on a run.
+- **Harness** (`harness.py`): reads the examples and writes 3 templates, each saying which example it came from: **ficha** (book card, 9 s), **reseña** (their "Nuestra reseña" in 4 beats, 14 s), **lista** ("N libros de … para niños", numbered covers).
+- **Factory** (`factory.py`): fills the templates with our 39 books: 39 fichas, 39 reseñas, 10 lists (by age, bedtime, Christmas, in class, values, Pegaplaneta, the caterpillars, the fables), with captions (5 hashtags), shop links with tracking, `reels.csv` and `preview.html`. ★ books first in every list. Test run: the 18 reels of the 4 lead books + lists made and checked (1080x1920, H.264, 9–15 s).
+- **The words on screen** are in `book_lines.csv`, one row per book, drafts from our catalogue: the team rewrites any line in Excel and signs it in `checked`.
+- **Reels tab** on the dashboard: every reel playable, filter by kind, Copy caption, Shop page, ⬇ book_lines.csv and ⬇ reels.csv, and **Make the reels** (templates + one picture per reel in about 20 s; videos with one cmder line). Logged in Activity.
+- **Suggested dates** in reels.csv and on the Reels tab: one reel a day at 17:30 Madrid (the Instagram plan keeps 20:00), 28 days from tomorrow: the 4 ★ books and the Christmas list first, until 23 Dec; then lists, reviews and book cards in turn, never the same book two days running. The other 60 stay in reserve. Options: `--start`, `--days`, `--time`.
+- **Metricool file** for the 28 dated reels (`output/metricool.json`, ⬇ Metricool on the Reels tab), same format as the Instagram plan. Metricool fetches the videos from GitHub: `factory.py --copy-online` puts the 28 dated reels (about 45 MB) in `reels/`, ready to push. Not pushed yet: waiting for the go-ahead.
+- **Self-test** has a new *reels* line (examples → templates → lines → last run).
+
 **Thursday 10 December (in numbers):** 109 pins ready (11 launch, 83 scheduled 11 Dec – 7 Jan, 15 in the January batch), 106 Instagram posts (39 reels, 28 posts, 39 stories), full online check: 214 pin pictures and shop links open. Self-test: 15 passed, 0 to look at, 0 failed.
 
 - **For the whole team, not one person.** The printable plan is now just **🖨 Weekly plan**. The first time someone opens the dashboard it asks for **their name** (it stays in that browser), and the new **Activity** tab shows who made, checked, downloaded or exported what, and when, with filters and a CSV. The log stays on this computer and never goes to GitHub.

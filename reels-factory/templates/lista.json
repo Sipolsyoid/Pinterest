@@ -1,0 +1,93 @@
+{
+ "id": "lista",
+ "name": "Book list",
+ "what": "Their main page ('{N} mejores libros de ...') as a reel: a numbered run of covers. One catalogue, many lists, as they do.",
+ "seconds_per_book": 1.4,
+ "intro_seconds": 1.6,
+ "end_seconds": 2.2,
+ "min_books": 3,
+ "max_books": 8,
+ "title_formulas_from_example": [
+  "{N} mejores libros de {tema} para niños",
+  "{N} libros mejores de {autor}"
+ ],
+ "groups": [
+  {
+   "key": "age:bebes",
+   "title": "{n} libros para bebés de 0 a 2 años"
+  },
+  {
+   "key": "age:infantil",
+   "title": "{n} cuentos para niños de 2 a 6 años"
+  },
+  {
+   "key": "age:primaria",
+   "title": "{n} libros para niños de Primaria"
+  },
+  {
+   "key": "flag:dormir",
+   "title": "{n} cuentos para dormir"
+  },
+  {
+   "key": "flag:navidad",
+   "title": "{n} libros para regalar en Navidad"
+  },
+  {
+   "key": "flag:docente",
+   "title": "{n} libros para trabajar en clase"
+  },
+  {
+   "key": "has:value",
+   "title": "{n} cuentos con valores para niños"
+  },
+  {
+   "key": "series:Pegaplaneta",
+   "title": "Los {n} libros de Pegaplaneta"
+  },
+  {
+   "key": "series:La oruga",
+   "title": "Las {n} orugas: la serie completa"
+  },
+  {
+   "key": "series:fábulas",
+   "title": "{n} fábulas de siempre, contadas de nuevo"
+  }
+ ],
+ "age_map_from_example": [
+  {
+   "label": "Bebés (0-2)",
+   "ours": "bebes"
+  },
+  {
+   "label": "Pequeños (2-4)",
+   "ours": "infantil"
+  },
+  {
+   "label": "Preescolar (3-5)",
+   "ours": "infantil"
+  },
+  {
+   "label": "Infantil (4-6)",
+   "ours": "infantil"
+  },
+  {
+   "label": "Primeros Lectores (5-7)",
+   "ours": "primaria"
+  },
+  {
+   "label": "Lectores Independientes (7-9)",
+   "ours": "primaria"
+  },
+  {
+   "label": "Grado Medio (9-12)",
+   "ours": "primaria"
+  }
+ ],
+ "derived_from": [
+  "examples/pequenolector/site.json",
+  "examples/pequenolector/categories.json",
+  "examples/pequenolector/list-page.json"
+ ],
+ "made": "2026-12-11 08:02",
+ "tone": "short, warm, practical; talks to parents; Spanish from Spain"
+}

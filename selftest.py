@@ -12,6 +12,7 @@ Checks:
   catalogue  books.json, book_descriptions.json and a cover for every book in pins_config.json
   pins       the 4 upload files: Pinterest's rules, dates not passed, titles not cut, every picture made
   instagram  the plan (schedule.json): every picture/video in instagram/, 5 hashtags, links with tracking, dates
+  reels      the reels factory: example pages saved, templates made from them, book_lines.csv, the last reels.csv
   dashboard  the page's file, the activity log kept out of git, the page answers on http://localhost
   online     (--online only) every pin picture, Instagram file and shop link opens
 """
@@ -58,6 +59,46 @@ def ig_dir():
         if (r / "instagram-publisher" / "output" / "schedule.json").is_file():
             return r / "instagram-publisher" / "output"
     return None
+
+
+# ---------- reels factory ----------
+RF = ROOT / "reels-factory"
+
+
+def reels():
+    ex = sorted((RF / "examples").glob("*/*.json"))
+    tpl = sorted((RF / "templates").glob("*.json"))
+    if len(ex) < 4:
+        return say("FAIL", "reels", f"only {len(ex)} example pages saved (need 4)", "See reels-factory\\examples\\pequenolector\\SOURCE.md")
+    if len(tpl) < 3:
+        return say("FAIL", "reels", f"only {len(tpl)} templates", "Run: python reels-factory\\harness.py")
+    if max(p.stat().st_mtime for p in ex) > min(p.stat().st_mtime for p in tpl):
+        say("WARN", "reels", "an example page changed after the templates were made", "Run: python reels-factory\\harness.py")
+    for p in tpl:
+        t = json.loads(p.read_text(encoding="utf-8"))
+        for src in t.get("derived_from", []):
+            if not (RF / src).is_file():
+                return say("FAIL", "reels", f"template {p.stem} comes from {src}, which is missing", "Restore the example file, or run harness.py")
+    lines = RF / "book_lines.csv"
+    if not lines.is_file():
+        return say("WARN", "reels", "book_lines.csv not made yet", "Run: python reels-factory\\factory.py --stills")
+    rows = read_csv(lines)
+    long_ = [r["book"] for r in rows if len(r["pitch"]) > 150]
+    if long_:
+        say("WARN", "reels", f"{len(long_)} pitch lines over 150 characters, e.g. {long_[0]}", "Shorten them in reels-factory\\book_lines.csv")
+    out = RF / "output" / "reels.csv"
+    made = ""
+    if out.is_file():
+        rr = read_csv(out)
+        missing = [r["id"] for r in rr if not (RF / "output" / r["cover"]).is_file() or (r["video"] and not (RF / "output" / r["video"]).is_file())]
+        bad_tags = [r["id"] for r in rr if len(re.findall(r"#\w+", r["caption"])) != 5]
+        if missing:
+            return say("FAIL", "reels", f"{len(missing)} reels in reels.csv have no file, e.g. {missing[0]}", "Run: python reels-factory\\factory.py")
+        if bad_tags:
+            return say("FAIL", "reels", f"{len(bad_tags)} captions without exactly 5 hashtags, e.g. {bad_tags[0]}", "Check HASHTAGS in factory.py")
+        made = f", last run {len(rr)} reels ({sum(1 for r in rr if r['video'])} videos)"
+    checked = sum(1 for r in rows if r.get("checked", "").strip())
+    say("PASS", "reels", f"{len(ex)} example pages -> {len(tpl)} templates, {len(rows)} books in book_lines.csv ({checked} checked by the team){made}")
 
 
 # ---------- python ----------
@@ -221,6 +262,7 @@ def main():
         ("catalogue", "catalogue", catalogue), ("catalogue", "covers", covers),
         ("pins", "Pinterest rules", pin_rules), ("pins", "upload files", pin_rows), ("pins", "titles", pin_titles), ("pins", "pictures", pin_pictures),
         ("instagram", "Instagram plan", ig_plan),
+        ("reels", "reels factory", reels),
         ("dashboard", "index.php", dash_file), ("dashboard", "activity log", dash_log_private), ("dashboard", "page", dash_answers),
     ] + ([("online", "online", online)] if a.online else []):
         check(area, what, fn)

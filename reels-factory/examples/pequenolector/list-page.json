@@ -1,0 +1,19 @@
+{
+ "page": "list",
+ "url": "https://pequenolector.es/list/99-mejores-libros-de-peppa-pig-para-ninos.html",
+ "saved": "2026-12-11",
+ "heading": "{N} mejores libros de {tema} para niños",
+ "breadcrumb": ["Inicio", "Listas"],
+ "card_order": ["cover", "title", "stars", "author", "pitch", "facts", "inside_preview", "buy_buttons"],
+ "cover_side": "alternates left / right card by card",
+ "pitch": {
+  "sentences": 2,
+  "first_sentence": "what happens to whom, in one line, then the kind of book and the age",
+  "first_sentence_max_chars": 150,
+  "card_cut_chars": 300,
+  "pattern": "{who} {problem or plan}. {kind} para niños {age}."
+ },
+ "facts": {"labels": ["Idioma", "Edad de lectura", "Extensión"], "age_forms": ["De 0 a 3 años", "A partir de 4 años"], "pages_form": "{n} páginas"},
+ "buy_buttons": 2,
+ "notes": "Every card has the same parts in the same order, so a parent can scan 99 books fast."
+}

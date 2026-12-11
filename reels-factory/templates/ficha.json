@@ -1,0 +1,58 @@
+{
+ "id": "ficha",
+ "name": "Book card",
+ "what": "One book shown the way their list cards show it: the same parts in the same order, so it can be scanned in seconds.",
+ "seconds": 9,
+ "beats": [
+  {
+   "at": 0.0,
+   "show": "label",
+   "text": "{label}"
+  },
+  {
+   "at": 0.3,
+   "show": "cover"
+  },
+  {
+   "at": 0.9,
+   "show": "title",
+   "text": "{book}"
+  },
+  {
+   "at": 1.8,
+   "show": "facts",
+   "items": [
+    "Edad: {age_label}",
+    "Idioma: {language}",
+    "{kind_short}"
+   ]
+  },
+  {
+   "at": 3.2,
+   "show": "pitch",
+   "text": "{pitch}",
+   "max_chars": 150
+  },
+  {
+   "at": 6.6,
+   "show": "end"
+  }
+ ],
+ "card_order_from_example": [
+  "cover",
+  "title",
+  "pitch",
+  "facts"
+ ],
+ "fact_labels": [
+  "Idioma",
+  "Edad de lectura",
+  "Extensión"
+ ],
+ "left_out": "Stars and page counts: we have no reader ratings or page numbers in our catalogue, so we don't show them.",
+ "derived_from": [
+  "examples/pequenolector/list-page.json"
+ ],
+ "made": "2026-12-11 08:02",
+ "tone": "short, warm, practical; talks to parents; Spanish from Spain"
+}

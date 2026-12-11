@@ -1,0 +1,19 @@
+{
+ "page": "book",
+ "url": "https://pequenolector.es/book/peppa-pig-un-cuento-8448866452.html",
+ "saved": "2026-12-11",
+ "breadcrumb": ["Inicio", "{list the book came from}"],
+ "top": ["cover", "title", "date", "stars", "facts", "buy_buttons"],
+ "facts": {"labels": ["Dimensiones", "Idioma", "Edad de lectura", "Extensión"]},
+ "review": {
+  "heading": "Nuestra reseña",
+  "paragraphs": [
+   {"role": "pitch", "what": "one line: who wants what, what goes wrong; then kind of book + age", "max_chars": 150},
+   {"role": "story", "what": "the setup in 3-5 short sentences, ends with a question the child wants answered", "ends_with_question": true},
+   {"role": "format", "what": "pages, binding, publisher, and the feeling of the book (humour, tenderness...)"},
+   {"role": "when", "what": "who can read it alone or aloud, the moment of the year it fits, and one thing to ask or do with the child after reading"}
+  ]
+ },
+ "after_review": ["publisher's description (folded)", "similar books strip (8 covers)", "link back to the full list", "share buttons"],
+ "notes": "The review always ends with something to do with the child: a question or a small activity."
+}
