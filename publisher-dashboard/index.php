@@ -175,6 +175,38 @@ if ($action === 'reelssave' && $_SERVER['REQUEST_METHOD'] === 'POST') {   // the
     act('Edited the reel words: ' . $book, $res['ok']);
     echo json_encode($res); exit;
 }
+// the videos take about 7 minutes: run in the background like the Instagram posts, the page polls rf_vstatus
+$RFJOB = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'cuentos-reels-job';
+if ($action === 'rf_vstatus') { local_only(); header('Content-Type: application/json; charset=utf-8'); echo json_encode(ig_job($RFJOB)); exit; }
+if ($action === 'rf_vmake' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    local_only();
+    header('Content-Type: application/json; charset=utf-8');
+    if (!is_file($RF . '/factory.py')) { echo json_encode(['ok' => false, 'hint' => 'reels-factory is missing in ' . $HERE]); exit; }
+    if (ig_job($RFJOB)['running']) { echo json_encode(['ok' => false, 'hint' => 'The reel videos are already being made. Wait for it to finish.']); exit; }
+    $py = null; $tried = '';
+    foreach (pythons($HERE) as $cand) {
+        $out = []; $rc = 1;
+        @exec(escapeshellarg($cand) . ' -c ' . escapeshellarg('import PIL, imageio_ffmpeg') . ' 2>&1', $out, $rc);
+        if ($rc === 0) { $py = $cand; break; }
+        $tried .= "$cand: " . implode(' ', array_slice($out, -1)) . "\n";
+    }
+    if (!$py) { echo json_encode(['ok' => false, 'log' => $tried, 'hint' => 'Python needs the video tools. In cmder run: python -m pip install pillow imageio-ffmpeg']); exit; }
+    $args = [$RF . DIRECTORY_SEPARATOR . 'factory.py'];
+    $t = $_POST['template'] ?? '';
+    if (in_array($t, ['ficha', 'resena', 'lista'], true)) { $args[] = '--template'; $args[] = $t; }
+    foreach (['log', 'done'] as $x) @unlink("$RFJOB.$x");
+    file_put_contents("$RFJOB.lock", (string)time());
+    putenv('PYTHONIOENCODING=utf-8');
+    $cmd = escapeshellarg($py) . ' -u ' . implode(' ', array_map('escapeshellarg', $args)) . ' > ' . escapeshellarg("$RFJOB.log") . ' 2>&1';
+    if (PHP_OS_FAMILY === 'Windows') {
+        $inner = 'cd /d ' . escapeshellarg($HERE) . ' && ' . $cmd . ' && (echo 0) > ' . escapeshellarg("$RFJOB.done") . ' || (echo 1) > ' . escapeshellarg("$RFJOB.done");
+        pclose(popen('start "" /B cmd /S /C "' . $inner . '"', 'r'));
+    } else {
+        exec('cd ' . escapeshellarg($HERE) . ' && (' . $cmd . ' && echo 0 > ' . escapeshellarg("$RFJOB.done") . ' || echo 1 > ' . escapeshellarg("$RFJOB.done") . ') > /dev/null 2>&1 &');
+    }
+    act('Started the reel videos' . ($t !== '' ? ': ' . $t : ''));
+    echo json_encode(['ok' => true]); exit;
+}
 if ($action === 'reelsmake' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     local_only();
     header('Content-Type: application/json; charset=utf-8');
@@ -882,8 +914,8 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px}
     </div>
     <div class="card step">
       <h3><span class="num">2</span>Make the reels</h3>
-      <p>Remakes the templates from the examples, then one picture per reel (about 20 seconds). For the videos (about 7 minutes) run in cmder:<br><code data-noi18n>cd /d C:\laragon\www\pinterest &amp;&amp; python reels-factory\factory.py</code></p>
-      <form id="rfmake"><select name="template"><option value="">All 3 kinds</option><?php foreach ($rfKinds as $k => $v): ?><option value="<?= $k ?>"><?= h($v) ?></option><?php endforeach ?></select> <button class="btn primary" type="submit">Make the reels</button></form>
+      <p><b>Pictures</b> remakes the templates from the examples and one picture per reel (about 20 seconds), to check the words. <b>Videos</b> makes the real reels (about 7 minutes); you can keep using the page meanwhile.</p>
+      <form id="rfmake"><select name="template"><option value="">All 3 kinds</option><?php foreach ($rfKinds as $k => $v): ?><option value="<?= $k ?>"><?= h($v) ?></option><?php endforeach ?></select> <button class="btn primary" type="submit">Make the reels</button> <button class="btn" type="button" id="rfvideo">🎬 Make the videos</button></form>
       <div class="result" id="rfres"></div>
     </div>
     <div class="card step">
@@ -1004,6 +1036,33 @@ if ($('#rfwform')) {
     show(box, j.ok, j.ok ? '✔ Saved, with your name. Its pictures are remade; make the videos with the cmder line. Reloading…' : '✖ Not saved.', j);
     if (j.ok) setTimeout(() => { location.hash = 'reels'; location.reload(); }, 1500);
   };
+}
+async function rfPoll() {
+  const box = $('#rfres'), btn = $('#rfvideo'); if (!btn) return;
+  const j = await fetch('?action=rf_vstatus').then(r => r.json()).catch(() => null);
+  if (!j) return;
+  if (j.running) {
+    sessionStorage.setItem('rfwatch', '1'); btn.disabled = true; btn.textContent = 'Making videos…';
+    const pct = j.progress ? Math.round(j.progress[0] / j.progress[1] * 100) : 3;
+    const mins = Math.max(0, Math.round((Date.now() / 1000 - j.started) / 60));
+    box.className = 'result run';
+    box.innerHTML = `Working… ${j.progress ? `reel ${j.progress[0]} of ${j.progress[1]}` : 'starting'} · ${mins} min so far. You can keep using the page.<div class="bar-p"><i style="width:${pct}%"></i></div>`;
+    setTimeout(rfPoll, 3000);
+  } else if (j.done && sessionStorage.getItem('rfwatch')) {
+    sessionStorage.removeItem('rfwatch'); btn.disabled = false; btn.textContent = '🎬 Make the videos';
+    show(box, j.ok, j.ok ? '✔ Videos made. Reloading…' : '✖ The videos could not be made.', {log: j.log, hint: /No module named/.test(j.log) ? 'Python is missing a tool. In cmder run: python -m pip install pillow imageio-ffmpeg' : ''});
+    if (j.ok) setTimeout(() => { location.hash = 'reels'; location.reload(); }, 2000);
+  }
+}
+if ($('#rfvideo')) {
+  $('#rfvideo').onclick = async () => {
+    const f = $('#rfmake');
+    if (!confirm('Make the reel videos now? It takes about 7 minutes and replaces the reels already made. Nothing is published.')) return;
+    const j = await fetch('?action=rf_vmake', {method: 'POST', body: new FormData(f)}).then(r => r.json()).catch(err => ({ok: false, hint: 'The page could not reach Laragon. Is it running?', log: String(err)}));
+    if (!j.ok) { show($('#rfres'), false, '✖ Could not start.', j); return; }
+    sessionStorage.setItem('rfwatch', '1'); rfPoll();
+  };
+  rfPoll();
 }
 if ($('#rfmake')) $('#rfmake').onsubmit = async e => {
   e.preventDefault();
@@ -1454,7 +1513,13 @@ const ES = {
   ', one row per book. Rewrite what sounds wrong in Excel, put your name in': ', una fila por libro. Reescribe lo que no suene bien en Excel, pon tu nombre en',
   ', and save it back in': ' y guárdalo de nuevo en',
   'Make the reels': 'Crear los reels',
-  'Remakes the templates from the examples, then one picture per reel (about 20 seconds). For the videos (about 7 minutes) run in cmder:': 'Rehace las plantillas a partir de los ejemplos y una imagen por reel (unos 20 segundos). Para los vídeos (unos 7 minutos) ejecuta en cmder:',
+  'Pictures': 'Imágenes', 'Videos': 'Vídeos',
+  'remakes the templates from the examples and one picture per reel (about 20 seconds), to check the words.': 'rehace las plantillas a partir de los ejemplos y una imagen por reel (unos 20 segundos), para revisar las palabras.',
+  'makes the real reels (about 7 minutes); you can keep using the page meanwhile.': 'crea los reels de verdad (unos 7 minutos); puedes seguir usando la página mientras tanto.',
+  '🎬 Make the videos': '🎬 Crear los vídeos', 'Making videos…': 'Creando vídeos…', '✔ Videos made. Reloading…': '✔ Vídeos creados. Recargando…',
+  '✖ The videos could not be made.': '✖ No se pudieron crear los vídeos.',
+  'Make the reel videos now? It takes about 7 minutes and replaces the reels already made. Nothing is published.': '¿Crear ahora los vídeos de los reels? Tarda unos 7 minutos y sustituye los reels ya hechos. No se publica nada.',
+  'The reel videos are already being made. Wait for it to finish.': 'Ya se están creando los vídeos. Espera a que termine.',
   'All 3 kinds': 'Los 3 tipos', 'Book card': 'Ficha del libro', 'Our review': 'Nuestra reseña', 'Book list': 'Lista de libros',
   'Download the reel files': 'Descarga los archivos de los reels',
   ': one row per reel with a suggested date (one a day at 17:30 Madrid, ★ books and Christmas first; the rest in reserve), its file, caption (5 hashtags) and shop link with tracking.': ': una fila por reel con fecha sugerida (uno al día a las 17:30 de Madrid, primero los libros ★ y Navidad; el resto en reserva), su archivo, texto (5 hashtags) y enlace a la tienda con seguimiento.',
@@ -1480,7 +1545,7 @@ const ES = {
 const keys = Object.keys(ES).sort((a, b) => b.length - a.length);
 const rx = new RegExp(keys.map(k => (/^\w/.test(k) ? '\\b' : '') + k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + (/\w$/.test(k) ? '\\b' : '')).join('|'), 'g');
 const PAT = [[/✔ All (\d+) posts look ready/g, '✔ Las $1 publicaciones están listas'], [/, (\d+) links opened/g, ', $1 enlaces abiertos'],
-  [/✔ Posts made\./g, '✔ Publicaciones creadas.'], [/Reloading the page…/g, 'Recargando la página…'],
+  [/✔ Posts made\./g, '✔ Publicaciones creadas.'], [/reel (\d+) of (\d+) · (\d+) min so far\. You can keep using the page\./g, 'reel $1 de $2 · $3 min hasta ahora. Puedes seguir usando la página.'], [/Reloading the page…/g, 'Recargando la página…'],
   [/(\d+) of (\d+) books checked by the team\. Pick a book, rewrite, save: your name goes in "checked"\./g, '$1 de $2 libros revisados por el equipo. Elige un libro, reescribe y guarda: tu nombre va en «checked».'],
   [/(\d+) characters/g, '$1 caracteres'], [/Checked by /g, 'Revisado por '],
   [/The pitch is (\d+) characters: keep it to 150 \(one line, like pequenolector\)/g, 'El gancho tiene $1 caracteres: déjalo en 150 (una línea, como pequenolector)'],

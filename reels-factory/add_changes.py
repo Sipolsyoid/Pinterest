@@ -23,6 +23,7 @@ LINES = [
     "- **user-guide.md** has a *Reels* section and a new line in *When something goes wrong*; **demo-script.md** has a 2-minute Reels step and the 2 new questions for the boss (what \"trains the model\" means; OK to put the dated reels online).",
     "- **Reels caption check** in the self-test, like Instagram's: exactly 5 hashtags, no two reels with the same caption, under Instagram's 2,200 characters, every link to the shop with tracking, every dated reel a real video; `--online` also opens every reel's shop link. Book lists now link to the whole illustrated-books catalogue instead of the home page.",
     "- **ES / EN** now covers the Reels tab, the words editor and the reels on the Overview (Ficha del libro, Nuestra reseña, Lista de libros…); the reels' own Spanish text is unchanged.",
+    "- **🎬 Make the videos** button on the Reels tab: the reel videos (about 7 minutes) are made in the background with a progress bar, like the Instagram posts, so nobody needs cmder. Logged in Activity.",
     "- **Self-test** has a new *reels* line (examples → templates → lines → last run).",
 ]
 

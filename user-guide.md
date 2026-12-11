@@ -44,7 +44,7 @@ The same three steps: **Make the posts** (tick *Keep the reels already made* to 
 Reels in the style of **pequenolector.es**: 4 of its pages were saved once as examples, the dashboard turns them into 3 kinds of reel (**Book card**, **Our review**, **Book list**) and fills them with our books. Nothing browses the website and nothing is published.
 
 1. **✎ Words on screen**: pick a book, read its 4 lines (pitch, story, format, when to read it), rewrite what sounds wrong and press *Save*. Your name goes in *checked* and the book's pictures are remade at once. The pitch is one line, at most 150 characters.
-2. **Make the reels**: remakes the 3 kinds of reel as pictures in about 20 seconds. The videos take about 7 minutes and are made from cmder (the line is on the page).
+2. **Make the reels**: remakes the 3 kinds of reel as pictures in about 20 seconds, to check the words. **🎬 Make the videos** makes the real reels in about 7 minutes, with a progress bar; you can keep using the page meanwhile.
 3. **Download**: *reels.csv* (every reel with its suggested date, caption and link), *Metricool* (the 28 dated reels), *book_lines.csv* (the words, for Excel).
 
 Each reel plays in place; filter by kind; **Copy caption** and **Shop page** under each one. Suggested dates: one reel a day at 17:30 Madrid (Instagram posts keep 20:00), ★ books and Christmas first; the rest are in reserve. The Overview lists the dated reels with the pins and posts.
@@ -67,7 +67,7 @@ Everything done on the dashboard, newest first: who made, checked, moved, downlo
 | ⚠ Some dates have already passed | Press the *Move … to start tomorrow* button |
 | Full check: pictures don't open (404) | The newest pictures aren't on GitHub yet: commit and push, then check again |
 | "Python was not found" / "needs the image library" | Ask whoever looks after the computer; the self-test says what to install |
-| Reels tab: a reel shows a picture, not a video | Only the pictures were remade: run the video line from the Reels tab in cmder |
+| Reels tab: a reel shows a picture, not a video | Only the pictures were remade: press **🎬 Make the videos** on the Reels tab |
 | Not sure what's wrong | Press **🩺 Self-test** and follow the line under anything that isn't PASS |
 
 What changed and when is in **changes.md**.
