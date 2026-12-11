@@ -26,6 +26,7 @@ LINES = [
     "- **🎬 Make the videos** button on the Reels tab: the reel videos (about 7 minutes) are made in the background with a progress bar, like the Instagram posts, so nobody needs cmder. Logged in Activity.",
     "- **🖨 Weekly plan** now shows the dated factory reels (Instagram, 17:30) next to the pins, and the **Books** table on the Overview has *Factory reels* and *Next reel* columns.",
     "- **⬇ Export everything** now also holds the factory reels plan (reels/reels.csv and reels/metricool.json), and the Weekly plan marks reels about the ★ books with a star.",
+    "- **User guide** and **demo script**: the Weekly plan, Export and Books table now mention the factory reels.",
     "- **Self-test** has a new *reels* line (examples → templates → lines → last run).",
 ]
 

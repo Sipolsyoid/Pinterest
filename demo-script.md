@@ -23,7 +23,7 @@ Open **http://localhost/pinterest/publisher-dashboard/** in the browser on this 
    - **✎ Words on screen**: change a line, save: the name goes in *checked*, the pictures are remade, Activity logs it. "Training" = the team's checked words + the examples; no AI model is trained.
    - Suggested dates (one a day at 17:30, ★ and Christmas first) and a **Metricool** file, like Instagram.
 
-7. **For everyone (30 s).** **🖨 Weekly plan**: one A4 page with the next 7 days, to print or save as PDF. **⬇ Export everything**: one zip with all files. The page also fits a narrow window (it only answers this PC, by design).
+7. **For everyone (30 s).** **🖨 Weekly plan**: one A4 page with the next 7 days (pins, posts and the daily factory reel), to print or save as PDF. **⬇ Export everything**: one zip with all files, the reels plan included. The Overview's **Books** table shows, per book, its pins, posts, factory reels and the next date of each. The page also fits a narrow window (it only answers this PC, by design).
 
 8. **Going live (30 s).** Only blocker: the Pinterest business account (your decision on the email). Then Settings → Bulk create Pins → upload the launch and scheduled CSVs, ~5 minutes. Nothing is published until then.
 
