@@ -18,6 +18,7 @@ LINES = [
     "- **Suggested dates** in reels.csv and on the Reels tab: one reel a day at 17:30 Madrid (the Instagram plan keeps 20:00), 28 days from tomorrow: the 4 ★ books and the Christmas list first, until 23 Dec; then lists, reviews and book cards in turn, never the same book two days running. The other 60 stay in reserve.",
     "- **Metricool file** for the 28 dated reels (`output/metricool.json`), same format as the Instagram plan. Metricool fetches the videos from GitHub: `factory.py --copy-online` puts them (about 45 MB) in `reels/`, ready to push. Not pushed yet: waiting for the go-ahead.",
     "- **Overview shows the reels too:** a *factory reels this week* count, a *Reels only* filter, and each dated reel in the 7-day list; click one to play it large with Copy caption.",
+    "- **✎ Words on screen** on the Reels tab: pick a book, rewrite its 4 lines (the pitch is kept to 150 characters, like pequenolector), save: your name goes in *checked*, its pictures are remade at once, and the edit shows in Activity. No Excel needed.",
     "- **Self-test** has a new *reels* line (examples → templates → lines → last run).",
 ]
 

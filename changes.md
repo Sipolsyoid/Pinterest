@@ -14,6 +14,7 @@ The newest week first. Each line is something the team will notice on the dashbo
 - **Metricool file** for the 28 dated reels (`output/metricool.json`, ⬇ Metricool on the Reels tab), same format as the Instagram plan. Metricool fetches the videos from GitHub: `factory.py --copy-online` puts the 28 dated reels (about 45 MB) in `reels/`, ready to push. Not pushed yet: waiting for the go-ahead.
 - **Self-test** has a new *reels* line (examples → templates → lines → last run).
 - **Overview shows the reels too:** a *factory reels this week* count, a *Reels only* filter, and each dated reel in the 7-day list; click one to play it large with Copy caption.
+- **✎ Words on screen** on the Reels tab: pick a book, rewrite its 4 lines (the pitch is kept to 150 characters, like pequenolector), save: your name goes in *checked*, its pictures are remade at once, and the edit shows in Activity. No Excel needed.
 
 **Thursday 10 December (in numbers):** 109 pins ready (11 launch, 83 scheduled 11 Dec – 7 Jan, 15 in the January batch), 106 Instagram posts (39 reels, 28 posts, 39 stories), full online check: 214 pin pictures and shop links open. Self-test: 15 passed, 0 to look at, 0 failed.
 

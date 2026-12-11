@@ -151,6 +151,30 @@ if ($action === 'reelscsv' || $action === 'reelslines' || $action === 'reelsmc')
     act('Downloaded ' . basename($f));
     readfile($f); exit;
 }
+$rfLinesFile = $RF . DIRECTORY_SEPARATOR . 'book_lines.csv';
+$rfLines = read_csv($rfLinesFile);
+if ($action === 'reelssave' && $_SERVER['REQUEST_METHOD'] === 'POST') {   // the words on screen for one book, signed with the name
+    local_only();
+    header('Content-Type: application/json; charset=utf-8');
+    $book = (string)($_POST['book'] ?? '');
+    $k = array_search($book, array_column($rfLines, 'book'), true);
+    if ($k === false) { echo json_encode(['ok' => false, 'log' => '', 'hint' => 'Pick a book from the list']); exit; }
+    $clean = fn($v) => trim((string)preg_replace('/\s+/u', ' ', (string)$v));
+    $new = ['pitch' => $clean($_POST['pitch'] ?? ''), 'story' => $clean($_POST['story'] ?? ''), 'format' => $clean($_POST['format'] ?? ''), 'when' => $clean($_POST['when'] ?? '')];
+    foreach ($new as $f => $v) if ($v === '') { echo json_encode(['ok' => false, 'log' => '', 'hint' => "The \"$f\" line is empty"]); exit; }
+    if (mb_strlen($new['pitch']) > 150) { echo json_encode(['ok' => false, 'log' => '', 'hint' => 'The pitch is ' . mb_strlen($new['pitch']) . ' characters: keep it to 150 (one line, like pequenolector)']); exit; }
+    if (who() === '(no name)') { echo json_encode(['ok' => false, 'log' => '', 'hint' => 'Type your name at the top first: it goes in "checked"']); exit; }
+    $rfLines[$k] = array_merge($rfLines[$k], $new, ['checked' => who()]);
+    $fh = fopen($rfLinesFile . '.tmp', 'w'); fwrite($fh, "\xEF\xBB\xBF");
+    fputcsv($fh, array_keys($rfLines[0]), ',', '"', '');
+    foreach ($rfLines as $r) fputcsv($fh, array_values($r), ',', '"', '');
+    fclose($fh);
+    if (!@rename($rfLinesFile . '.tmp', $rfLinesFile)) { @copy($rfLinesFile . '.tmp', $rfLinesFile); @unlink($rfLinesFile . '.tmp'); }
+    // remake this book's pictures so the change shows straight away (videos: the cmder line)
+    $res = run_python($HERE, [$RF . DIRECTORY_SEPARATOR . 'factory.py', '--stills', '--book-row', (string)($k + 1)]);
+    act('Edited the reel words: ' . $book, $res['ok']);
+    echo json_encode($res); exit;
+}
 if ($action === 'reelsmake' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     local_only();
     header('Content-Type: application/json; charset=utf-8');
@@ -868,6 +892,19 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px}
       <a class="btn" href="?action=reelscsv">⬇ reels.csv</a> <a class="btn" href="?action=reelsmc" title="The 28 dated reels in Metricool's format. Metricool fetches the videos from GitHub, so push the reels\ folder first (factory.py --copy-online).">⬇ Metricool</a>
     </div>
   </div>
+<?php if ($rfLines): ?>
+  <details class="card" id="rfwords" style="margin-top:14px">
+    <summary><b>✎ Words on screen</b> <span class="when"><?= count(array_filter($rfLines, fn($r) => trim($r['checked']) !== '')) ?> of <?= count($rfLines) ?> books checked by the team. Pick a book, rewrite, save: your name goes in "checked".</span></summary>
+    <form id="rfwform" style="display:grid;gap:8px;margin-top:10px">
+      <select name="book" id="rfwbook" data-noi18n><?php foreach ($rfLines as $r): ?><option value="<?= h($r['book']) ?>"><?= trim($r['checked']) !== '' ? '✓ ' : '' ?><?= h($r['book']) ?></option><?php endforeach ?></select>
+      <?php foreach (['pitch' => 'Pitch: one line, who wants what (book card + first beat of the review), max 150', 'story' => 'Story: what happens, ending with a question', 'format' => 'Format and feeling', 'when' => 'When to read it + something to ask or do after'] as $f => $label): ?>
+      <label><span class="when"><?= h($label) ?> · <b class="rfwn" data-f="<?= $f ?>"></b></span><textarea name="<?= $f ?>" rows="<?= $f === 'pitch' ? 2 : 3 ?>" style="width:100%;font:inherit" data-noi18n></textarea></label>
+      <?php endforeach ?>
+      <div><button class="btn primary" type="submit">Save and remake its pictures</button> <span class="when" id="rfwchk"></span></div>
+    </form>
+    <div class="result" id="rfwres"></div>
+  </details>
+<?php endif ?>
 <?php if (!$reels): ?>
   <div class="card empty-box">No reels yet. Press <b>Make the reels</b>.</div>
 <?php else: ?>
@@ -922,6 +959,7 @@ const PINS = <?= json_encode($pins, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLAS
 const REELS = <?= json_encode(array_values(array_map(fn($r) => ['title' => $r['title'], 'kind' => $r['template'], 'when' => $r['date'],
   'video' => $r['video'] !== '' && is_file($RFOUT . '/' . $r['video']) ? $rfWeb0 . '/' . $r['video'] : '', 'img' => $rfWeb0 . '/' . $r['cover'],
   'caption' => $r['caption'], 'link' => $r['link'], 'star' => $r['star']], array_filter($reels, fn($r) => ($r['date'] ?? '') !== ''))), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?>;
+const LINES = <?= json_encode(array_column($rfLines, null, 'book'), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?>;
 const RKIND = {ficha: 'Book card', resena: 'Our review', lista: 'Book list'};
 const IG = <?= json_encode($ig, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?>;
 const TODAY = '<?= $today ?>';
@@ -955,6 +993,18 @@ $$('.rfk').forEach(b => b.onclick = () => {
   $$('#rfgrid .item').forEach(i => i.hidden = b.dataset.k !== '' && i.dataset.k !== b.dataset.k);
 });
 $$('.rfcopy').forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.c); b.textContent = 'Copied ✓'; } catch (e) { b.textContent = 'Copy failed'; } setTimeout(() => b.textContent = 'Copy caption', 1500); });
+if ($('#rfwform')) {
+  const f = $('#rfwform');
+  const count = () => $$('.rfwn').forEach(b => { const n = f.elements[b.dataset.f].value.length; b.textContent = n + ' characters'; b.style.color = b.dataset.f === 'pitch' && n > 150 ? 'var(--bad)' : ''; });
+  const load = () => { const r = LINES[f.book.value] || {}; ['pitch', 'story', 'format', 'when'].forEach(k => f.elements[k].value = r[k] || ''); $('#rfwchk').textContent = r.checked ? 'Checked by ' + r.checked : 'Draft: nobody has checked it yet'; count(); };
+  f.book.onchange = load; f.oninput = count; load();
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const box = $('#rfwres'), j = await run('reelssave', new FormData(f), box, f.querySelector('button'), 'Saving…', 8);
+    show(box, j.ok, j.ok ? '✔ Saved, with your name. Its pictures are remade; make the videos with the cmder line. Reloading…' : '✖ Not saved.', j);
+    if (j.ok) setTimeout(() => { location.hash = 'reels'; location.reload(); }, 1500);
+  };
+}
 if ($('#rfmake')) $('#rfmake').onsubmit = async e => {
   e.preventDefault();
   const box = $('#rfres'), j = await run('reelsmake', new FormData(e.target), box, e.target.querySelector('button'), 'Making…', 25);

@@ -666,6 +666,7 @@ def main():
     ap = argparse.ArgumentParser(description="Make reels from the templates and our catalogue.")
     ap.add_argument("--template", choices=["ficha", "resena", "lista"], help="only this kind of reel")
     ap.add_argument("--only", help="only books whose name contains this (no accents needed)")
+    ap.add_argument("--book-row", type=int, help="only the book on this row of book_lines.csv (1 = first book); used by the dashboard")
     ap.add_argument("--star", action="store_true", help="only the 4 lead books (and the lists)")
     ap.add_argument("--stills", action="store_true", help="one picture per reel instead of the video (fast)")
     ap.add_argument("--start", help="first suggested date, YYYY-MM-DD (default tomorrow)")
@@ -682,7 +683,14 @@ def main():
     if not tpls:
         raise SystemExit("No templates yet. Run first: python reels-factory\\harness.py")
     items = catalogue(args)
-    sel = [b for b in items if (not args.only or slug(args.only) in slug(b["title"])) and (not args.star or "star" in b)]
+    items_one = []
+    if args.book_row:
+        with open(LINES, encoding="utf-8-sig", newline="") as f:
+            names = [r["book"] for r in csv.DictReader(f)]
+        if not 1 <= args.book_row <= len(names):
+            raise SystemExit(f"--book-row {args.book_row}: book_lines.csv has {len(names)} books")
+        items_one = [b for b in items if b["title"] == names[args.book_row - 1]]
+    sel = items_one if args.book_row else [b for b in items if (not args.only or slug(args.only) in slug(b["title"])) and (not args.star or "star" in b)]
 
     # what the planner needs to know about every possible reel (cheap: nothing is drawn)
     meta = {}
@@ -698,7 +706,7 @@ def main():
         if kind in tpls and args.template in (None, kind):
             for it in sel:
                 jobs.append((kind, f"{slug(it['title'])}-{kind}", it, None))
-    if "lista" in tpls and args.template in (None, "lista") and not args.only:
+    if "lista" in tpls and args.template in (None, "lista") and not args.only and not args.book_row:
         for lst in lists(tpls["lista"], items):
             jobs.append(("lista", f"lista-{lst['id']}", None, lst))
 
@@ -726,7 +734,7 @@ def main():
         })
     # a partial run (--template, --only, --star) updates its own rows and keeps the others
     old = os.path.join(OUT, "reels.csv")
-    if (args.template or args.only or args.star) and os.path.exists(old):
+    if (args.template or args.only or args.star or args.book_row) and os.path.exists(old):
         with open(old, encoding="utf-8-sig", newline="") as f:
             kept = [r for r in csv.DictReader(f) if r["id"] not in {x["id"] for x in rows}
                     and os.path.exists(os.path.join(OUT, r["cover"]))]
