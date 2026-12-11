@@ -19,6 +19,7 @@ LINES = [
     "- **Metricool file** for the 28 dated reels (`output/metricool.json`), same format as the Instagram plan. Metricool fetches the videos from GitHub: `factory.py --copy-online` puts them (about 45 MB) in `reels/`, ready to push. Not pushed yet: waiting for the go-ahead.",
     "- **Overview shows the reels too:** a *factory reels this week* count, a *Reels only* filter, and each dated reel in the 7-day list; click one to play it large with Copy caption.",
     "- **✎ Words on screen** on the Reels tab: pick a book, rewrite its 4 lines (the pitch is kept to 150 characters, like pequenolector), save: your name goes in *checked*, its pictures are remade at once, and the edit shows in Activity. No Excel needed.",
+    "- **5 more book lists** (15 in all), like pequenolector's *Emociones y Valores* and *Formatos de Libro*: effort, friendship, bilingual español-inglés, stories in verse, and *Nuestros 4 imprescindibles* (the ★ books, dated 17 Dec, right after the Christmas list). Value lists need at least 3 books, so family and self-esteem wait for one more book each.",
     "- **Self-test** has a new *reels* line (examples → templates → lines → last run).",
 ]
 

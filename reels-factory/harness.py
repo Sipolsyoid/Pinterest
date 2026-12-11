@@ -95,6 +95,14 @@ def lista(p):
         {"key": "series:Pegaplaneta", "title": "Los {n} libros de Pegaplaneta"},
         {"key": "series:La oruga", "title": "Las {n} orugas: la serie completa"},
         {"key": "series:fábulas", "title": "{n} fábulas de siempre, contadas de nuevo"},
+        # like their "Emociones y Valores" and "Formatos de Libro" collections (categories.json)
+        {"key": "value:Perseverancia y esfuerzo", "title": "{n} cuentos sobre el esfuerzo y no rendirse"},
+        {"key": "value:Amistad", "title": "{n} cuentos sobre la amistad"},
+        {"key": "value:Familia", "title": "{n} cuentos sobre la familia"},
+        {"key": "value:Autoestima", "title": "{n} cuentos para quererse a uno mismo"},
+        {"key": "kind:bilingüe", "title": "{n} libros bilingües español-inglés"},
+        {"key": "kind:verso", "title": "{n} cuentos en verso para leer en voz alta"},
+        {"key": "star:", "title": "Nuestros {n} imprescindibles"},
     ]
     return {
         "id": "lista",

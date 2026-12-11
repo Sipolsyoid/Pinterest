@@ -463,6 +463,15 @@ def lists(tpl, items):
         elif kind == "has":
             sel = [b for b in items if b.get(val)]
             style = "valores"
+        elif kind == "value":
+            sel = [b for b in items if b.get("value") == val]
+            style = "valores"
+        elif kind == "kind":
+            sel = [b for b in items if val in b["kind"]]
+            style = sel[0]["age"] if sel else "infantil"
+        elif kind == "star":
+            sel = [b for b in items if "star" in b]
+            style = "navidad"
         else:
             if val == "fábulas":
                 sel = [b for b in items if "fábula" in b["kind"]]
@@ -533,7 +542,7 @@ def plan(rows, meta, start, days, slot):
     by_id = {r["id"]: r for r in rows}
     m = lambda rid: meta.get(rid, {})
     first = sorted([rid for rid in by_id if m(rid).get("star") is not None and m(rid)["kind"] == "ficha"], key=lambda r: m(r)["star"])
-    first += [rid for rid in by_id if m(rid).get("list") == "flag:navidad"]
+    first += [rid for rid in by_id if m(rid).get("list") in ("flag:navidad", "star:")]
     first += sorted([rid for rid in by_id if m(rid).get("star") is not None and m(rid)["kind"] == "resena"], key=lambda r: m(r)["star"])
     first += [rid for rid in by_id if m(rid).get("navidad") and m(rid).get("star") is None and m(rid)["kind"] == "ficha"]
     rest = {k: [rid for rid in by_id if m(rid).get("kind") == k and rid not in first] for k in ("lista", "resena", "ficha")}
