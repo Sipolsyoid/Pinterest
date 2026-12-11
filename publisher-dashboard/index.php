@@ -529,7 +529,7 @@ if (($_GET['view'] ?? '') === 'week') {
     foreach ($reels as $r) {
         if (($r['date'] ?? '') === '') continue;
         $d = substr($r['date'], 0, 10);
-        if (isset($days[$d])) $days[$d][] = ['t' => substr($r['date'], 11, 5), 'ch' => 'Instagram', 'kind' => 'Factory reel: ' . ($rfNames[$r['template']] ?? $r['template']), 'title' => $r['title'], 'img' => $rfWeb0 . '/' . $r['cover'], 'star' => ($r['star'] ?? '') !== ''];
+        if (isset($days[$d])) $days[$d][] = ['t' => substr($r['date'], 11, 5), 'ch' => 'Instagram', 'kind' => 'Factory reel: ' . ($rfNames[$r['template']] ?? $r['template']), 'title' => $r['title'], 'img' => $rfWeb0 . '/' . $r['cover'], 'star' => ($r['star'] ?? '') !== '', 'done' => $rfPosted[$r['id']]['who'] ?? ''];
     }
     foreach ($days as &$list) usort($list, fn($a, $b) => strcmp($a['t'], $b['t'])); unset($list);
     $all = array_merge(...array_values($days));
@@ -588,7 +588,7 @@ h1{font-size:20px;margin:0}.sub{color:#5b636d;margin:2px 0 12px}
     <?php if (!$list): ?><div class="k">Nothing planned.</div><?php endif; ?>
     <?php foreach ($list as $r): ?>
       <div class="row"><div class="t"><?= h($r['t']) ?></div><?= $r['img'] ? '<img src="' . h($r['img']) . '" alt="' . h($r['title']) . '">' : '<div class="ph"></div>' ?>
-        <div class="x"><b><?= (!empty($r['star']) || $isStar($r['title'])) ? '<span class="star">★</span> ' : '' ?><?= h($r['title']) ?></b><span class="ch <?= $r['ch'] === 'Pinterest' ? 'p' : 'i' ?>"><?= h($r['ch']) ?></span> <span class="k">· <?= h($r['kind']) ?></span><?= ($g = $gift($r['title'])) ? ' <span class="gift">🎁 ' . $g . '</span>' : '' ?></div></div>
+        <div class="x"><b><?= (!empty($r['star']) || $isStar($r['title'])) ? '<span class="star">★</span> ' : '' ?><?= h($r['title']) ?></b><span class="ch <?= $r['ch'] === 'Pinterest' ? 'p' : 'i' ?>"><?= h($r['ch']) ?></span> <span class="k">· <?= h($r['kind']) ?></span><?= ($g = $gift($r['title'])) ? ' <span class="gift">🎁 ' . $g . '</span>' : '' ?><?= !empty($r['done']) ? ' <span class="gift done">✔ posted by ' . h($r['done']) . '</span>' : '' ?></div></div>
     <?php endforeach; ?>
     </div>
   <?php endforeach; ?>
