@@ -887,7 +887,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px}
       <div class="result" id="rfres"></div>
     </div>
     <div class="card step">
-      <h3><span class="num">3</span>Download</h3>
+      <h3><span class="num">3</span>Download the reel files</h3>
       <p><b>reels.csv</b>: one row per reel with a suggested date (one a day at 17:30 Madrid, ★ books and Christmas first; the rest in reserve), its file, caption (5 hashtags) and shop link with tracking.</p>
       <a class="btn" href="?action=reelscsv">⬇ reels.csv</a> <a class="btn" href="?action=reelsmc" title="The 28 dated reels in Metricool's format. Metricool fetches the videos from GitHub, so push the reels\ folder first (factory.py --copy-online).">⬇ Metricool</a>
     </div>
@@ -898,7 +898,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px}
     <form id="rfwform" style="display:grid;gap:8px;margin-top:10px">
       <select name="book" id="rfwbook" data-noi18n><?php foreach ($rfLines as $r): ?><option value="<?= h($r['book']) ?>"><?= trim($r['checked']) !== '' ? '✓ ' : '' ?><?= h($r['book']) ?></option><?php endforeach ?></select>
       <?php foreach (['pitch' => 'Pitch: one line, who wants what (book card + first beat of the review), max 150', 'story' => 'Story: what happens, ending with a question', 'format' => 'Format and feeling', 'when' => 'When to read it + something to ask or do after'] as $f => $label): ?>
-      <label><span class="when"><?= h($label) ?> · <b class="rfwn" data-f="<?= $f ?>"></b></span><textarea name="<?= $f ?>" rows="<?= $f === 'pitch' ? 2 : 3 ?>" style="width:100%;font:inherit" data-noi18n></textarea></label>
+      <label><span class="when"><?= h($label) ?> · <span class="rfwn" data-f="<?= $f ?>" style="font-weight:700"></span></span><textarea name="<?= $f ?>" rows="<?= $f === 'pitch' ? 2 : 3 ?>" style="width:100%;font:inherit" data-noi18n></textarea></label>
       <?php endforeach ?>
       <div><button class="btn primary" type="submit">Save and remake its pictures</button> <span class="when" id="rfwchk"></span></div>
     </form>
@@ -1446,6 +1446,32 @@ const ES = {
   'The page could not reach Laragon. Is it running?': 'La página no llega a Laragon. ¿Está encendido?',
   'Something went wrong on this computer. Reload the page and try once more. If it happens again, open Details and send that text to whoever looks after this page.': 'Algo falló en este ordenador. Recarga la página e inténtalo otra vez. Si se repite, abre Detalles y envía ese texto a quien mantiene esta página.',
   'Make all pins again? This replaces the current pictures and upload files.': '¿Crear todos los pines otra vez? Sustituye las imágenes y archivos de subida actuales.',
+  // reels factory (Reels tab, words on screen, overview)
+  'Reels in the style of': 'Reels al estilo de',
+  ': 4 of its pages were saved once as examples, the harness turns them into 3 templates, and the factory fills them with our books. Nothing here browses the site or publishes anything.': ': 4 de sus páginas se guardaron una vez como ejemplos, el harness las convierte en 3 plantillas y la fábrica las rellena con nuestros libros. Nada de aquí navega por esa web ni publica nada.',
+  'example pages': 'páginas de ejemplo', 'templates': 'plantillas', 'with a ★ book': 'con un libro ★',
+  'Check the words': 'Revisa las palabras', 'The words on screen are in': 'Las palabras en pantalla están en',
+  ', one row per book. Rewrite what sounds wrong in Excel, put your name in': ', una fila por libro. Reescribe lo que no suene bien en Excel, pon tu nombre en',
+  ', and save it back in': ' y guárdalo de nuevo en',
+  'Make the reels': 'Crear los reels',
+  'Remakes the templates from the examples, then one picture per reel (about 20 seconds). For the videos (about 7 minutes) run in cmder:': 'Rehace las plantillas a partir de los ejemplos y una imagen por reel (unos 20 segundos). Para los vídeos (unos 7 minutos) ejecuta en cmder:',
+  'All 3 kinds': 'Los 3 tipos', 'Book card': 'Ficha del libro', 'Our review': 'Nuestra reseña', 'Book list': 'Lista de libros',
+  'Download the reel files': 'Descarga los archivos de los reels',
+  ': one row per reel with a suggested date (one a day at 17:30 Madrid, ★ books and Christmas first; the rest in reserve), its file, caption (5 hashtags) and shop link with tracking.': ': una fila por reel con fecha sugerida (uno al día a las 17:30 de Madrid, primero los libros ★ y Navidad; el resto en reserva), su archivo, texto (5 hashtags) y enlace a la tienda con seguimiento.',
+  "The 28 dated reels in Metricool's format. Metricool fetches the videos from GitHub, so push the reels\\ folder first (factory.py --copy-online).": 'Los 28 reels con fecha en el formato de Metricool. Metricool descarga los vídeos de GitHub: sube antes la carpeta reels\\ (factory.py --copy-online).',
+  'All': 'Todos', 'Shop page': 'Página de la tienda', 'Reserve': 'Reserva', 'No reels yet. Press': 'Aún no hay reels. Pulsa',
+  '✎ Words on screen': '✎ Palabras en pantalla',
+  'Pitch: one line, who wants what (book card + first beat of the review), max 150': 'Gancho: una línea, quién quiere qué (ficha + primer bloque de la reseña), máx. 150',
+  'Story: what happens, ending with a question': 'Historia: qué pasa, terminando con una pregunta',
+  'Format and feeling': 'Formato y sensación', 'When to read it + something to ask or do after': 'Cuándo leerlo + algo que preguntar o hacer después',
+  'Save and remake its pictures': 'Guardar y rehacer sus imágenes', 'Draft: nobody has checked it yet': 'Borrador: nadie lo ha revisado aún',
+  '✔ Reels made. Reloading…': '✔ Reels creados. Recargando…', '✖ The reels could not be made.': '✖ No se pudieron crear los reels.',
+  '✔ Saved, with your name. Its pictures are remade; make the videos with the cmder line. Reloading…': '✔ Guardado, con tu nombre. Sus imágenes ya están rehechas; crea los vídeos con la línea de cmder. Recargando…',
+  '✖ Not saved.': '✖ No se ha guardado.', 'Making…': 'Creando…', 'Saving…': 'Guardando…',
+  'Pick a book from the list': 'Elige un libro de la lista', 'Type your name at the top first: it goes in "checked"': 'Escribe primero tu nombre arriba: va en «checked»',
+  'factory reels this week': 'reels de la fábrica esta semana', 'Reels only': 'Solo reels', 'reels factory': 'fábrica de reels', 'Reel': 'Reel',
+  'Reels made from the pequenolector.es examples': 'Reels hechos a partir de los ejemplos de pequenolector.es',
+  'Open link ↗': 'Abrir enlace ↗',
   // weekdays and months (dates written by the page)
   'Monday': 'lunes', 'Tuesday': 'martes', 'Wednesday': 'miércoles', 'Thursday': 'jueves', 'Friday': 'viernes', 'Saturday': 'sábado', 'Sunday': 'domingo',
   'Mon': 'lun', 'Tue': 'mar', 'Wed': 'mié', 'Thu': 'jue', 'Fri': 'vie', 'Sat': 'sáb', 'Sun': 'dom',
@@ -1454,7 +1480,11 @@ const ES = {
 const keys = Object.keys(ES).sort((a, b) => b.length - a.length);
 const rx = new RegExp(keys.map(k => (/^\w/.test(k) ? '\\b' : '') + k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + (/\w$/.test(k) ? '\\b' : '')).join('|'), 'g');
 const PAT = [[/✔ All (\d+) posts look ready/g, '✔ Las $1 publicaciones están listas'], [/, (\d+) links opened/g, ', $1 enlaces abiertos'],
-  [/✔ Posts made\./g, '✔ Publicaciones creadas.'], [/Reloading the page…/g, 'Recargando la página…']];
+  [/✔ Posts made\./g, '✔ Publicaciones creadas.'], [/Reloading the page…/g, 'Recargando la página…'],
+  [/(\d+) of (\d+) books checked by the team\. Pick a book, rewrite, save: your name goes in "checked"\./g, '$1 de $2 libros revisados por el equipo. Elige un libro, reescribe y guarda: tu nombre va en «checked».'],
+  [/(\d+) characters/g, '$1 caracteres'], [/Checked by /g, 'Revisado por '],
+  [/The pitch is (\d+) characters: keep it to 150 \(one line, like pequenolector\)/g, 'El gancho tiene $1 caracteres: déjalo en 150 (una línea, como pequenolector)'],
+  [/The "(\w+)" line is empty/g, 'La línea «$1» está vacía']];
 const tr = s => { if (s.trim() === 'and') return s.replace('and', 'y'); for (const [r, t] of PAT) s = s.replace(r, t); return s.replace(rx, m => ES[m] ?? m); };
 const SKIP = 'script,style,pre,code,textarea,.txt,.t,.tx,.hashes,.when b,#lbi h3,[data-noi18n]';
 const isEs = () => localStorage.getItem('publisher-lang') === 'es';
