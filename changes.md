@@ -13,6 +13,7 @@ The newest week first. Each line is something the team will notice on the dashbo
 - **Suggested dates** in reels.csv and on the Reels tab: one reel a day at 17:30 Madrid (the Instagram plan keeps 20:00), 28 days from tomorrow: the 4 ★ books and the Christmas list first, until 23 Dec; then lists, reviews and book cards in turn, never the same book two days running. The other 60 stay in reserve. Options: `--start`, `--days`, `--time`.
 - **Metricool file** for the 28 dated reels (`output/metricool.json`, ⬇ Metricool on the Reels tab), same format as the Instagram plan. Metricool fetches the videos from GitHub: `factory.py --copy-online` puts the 28 dated reels (about 45 MB) in `reels/`, ready to push. Not pushed yet: waiting for the go-ahead.
 - **Self-test** has a new *reels* line (examples → templates → lines → last run).
+- **Overview shows the reels too:** a *factory reels this week* count, a *Reels only* filter, and each dated reel in the 7-day list; click one to play it large with Copy caption.
 
 **Thursday 10 December (in numbers):** 109 pins ready (11 launch, 83 scheduled 11 Dec – 7 Jan, 15 in the January batch), 106 Instagram posts (39 reels, 28 posts, 39 stories), full online check: 214 pin pictures and shop links open. Self-test: 15 passed, 0 to look at, 0 failed.
 
