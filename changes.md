@@ -27,6 +27,7 @@ The newest week first. Each line is something the team will notice on the dashbo
 - **Mark as posted** on each reel (Reels tab): ticks it off with your name and the time, the Reels tab counts how many are on Instagram, and **Move** leaves a posted reel's date alone (it is not in the Metricool file any more). Logged in Activity.
 - **Overview** shows ✔ Posted on reels already ticked off, and the reels counter says how many of this week's reels are still to post.
 - **🖨 Weekly plan** shows ✔ posted by (name) on reels already ticked off.
+- **Reels tab filters**: *Still to post* and *Posted*, together with the kind buttons (e.g. reviews still to post).
 
 **Thursday 10 December (in numbers):** 109 pins ready (11 launch, 83 scheduled 11 Dec – 7 Jan, 15 in the January batch), 106 Instagram posts (39 reels, 28 posts, 39 stories), full online check: 214 pin pictures and shop links open. Self-test: 15 passed, 0 to look at, 0 failed.
 

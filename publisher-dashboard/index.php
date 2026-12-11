@@ -979,10 +979,11 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px}
 <?php if (!$reels): ?>
   <div class="card empty-box">No reels yet. Press <b>Make the reels</b>.</div>
 <?php else: ?>
-  <div style="margin:14px 0"><?php foreach (['' => 'All'] + $rfKinds as $k => $v): ?><button class="btn small rfk<?= $k === '' ? ' primary' : '' ?>" data-k="<?= $k ?>"><?= h($v) ?> <span class="n"><?= $k === '' ? count($reels) : count(array_filter($reels, fn($r) => $r['template'] === $k)) ?></span></button> <?php endforeach ?></div>
+  <div style="margin:14px 0"><?php foreach (['' => 'All'] + $rfKinds as $k => $v): ?><button class="btn small rfk<?= $k === '' ? ' primary' : '' ?>" data-k="<?= $k ?>"><?= h($v) ?> <span class="n"><?= $k === '' ? count($reels) : count(array_filter($reels, fn($r) => $r['template'] === $k)) ?></span></button> <?php endforeach ?>
+    <span style="display:inline-block;width:14px"></span><?php $rfDone = count(array_filter($reels, fn($r) => isset($rfPosted[$r['id']]))); foreach (['' => ['Any', count($reels)], 'todo' => ['Still to post', count($reels) - $rfDone], 'done' => ['Posted', $rfDone]] as $k => [$v, $n]): ?><button class="btn small rfp<?= $k === '' ? ' primary' : '' ?>" data-p="<?= $k ?>"><?= h($v) ?> <span class="n"><?= $n ?></span></button> <?php endforeach ?></div>
   <div class="grid" id="rfgrid">
   <?php foreach ($reels as $r): ?>
-    <div class="card item" data-k="<?= h($r['template']) ?>">
+    <div class="card item" data-k="<?= h($r['template']) ?>" data-done="<?= isset($rfPosted[$r['id']]) ? 'done' : 'todo' ?>">
       <?php if ($r['video'] !== '' && is_file($RFOUT . '/' . $r['video'])): ?>
         <video src="<?= h($rfWeb . '/' . $r['video']) ?>" poster="<?= h($rfWeb . '/' . $r['cover']) ?>" controls preload="none" style="width:100%;border-radius:8px"></video>
       <?php else: ?>
@@ -1061,10 +1062,12 @@ $$('.tabs button').forEach(b => b.onclick = () => tab(b.dataset.t));
 if (['#pinterest', '#instagram', '#reels', '#activity'].includes(location.hash)) tab(location.hash.slice(1));
 
 // ---------- reels ----------
-$$('.rfk').forEach(b => b.onclick = () => {
-  $$('.rfk').forEach(x => x.classList.toggle('primary', x === b));
-  $$('#rfgrid .item').forEach(i => i.hidden = b.dataset.k !== '' && i.dataset.k !== b.dataset.k);
-});
+const rfFilter = () => {
+  const k = ($('.rfk.primary') || {dataset: {k: ''}}).dataset.k, p = ($('.rfp.primary') || {dataset: {p: ''}}).dataset.p;
+  $$('#rfgrid .item').forEach(i => i.hidden = (k !== '' && i.dataset.k !== k) || (p !== '' && i.dataset.done !== p));
+};
+$$('.rfk').forEach(b => b.onclick = () => { $$('.rfk').forEach(x => x.classList.toggle('primary', x === b)); rfFilter(); });
+$$('.rfp').forEach(b => b.onclick = () => { $$('.rfp').forEach(x => x.classList.toggle('primary', x === b)); rfFilter(); });
 $$('.rfpost').forEach(b => b.onclick = async () => {
   const fd = new FormData(); fd.append('id', b.dataset.id); b.disabled = true;
   let j; try { j = await (await fetch('?action=reelposted', {method: 'POST', body: fd})).json(); } catch (e) { j = {ok: false, hint: FRIENDLY}; }
@@ -1072,6 +1075,9 @@ $$('.rfpost').forEach(b => b.onclick = async () => {
   if (!j.ok) { toast(j.hint || FRIENDLY); return; }
   b.classList.toggle('primary', j.on); b.textContent = j.on ? '✔ Posted' : 'Mark as posted';
   const n = $('#rfposted'); if (n) n.textContent = +n.textContent + (j.on ? 1 : -1);
+  const it = b.closest('.item'); if (it) it.dataset.done = j.on ? 'done' : 'todo';
+  const cd = $('.rfp[data-p="done"] .n'), ct = $('.rfp[data-p="todo"] .n');
+  if (cd && ct) { cd.textContent = +cd.textContent + (j.on ? 1 : -1); ct.textContent = +ct.textContent + (j.on ? -1 : 1); }
 });
 $$('.rfcopy').forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.c); b.textContent = 'Copied ✓'; } catch (e) { b.textContent = 'Copy failed'; } setTimeout(() => b.textContent = 'Copy caption', 1500); });
 if ($('#rfwform')) {
@@ -1529,7 +1535,7 @@ const ES = {
   '⚠ Some dates have already passed.': '⚠ Algunas fechas ya han pasado.', 'Nothing is live yet, so move the plan to start tomorrow: same pins and posts, same order, new dates.': 'Aún no hay nada publicado, así que mueve el plan para empezar mañana: mismos pines y publicaciones, mismo orden, fechas nuevas.',
   '▶ Move the pins to start tomorrow': '▶ Mover los pines para empezar mañana', '▶ Move the Instagram plan to start tomorrow': '▶ Mover el plan de Instagram para empezar mañana',
   'pins are dated before now, and Pinterest refuses those.': 'pines tienen fecha pasada, y Pinterest los rechaza.', 'pin is dated before now, and Pinterest refuses those.': 'pin tiene fecha pasada, y Pinterest lo rechaza.',
-  'Instagram posts are dated before now.': 'publicaciones de Instagram tienen fecha pasada.', 'factory reels are dated before now.': 'reels de la fábrica tienen fecha pasada.', 'factory reel is dated before now.': 'reel de la fábrica tiene fecha pasada.', '▶ Move the factory reels to start tomorrow': '▶ Mover los reels de la fábrica para empezar mañana', 'Moving…': 'Moviendo…', '✔ The factory reels now start tomorrow (same reels, same order). Reloading…': '✔ Los reels de la fábrica empiezan mañana (los mismos, en el mismo orden). Recargando…', '✖ The reels could not be moved.': '✖ No se pudieron mover los reels.', 'Moved the factory reels to start on': 'Movió los reels de la fábrica para empezar el', 'Mark as posted': 'Marcar como publicado', '✔ Posted': '✔ Publicado', 'posted on Instagram': 'publicados en Instagram', 'Tick it once the reel is on Instagram; Move then leaves its date alone': 'Márcalo cuando el reel esté en Instagram; Mover ya no cambia su fecha', 'Marked as posted:': 'Marcado como publicado:', 'Unmarked as posted:': 'Desmarcado como publicado:', 'Type your name at the top first': 'Escribe primero tu nombre arriba', 'Instagram post is dated before now.': 'publicación de Instagram tiene fecha pasada.',
+  'Instagram posts are dated before now.': 'publicaciones de Instagram tienen fecha pasada.', 'factory reels are dated before now.': 'reels de la fábrica tienen fecha pasada.', 'factory reel is dated before now.': 'reel de la fábrica tiene fecha pasada.', '▶ Move the factory reels to start tomorrow': '▶ Mover los reels de la fábrica para empezar mañana', 'Moving…': 'Moviendo…', '✔ The factory reels now start tomorrow (same reels, same order). Reloading…': '✔ Los reels de la fábrica empiezan mañana (los mismos, en el mismo orden). Recargando…', '✖ The reels could not be moved.': '✖ No se pudieron mover los reels.', 'Moved the factory reels to start on': 'Movió los reels de la fábrica para empezar el', 'Mark as posted': 'Marcar como publicado', 'Still to post': 'Por publicar', 'Posted': 'Publicados', 'Any': 'Todos', '✔ Posted': '✔ Publicado', 'posted on Instagram': 'publicados en Instagram', 'Tick it once the reel is on Instagram; Move then leaves its date alone': 'Márcalo cuando el reel esté en Instagram; Mover ya no cambia su fecha', 'Marked as posted:': 'Marcado como publicado:', 'Unmarked as posted:': 'Desmarcado como publicado:', 'Type your name at the top first': 'Escribe primero tu nombre arriba', 'Instagram post is dated before now.': 'publicación de Instagram tiene fecha pasada.',
   '🩺 Self-test': '🩺 Autoprueba', 'Testing…': 'Probando…', '✖ The self-test could not run.': '✖ No se pudo hacer la autoprueba.',
   'Checks pins, Instagram, the catalogue and this page in about 5 seconds. Only reads.': 'Revisa pines, Instagram, el catálogo y esta página en unos 5 segundos. Solo lee.',
   'shows who made, checked or downloaded what, and when.': 'muestra quién creó, revisó o descargó qué, y cuándo.', 'on the Overview checks everything in a few seconds.': 'en el Resumen lo revisa todo en unos segundos.',
