@@ -20,6 +20,7 @@ LINES = [
     "- **Overview shows the reels too:** a *factory reels this week* count, a *Reels only* filter, and each dated reel in the 7-day list; click one to play it large with Copy caption.",
     "- **✎ Words on screen** on the Reels tab: pick a book, rewrite its 4 lines (the pitch is kept to 150 characters, like pequenolector), save: your name goes in *checked*, its pictures are remade at once, and the edit shows in Activity. No Excel needed.",
     "- **5 more book lists** (15 in all), like pequenolector's *Emociones y Valores* and *Formatos de Libro*: effort, friendship, bilingual español-inglés, stories in verse, and *Nuestros 4 imprescindibles* (the ★ books, dated 17 Dec, right after the Christmas list). Value lists need at least 3 books, so family and self-esteem wait for one more book each.",
+    "- **user-guide.md** has a *Reels* section and a new line in *When something goes wrong*; **demo-script.md** has a 2-minute Reels step and the 2 new questions for the boss (what \"trains the model\" means; OK to put the dated reels online).",
     "- **Self-test** has a new *reels* line (examples → templates → lines → last run).",
 ]
 

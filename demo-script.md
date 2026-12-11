@@ -1,4 +1,4 @@
-# Demo — Pinterest + Instagram publisher for Cuentos con Valores (7 min)
+# Demo — Pinterest + Instagram publisher for Cuentos con Valores (9 min)
 
 Open **http://localhost/pinterest/publisher-dashboard/** in the browser on this PC (Laragon running). Everything below is clicks, no commands.
 
@@ -17,12 +17,18 @@ Open **http://localhost/pinterest/publisher-dashboard/** in the browser on this 
 
 5. **Instagram tab: same 3 steps (1 min).** 106 posts (39 reels, 28 posts, 39 stories) from 11 Dec. **Check** confirms every file, 5 hashtags per caption, links with tracking. Reels / posts / stories badges, filters, **Copy caption / hashtags / link**. Pictures and videos are online on GitHub, so Metricool can fetch them.
 
-6. **For everyone (30 s).** **🖨 Weekly plan**: one A4 page with the next 7 days, to print or save as PDF. **⬇ Export everything**: one zip with all files. The page also fits a narrow window (it only answers this PC, by design).
+6. **Reels tab: the reels factory (2 min), your new logic.**
+   - **Examples, then harness, then templates, then factory.** 4 pequenolector.es pages saved once (home, a list, a review, the categories): only their structure, not their texts. The harness turns them into 3 templates, each saying which example it came from; the factory fills them with our 39 books: **93 reels** (39 book cards, 39 reviews, 15 lists such as *8 libros para regalar en Navidad* or *Nuestros 4 imprescindibles*). No browsing the site on a run.
+   - Play a ★ reel: Lara Cruz book card, then its review (pitch → story ending in a question → format → when to read + something to ask the child, the same order as pequenolector's "Nuestra reseña").
+   - **✎ Words on screen**: change a line, save: the name goes in *checked*, the pictures are remade, Activity logs it. "Training" = the team's checked words + the examples; no AI model is trained.
+   - Suggested dates (one a day at 17:30, ★ and Christmas first) and a **Metricool** file, like Instagram.
 
-7. **Going live (30 s).** Only blocker: the Pinterest business account (your decision on the email). Then Settings → Bulk create Pins → upload the launch and scheduled CSVs, ~5 minutes. Nothing is published until then.
+7. **For everyone (30 s).** **🖨 Weekly plan**: one A4 page with the next 7 days, to print or save as PDF. **⬇ Export everything**: one zip with all files. The page also fits a narrow window (it only answers this PC, by design).
 
-8. **Measure (30 s).** Weekly: impressions, saves, outbound clicks, shop visits from `utm_source=pinterest`. What changed each day is in `changes.md`.
+8. **Going live (30 s).** Only blocker: the Pinterest business account (your decision on the email). Then Settings → Bulk create Pins → upload the launch and scheduled CSVs, ~5 minutes. Nothing is published until then.
 
-**Asks for the boss:** Pinterest account email; OK that pins link to cuentosconvalor.es.
+9. **Measure (30 s).** Weekly: impressions, saves, outbound clicks, shop visits from `utm_source=pinterest`. What changed each day is in `changes.md`.
+
+**Asks for the boss:** Pinterest account email; OK that pins link to cuentosconvalor.es; does "the factory trains the model" mean what we built (templates learn from the examples and the team's checked words), or a real AI model; OK to put the 28 dated reels online (about 45 MB on GitHub) for Metricool.
 
 *Backup if the browser fails:* `python selftest.py --online` in cmder (C:\laragon\www\pinterest) gives the same result.
