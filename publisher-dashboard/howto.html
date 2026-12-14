@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to use the publisher · Cómo usar el publicador</title>
+<style>
+@page{size:A4;margin:14mm}
+*{box-sizing:border-box}
+body{font-family:"Segoe UI",system-ui,sans-serif;color:#1f2328;margin:0;padding:24px;background:#f5f6f8}
+.sheet{max-width:780px;margin:0 auto;background:#fff;border-radius:16px;padding:28px 34px}
+h1{font-size:30px;margin:0}h1 small{display:block;font-size:20px;color:#5b636d;font-weight:600;margin-top:4px}
+.url{margin:14px 0 22px;font-size:18px;background:#f5f6f8;border-radius:10px;padding:10px 14px}
+.step{display:flex;gap:18px;align-items:center;border:3px solid #e3e6ea;border-radius:18px;padding:16px 20px;margin:14px 0}
+.step .n{font-size:22px;font-weight:800;color:#5b636d;width:28px}
+.step .i{font-size:58px;line-height:1;width:76px;height:76px;border-radius:18px;display:flex;align-items:center;justify-content:center;flex:none}
+.fix .i{background:#d97706}.check .i{background:#1a7f37}.week .i{background:#1f63c6}.ok .i{background:#e6f6ea}
+.step b{display:block;font-size:24px}.step span{display:block;font-size:18px;color:#5b636d;margin-top:3px}
+.step em{font-style:normal;color:#1f2328}
+.never{margin-top:22px;font-size:18px;border-left:6px solid #1a7f37;padding:6px 14px}
+.foot{margin-top:18px;font-size:15px;color:#5b636d}
+.print{display:block;margin:0 auto 18px;font:inherit;font-size:20px;font-weight:800;border:0;border-radius:14px;padding:12px 26px;background:#1a7f37;color:#fff;cursor:pointer}
+@media print{body{background:#fff;padding:0}.sheet{padding:0}.print{display:none}}
+</style>
+</head>
+<body>
+<button class="print" onclick="print()">🖨 Print / Imprimir</button>
+<div class="sheet">
+  <h1>How to use the publisher<small>Cómo usar el publicador</small></h1>
+  <div class="url">🌐 <b>http://localhost/pinterest/publisher-dashboard/</b><br>Laragon must be on (<em>Start All</em>) · Laragon tiene que estar encendido</div>
+
+  <div class="step ok"><div class="n">1</div><div class="i">✅</div><div>
+    <b>Look at the big card · Mira la tarjeta grande</b>
+    <span>✅ = all ready, nothing to do · todo listo, nada que hacer</span></div></div>
+
+  <div class="step fix"><div class="n">2</div><div class="i">⏰</div><div>
+    <b>Orange button? Press it · ¿Botón naranja? Púlsalo</b>
+    <span><em>Fix the dates · Arreglar las fechas</em>: about 1 minute · más o menos 1 minuto</span></div></div>
+
+  <div class="step check"><div class="n">3</div><div class="i">🔍</div><div>
+    <b>Press Check everything · Pulsa Revisar todo</b>
+    <span>🎉 All good! = done · ¡Todo bien! = listo. Anything else says what to do · Si no, te dice qué hacer</span></div></div>
+
+  <div class="step week"><div class="n">4</div><div class="i">📅</div><div>
+    <b>See this week · Ver esta semana</b>
+    <span>The next 7 days on one page · Los próximos 7 días en una página</span></div></div>
+
+  <div class="never">🛟 <b>No button publishes anything.</b> You cannot break it. · <b>Ningún botón publica nada.</b> No puedes romperlo.</div>
+  <div class="foot">Stuck? Send a photo of the screen to the team. · ¿Atascado? Manda una foto de la pantalla al equipo.</div>
+</div>
+</body>
+</html>
