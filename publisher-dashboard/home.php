@@ -21,6 +21,21 @@ $days = ['Monday' => 'lunes', 'Tuesday' => 'martes', 'Wednesday' => 'miércoles'
 $months = ['January' => 'enero', 'February' => 'febrero', 'March' => 'marzo', 'April' => 'abril', 'May' => 'mayo', 'June' => 'junio', 'July' => 'julio', 'August' => 'agosto', 'September' => 'septiembre', 'October' => 'octubre', 'November' => 'noviembre', 'December' => 'diciembre'];
 $dateEn = date('l j F');
 $dateEs = strtr(date('l j \d\e F'), $days + $months);
+$dateEs = mb_strtoupper(mb_substr($dateEs, 0, 1)) . mb_substr($dateEs, 1);
+// Activity lines are saved in English; on the Spanish home they are shown in Spanish
+function es_act(string $w): string {
+    $mon = ['Jan' => 'ene', 'Feb' => 'feb', 'Mar' => 'mar', 'Apr' => 'abr', 'May' => 'may', 'Jun' => 'jun', 'Jul' => 'jul', 'Aug' => 'ago', 'Sep' => 'sep', 'Oct' => 'oct', 'Nov' => 'nov', 'Dec' => 'dic'];
+    $w = preg_replace('/^Self-test( \(online\))?: (\d+) passed, (\d+) to look at, (\d+) failed$/', 'Revisión$1: $2 correctas, $3 para mirar, $4 fallos', $w);
+    $w = strtr($w, [
+        'Moved the pins to start' => 'Movió los pines para empezar', 'Moved the Instagram plan to start' => 'Movió el plan de Instagram para empezar',
+        'Moved the factory reels to start' => 'Movió los reels para empezar', 'Made the pins' => 'Creó los pines',
+        'Started making the Instagram posts' => 'Empezó a crear las publicaciones de Instagram', 'Opened the weekly plan' => 'Abrió el plan semanal',
+        'Exported everything (zip)' => 'Exportó todo (zip)', 'Downloaded ' => 'Descargó ', 'Edited the reel words: ' => 'Editó los textos del reel: ',
+        'Started the reel videos' => 'Empezó los vídeos de los reels', 'Made the reels (pictures)' => 'Creó los reels (imágenes)',
+        ' full check' => ': revisión completa', ' quick check' => ': revisión rápida', ', with the January batch' => ', con el lote de enero',
+        ' on ' => ' el ', ' from ' => ' desde el ', '(online)' => '(en línea)']);
+    return preg_replace_callback('/\b(\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b/', fn($m) => $m[1] . ' ' . $mon[$m[2]], $w);
+}
 function t2(string $en, string $es): string { return '<span class="en">' . $en . '</span><span class="es">' . $es . '</span>'; }
 ?><!DOCTYPE html>
 <html lang="en">
@@ -158,7 +173,7 @@ main{max-width:900px;margin:0 auto;padding:28px 20px 40px}
   <div class="today">
     <b>👥 <?= t2('Today at this computer', 'Hoy en este ordenador') ?></b>
     <ul><?php foreach ($todayAct as $a): ?>
-      <li><span class="tm"><?= date('H:i', (int)$a['at']) ?></span> <b data-noi18n><?= h($a['who'] === '(no name)' ? '—' : $a['who']) ?></b> <?= h($a['what']) ?><?= $a['ok'] === false ? ' ✖' : '' ?></li>
+      <li><span class="tm"><?= date('H:i', (int)$a['at']) ?></span> <b data-noi18n><?= $a['who'] === '(no name)' ? t2('someone', 'alguien') : h($a['who']) ?></b> <?= t2(h($a['what']), h(es_act($a['what']))) ?><?= $a['ok'] === false ? ' ✖' : '' ?></li>
     <?php endforeach; ?></ul>
   </div>
   <?php endif; ?>
