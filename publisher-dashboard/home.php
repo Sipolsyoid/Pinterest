@@ -66,11 +66,14 @@ main{max-width:900px;margin:0 auto;padding:28px 20px 40px}
 .name input{font:inherit;padding:8px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);min-width:0;flex:1}
 .name button{font:inherit;font-weight:800;border:0;border-radius:12px;padding:9px 18px;background:#1a7f37;color:#fff;cursor:pointer}
 [hidden]{display:none!important}
+.status span.todo{display:block;font-size:20px;font-weight:700;margin-top:10px}
 .nc{cursor:pointer}.nc:hover,.nc:focus{border-color:var(--muted);outline:none}
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;z-index:9;padding:16px}
-.ov figure{margin:0;background:var(--card);border-radius:20px;padding:16px;max-width:min(520px,94vw);text-align:center}
-.ov img{max-width:100%;max-height:72vh;border-radius:12px;display:block;margin:0 auto}
+.ov figure{margin:0;background:var(--card);border-radius:20px;padding:16px;max-width:min(520px,94vw);max-height:94vh;overflow:auto;text-align:center}
+.ov img{max-width:100%;max-height:48vh;border-radius:12px;display:block;margin:0 auto}
 .ov figcaption{font-size:19px;font-weight:700;margin:12px 0}
+.ov pre{white-space:pre-wrap;text-align:left;font:inherit;font-size:15px;max-height:18vh;overflow:auto;background:var(--bg);border-radius:12px;padding:10px 12px;margin:0 0 12px}
+.ov .copy{font:inherit;font-size:22px;font-weight:800;border:0;border-radius:16px;padding:14px 24px;background:#1a7f37;color:#fff;cursor:pointer;display:block;width:100%;margin-bottom:10px}
 .today{margin-top:30px;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 20px;font-size:18px}
 .today ul{list-style:none;margin:8px 0 0;padding:0}.today li{margin:4px 0;color:var(--muted)}.today li b{color:var(--ink)}.today .tm{font-variant-numeric:tabular-nums;margin-right:6px}
 .nxh{font-size:24px;margin:34px 0 12px}
@@ -103,15 +106,16 @@ main{max-width:900px;margin:0 auto;padding:28px 20px 40px}
     <?php if ($state === 'ok'): ?>
       <div class="face">✅</div>
       <div><b><?= t2('Everything is ready', 'Todo está listo') ?></b>
-        <span class="sub"><?= t2("$weekN posts planned for the next 7 days.", "$weekN publicaciones planificadas para los próximos 7 días.") ?></span></div>
+        <span class="sub"><?= t2("$weekN posts planned for the next 7 days.", "$weekN publicaciones planificadas para los próximos 7 días.") ?></span>
+        <span class="todo">👉 <?= t2('Nothing to do now. Open this page again tomorrow morning.', 'Ahora no hay nada que hacer. Vuelve a abrir esta página mañana por la mañana.') ?></span></div>
     <?php elseif ($state === 'fix'): ?>
       <div class="face">⏰</div>
       <div><b><?= t2('Some dates have passed', 'Algunas fechas ya pasaron') ?></b>
-        <span class="sub"><?= t2('Press the orange button. It takes about 1 minute.', 'Pulsa el botón naranja. Tarda más o menos 1 minuto.') ?></span></div>
+        <span class="todo">👉 <?= t2('Press the orange button. It takes about 1 minute.', 'Pulsa el botón naranja. Tarda más o menos 1 minuto.') ?></span></div>
     <?php else: ?>
       <div class="face">⚠️</div>
       <div><b><?= t2('Something needs a look', 'Hay algo que revisar') ?></b>
-        <span class="sub"><?= t2('Press “Check everything” to see what.', 'Pulsa «Revisar todo» para ver qué.') ?></span></div>
+        <span class="todo">👉 <?= t2('Press “Check everything” to see what.', 'Pulsa «Revisar todo» para ver qué.') ?></span></div>
     <?php endif; ?>
   </div>
 
@@ -124,15 +128,15 @@ main{max-width:900px;margin:0 auto;padding:28px 20px 40px}
   </div>
 
   <div class="result" id="result" aria-live="polite"></div>
-  <div class="ov" id="ov" hidden><figure><img id="ovimg" alt=""><figcaption id="ovt"></figcaption><button class="small" id="ovx">✕ <?= t2('Close', 'Cerrar') ?></button></figure></div>
+  <div class="ov" id="ov" hidden><figure><img id="ovimg" alt=""><figcaption id="ovt"></figcaption><pre id="ovx2"></pre><button class="copy" id="ovcopy">📋 <?= t2('Copy text', 'Copiar texto') ?></button><button class="small" id="ovx">✕ <?= t2('Close', 'Cerrar') ?></button></figure></div>
 
   <?php
   // Coming next: the next 4 planned posts, with their pictures
   $nx = [];
-  foreach ($pins as $p) if ($p['when'] && $p['when'] >= $nowM) $nx[] = ['w' => $p['when'], 'ch' => 'Pinterest', 'img' => $p['img'], 't' => $p['title']];
-  foreach ($ig as $p) if ($p['when'] && $p['when'] >= $nowM) $nx[] = ['w' => $p['when'], 'ch' => 'Instagram', 'img' => $p['img'], 't' => $p['book']];
+  foreach ($pins as $p) if ($p['when'] && $p['when'] >= $nowM) $nx[] = ['w' => $p['when'], 'ch' => 'Pinterest', 'img' => $p['img'], 't' => $p['title'], 'x' => trim($p['title'] . "\n\n" . $p['desc'])];
+  foreach ($ig as $p) if ($p['when'] && $p['when'] >= $nowM) $nx[] = ['w' => $p['when'], 'ch' => 'Instagram', 'img' => $p['img'], 't' => $p['book'], 'x' => $p['caption']];
   foreach ($reels as $r) { $w = str_replace(' ', 'T', substr((string)($r['date'] ?? ''), 0, 16));
-    if ($w && $w >= $nowM && !isset($rfPosted[$r['id']])) $nx[] = ['w' => $w, 'ch' => 'Reel', 'img' => $rfWeb0 . '/' . $r['cover'], 't' => $r['title']]; }
+    if ($w && $w >= $nowM && !isset($rfPosted[$r['id']])) $nx[] = ['w' => $w, 'ch' => 'Reel', 'img' => $rfWeb0 . '/' . $r['cover'], 't' => $r['title'], 'x' => (string)($r['caption'] ?? '')]; }
   usort($nx, fn($a, $b) => strcmp($a['w'], $b['w']));
   $nx = array_slice($nx, 0, 4);
   $dEn = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat']; $dEs = ['dom','lun','mar','mié','jue','vie','sáb'];
@@ -141,7 +145,7 @@ main{max-width:900px;margin:0 auto;padding:28px 20px 40px}
   <div class="next">
     <?php foreach ($nx as $n): $ts = strtotime(str_replace('T', ' ', $n['w'])); $dw = (int)date('w', $ts);
       $when = date('Y-m-d', $ts) === date('Y-m-d', strtotime('+1 day')) ? t2('Tomorrow', 'Mañana') : t2($dEn[$dw] . ' ' . date('j', $ts), $dEs[$dw] . ' ' . date('j', $ts)); ?>
-    <div class="nc" role="button" tabindex="0" data-big="<?= h($n['img']) ?>" data-t="<?= h($n['t']) ?>"><?= $n['img'] ? '<img src="' . h($n['img']) . '" alt="' . h($n['t']) . '">' : '<div class="ph">🖼️</div>' ?>
+    <div class="nc" role="button" tabindex="0" data-big="<?= h($n['img']) ?>" data-t="<?= h($n['t']) ?>" data-x="<?= h($n['x'] ?? '') ?>"><?= $n['img'] ? '<img src="' . h($n['img']) . '" alt="' . h($n['t']) . '">' : '<div class="ph">🖼️</div>' ?>
       <b><?= $when ?> · <?= date('H:i', $ts) ?></b><span class="ch ch-<?= strtolower($n['ch']) ?>"><?= h($n['ch']) ?></span></div>
     <?php endforeach; ?>
   </div>
@@ -177,9 +181,15 @@ $('#lang').onclick = () => { localStorage.setItem('publisher-lang', ES ? 'en' : 
 
 // Coming next: click a picture to see it large
 const ovClose = () => { $('#ov').hidden = true; };
-document.querySelectorAll('.nc[data-big]').forEach(c => { const open = () => { if (!c.dataset.big) return; $('#ovimg').src = c.dataset.big; $('#ovimg').alt = c.dataset.t; $('#ovt').textContent = c.dataset.t; $('#ov').hidden = false; $('#ovx').focus(); };
+document.querySelectorAll('.nc[data-big]').forEach(c => { const open = () => { if (!c.dataset.big) return; $('#ovimg').src = c.dataset.big; $('#ovimg').alt = c.dataset.t; $('#ovt').textContent = c.dataset.t; $('#ovx2').textContent = c.dataset.x; $('#ovx2').hidden = $('#ovcopy').hidden = !c.dataset.x; $('#ov').hidden = false; $('#ovx').focus(); };
   c.onclick = open; c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } }; });
-$('#ovx').onclick = ovClose; $('#ov').onclick = e => { if (e.target.id === 'ov') ovClose(); };
+$('#ovx').onclick = ovClose;
+$('#ovcopy').onclick = async () => { const b = $('#ovcopy'), was = b.innerHTML;
+  const txt = $('#ovx2').textContent;
+  const old = () => { const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); const ok = document.execCommand('copy'); ta.remove(); if (!ok) throw 0; };
+  try { try { await navigator.clipboard.writeText(txt); } catch (e) { old(); } b.textContent = '✔ ' + T('Copied! Now paste it.', '¡Copiado! Ahora pégalo.'); }
+  catch (e) { b.textContent = T('Could not copy: select the text above.', 'No se pudo copiar: selecciona el texto de arriba.'); }
+  setTimeout(() => b.innerHTML = was, 2000); }; $('#ov').onclick = e => { if (e.target.id === 'ov') ovClose(); };
 document.addEventListener('keydown', e => { if (e.key === 'Escape') ovClose(); });
 
 // name: asked once, so the Activity log says who did what

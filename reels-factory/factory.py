@@ -484,13 +484,17 @@ def lists(tpl, items):
         elif kind == "star":
             sel = [b for b in items if "star" in b]
             style = "navidad"
+        elif kind == "pick":  # 14 Dec, competitor patterns: hand-picked books, each with its own label (topic or "para que...")
+            by = {b["title"]: b for b in items}
+            sel = [dict(by[t], label=label) if label else by[t] for t, label in g["books"] if t in by]
+            style = g.get("style", "valores")
         else:
             if val == "fábulas":
                 sel = [b for b in items if "fábula" in b["kind"]]
             else:
                 sel = [b for b in items if b["title"].startswith(val)]
             style = sel[0]["age"] if sel else "infantil"
-        if kind != "reyes":
+        if kind not in ("reyes", "pick"):
             sel = sorted(sel, key=lambda b: (b.get("star", 99), items.index(b)))
         sel = sel[: tpl["max_books"]]
         if len(sel) < tpl["min_books"]:
@@ -498,13 +502,15 @@ def lists(tpl, items):
         if any({b["title"] for b in sel} == {b["title"] for b in x["books"]} for x in out):
             continue  # same books as a list we already have: not a new list
         out.append({"id": slug(g["title"].format(n=len(sel))), "title": g["title"].format(n=len(sel)),
-                    "books": sel, "style": style, "key": g["key"]})
+                    "books": sel, "style": style, "key": g["key"], **({"cta": g["cta"]} if g.get("cta") else {})})
     return out
 
 
 def benefit(b):
     """What the child gets from the book, short: the first sentence of the team's pitch
     (e.g. 'Alto contraste para sus primeros ojos'); if that one tells the plot (long), the first one of the format line."""
+    if b.get("label"):  # a list can give each book its own label (e.g. the topic, in "Cómo hablar con tu hijo sobre...")
+        return b["label"]
     first = lambda x: re.split(r"(?<=[.!?])\s", (x or "").strip())[0].rstrip(".")
     text = first(b["lines"]["pitch"])
     if len(text) > 60 and b["lines"].get("format"):
@@ -583,7 +589,7 @@ def make_lista(tpl, lst):
             put(f, end_list, y, ease((t - end_t - 0.2) / 0.5))
             y += end_list.height + 40
             put(f, pill(SITE, 52, accent, on), y, ease((t - end_t - 0.5) / 0.5))
-            put(f, text_block("Enlace en la bio · Guárdala para luego", "Bold", 40, W - 160, 2, fg), y + 110, ease((t - end_t - 0.7) / 0.5))
+            put(f, text_block(lst.get("cta") or "Enlace en la bio · Guárdala para luego", "Bold", 40, W - 160, 2, fg), y + 110, ease((t - end_t - 0.7) / 0.5))
         return f
     return frame, round(total, 1), style
 
@@ -599,6 +605,8 @@ def plan(rows, meta, start, days, slot, taken=()):
     first = [rid for rid in by_id if m(rid).get("list") == "star:" or str(m(rid).get("list", "")).startswith("flag:navidad")]
     reyes_from = date(xmas_end.year, 12, 27)  # the Reyes list goes out between Christmas and 6 January
     rest = {k: [rid for rid in by_id if m(rid).get("kind") == k and rid not in first] for k in ("lista", "resena", "ficha")}
+    # the lists built on the competitor patterns (pick:) go first after Christmas: they are the ones that do best
+    rest["lista"].sort(key=lambda rid: not str(m(rid).get("list", "")).startswith("pick:"))
     order, used = [], set()
     d = start
     for i in range(days):
@@ -663,8 +671,11 @@ def caption(kind, it=None, lst=None):
     if kind == "lista":
         groups = {"dormir": "dormir", "navidad": "navidad", "docentes": "docentes", "valores": "valores"}
         tags = ["#cuentosconvalores"] + HASHTAGS[groups.get(lst["style"], lst["style"])][:4]
-        body = "\n".join(f"{i + 1}. {b['title']} ({b['age_label']})" for i, b in enumerate(lst["books"]))
-        return f"{lst['title']} 📚\n\n{body}\n\n📌 Guarda esta lista para tu próxima compra de libros.\n👉 Todos en {SITE} (enlace en la bio).\n\n" + " ".join(tags)
+        # competitor pattern: "label: book (age)" when the books have labels, then "comment a word" if the list has one
+        body = "\n".join(f"{i + 1}. " + (f"{b['label']}: " if b.get("label") else "") + f"{b['title']} ({b['age_label']})"
+                         for i, b in enumerate(lst["books"]))
+        cta = f"💬 {lst['cta']}.\n" if lst.get("cta") else ""
+        return f"{lst['title']} 📚\n\n{body}\n\n{cta}📌 Guarda esta lista para tu próxima compra de libros.\n👉 Todos en {SITE} (enlace en la bio).\n\n" + " ".join(tags)
     group = "navidad" if it.get("navidad") and "star" in it else ("valores" if kind == "resena" and it.get("value") else it["age"])
     tags = ["#cuentosconvalores"] + HASHTAGS[group][:4]
     L = it["lines"]

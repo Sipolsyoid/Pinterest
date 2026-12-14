@@ -118,6 +118,19 @@ def lista(p):
         {"key": "flag:docente+primaria", "title": "{n} libros para el aula de Primaria"},
         {"key": "flag:navidad+bebes", "title": "{n} regalos de Navidad para bebés"},
         {"key": "flag:navidad+infantil", "title": "{n} regalos de Navidad para niños de 2 a 6 años"},
+        # 14 Dec, the patterns that win in 109 competitor reels (examples/instagram/competitor-reels.csv):
+        # one topic per book, a hook about the parent's goal, and "comment a word" at the end
+        {"key": "pick:hablar", "title": "Cómo hablar con tu hijo sobre…", "style": "valores", "cta": "Comenta HABLAR y te mandamos los enlaces",
+         "books": [["El ave rara", "Ser diferente"], ["La mofeta que olía a piruleta", "Cuidar de los demás"], ["Barquito", "No rendirse"],
+                   ["La cigarra y la hormiga", "Las consecuencias"], ["La zorra y el cuervo", "No creerse todo"],
+                   ["El león y el ratón", "Los pequeños gestos"]]},
+        {"key": "pick:criar", "title": "{n} cuentos para criar niños seguros y amables", "style": "infantil", "cta": "Comenta CUENTOS y te mandamos la lista",
+         "books": [["Dragona", "Para que se quiera tal como es"], ["¿Por qué no un dinosaurio más?", "Para que valore a sus amigos"],
+                   ["El día que me tragué a mi mamá", "Para despedirse de mamá con una sonrisa"],
+                   ["La niña del pentagrama", "Para que aprenda a escuchar"], ["La liebre y la tortuga", "Para que entienda que la constancia gana"]]},
+        {"key": "pick:dormir", "title": "{n} libros para dormir a bebés de 0 a 2 años", "style": "dormir", "cta": "Comenta DORMIR y te mandamos los enlaces",
+         "books": [["Buenas noches pez", None], ["Buenas noches caca", None], ["El bebé ve el amor", None],
+                   ["Solo un lento calamar", None], ["Un caracol de ojos gigantes", None]]},
     ]
     return {
         "id": "lista",

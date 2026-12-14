@@ -13,9 +13,10 @@ The newest week first. Each line is something the team will notice on the dashbo
 - Opening the dashboard now shows one big card (✅ *Everything is ready* or ⏰ *Some dates have passed*) and three giant buttons: ⏰ **Fix the dates** (only when needed, about 1 minute, does pins, Instagram and reels in one go), 🔍 **Check everything** (the self-test, 5 seconds) and 📅 **See this week**.
 - **Coming next:** the next 4 posts with their pictures, day, time and channel.
 - English or Spanish with one button, light or dark, and it works on a phone.
-- Everything else is one click away: **All tools →** (and **🏠 Home** to come back).
+- Everything else is one click away: **🧰 All tools** (and **🏠 Home** to come back).
 - **Clear answers:** each big button says what it does when you point at it, and finishing shows one big 🎉 *All good!* or *Dates fixed! Nothing was published.*
 - **🧰 All tools** is a real button now (for files and details), and **👥 Today at this computer** shows the last 3 things people did today, so nobody fixes the dates twice.
+- **Says what to do:** the big card always ends with a 👉 line (*Nothing to do now. Open this page again tomorrow morning.*). Click a *Coming next* picture to see it large with its text and a big **📋 Copy text** button, ready to paste into Pinterest or Instagram.
 - First use: Fix the dates moved 6 pins, 8 Instagram posts and 2 reels to start 15 Dec; Check everything passed 16 of 16.
 
 **Monday 14 December:** reels are now **lists with books**, as the boss asked after the first samples.
@@ -30,6 +31,7 @@ The newest week first. Each line is something the team will notice on the dashbo
 - **List reels open with the book count** (*8 libros, uno a uno*) under the covers, so viewers know what follows. The Metricool note now says about 70 MB for the 28 dated reels (lists are longer).
 - **Competitors on Instagram:** 9 Spanish children's book publishers and shops (NubeOcho, Flamboyant, Kalandraka, Babidi-bú, Cuento de Luz, Combel, Infantilandia, Musarañas, Pequeño Lector) saved in `examples/instagram/competitors.json`, as the boss asked; their reel formats get filled in once watched.
 - **List reels in the competitor style:** each book card now has a white box on top with what the child gets from the book (from the team's pitch in book_lines.csv), a bigger cover, the title, and *Edad recomendada* at the bottom, like the list reels that do best on Instagram.
+- **Competitor patterns:** analysed the 109 reels (topic per book and parent-goal hooks win; a 'comment a word' ending multiplies comments). A list can now give each book its own label and end with its own call to action; The 3 examples are now regular lists (26 lists), planned 19-21 December right after the Christmas lists; their captions list 'label: book (age)' and the 'Comenta...' line.
 
 ## Week of 7 December 2026
 

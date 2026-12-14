@@ -95,5 +95,18 @@
   "The label is a benefit or topic for the parent (emotions, confidence), not the book's plot.",
   "Put the numbered list with titles in the caption; 'comment a word to get the list' gets thousands of comments.",
   "Spanish publishers (Flamboyant, Kalandraka, NubeOcho, Babidi-bu) do not post list reels: trailers and events only, ~100-150 likes."
- ]
+ ],
+ "reels_100": {
+  "saved": "2026-12-14",
+  "file": "competitor-reels.csv",
+  "note": "Reels in the style the boss picked (Kaizen Rey, Entre libros con Rocío): books one by one. Found via Instagram search and the reels tabs of accounts that post this style; read only. 'watched' = opened and checked frame by frame; the rest are matched by caption and account style.",
+  "formats": {
+   "K": "Kaizen style: no face, white benefit box on top, cover held in hand, age at the bottom, next book every few seconds",
+   "R": "Bookseller holds each book to camera, topic label over it; numbered list (+prices) in the caption",
+   "M": "Person shows the books one by one; caption 'comment a WORD and I send the links' (many comments)",
+   "H": "Hands show and open each book on a table, no face; titles and a one-line pitch per book in the caption",
+   "P": "Psychologist on camera recommends one book for one problem (tantrums), text hook on screen",
+   "L": "List reel: books shown one by one with the list title as the hook (from the caption)"
+  }
+ }
 }
