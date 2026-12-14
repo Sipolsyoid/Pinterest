@@ -28,6 +28,8 @@ cd /d C:\laragon\www\pinterest && python reels-factory\factory.py
 Dates: one reel a day at 17:30 Madrid for 28 days from tomorrow (`--start`, `--days`, `--time`), ★ books and Christmas first; the rest stay in reserve. `--redate` only gives the reels already made new dates (under a second, nothing is drawn): the dashboard's ⚠ box uses it.
 To schedule in Metricool: `python reels-factory\factory.py --copy-online` copies the 28 dated reels (about 45 MB) to `reels\`; push it, then load `output\metricool.json`.
 Options: `--template ficha|resena|lista`, `--only barquito`, `--star` (the 4 lead books + the lists).
+
+Every run also writes `output/lists.csv`, the **lists calendar**: one row per dated book list (date, time, list, how many books, the books, video). The self-test warns if there are fewer than 15 lists, if a list has no date while book cards do, or if lists.csv is missing.
 Needs Pillow and ffmpeg (`python -m pip install pillow imageio-ffmpeg`).
 
 ## The 3 templates (what we took from pequenolector.es)

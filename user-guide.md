@@ -48,7 +48,7 @@ Reels in the style of **pequenolector.es**: 4 of its pages were saved once as ex
 
 1. **✎ Words on screen**: pick a book, read its 4 lines (pitch, story, format, when to read it), rewrite what sounds wrong and press *Save*. Your name goes in *checked* and the book's pictures are remade at once. The pitch is one line, at most 150 characters.
 2. **Make the reels**: remakes the 3 kinds of reel as pictures in about 20 seconds, to check the words. **🎬 Make the videos** makes the real reels in about 7 minutes, with a progress bar; you can keep using the page meanwhile.
-3. **Download**: *reels.csv* (every reel with its suggested date, caption and link), *Metricool* (the 28 dated reels), *book_lines.csv* (the words, for Excel).
+3. **Download**: *reels.csv* (every reel with its suggested date, caption and link), *Metricool* (the 28 dated reels), *book_lines.csv* (the words, for Excel). *Lists calendar* (one row per day: date, list name, how many books, the books; for Excel or the boss).
 
 Each reel plays in place; filter by kind and by **Still to post / Posted**; **Copy caption**, **Shop page** and **Mark as posted** under each one (tick it once the reel is on Instagram: your name and the time are kept, and moving the dates leaves it alone). Suggested dates: one **book list** a day at 17:30 Madrid (Instagram posts keep 20:00), the Christmas lists first, Reyes after 27 December; book cards and reviews come after the 23 lists and wait in reserve. The Overview lists the dated reels with the pins and posts.
 

@@ -115,7 +115,18 @@ def reels():
         past = [r["id"] for r in rr if r.get("date") and r["date"][:10] < today and r["id"] not in posted]
         if past:
             say("WARN", "reels", f"{len(past)} factory reels are dated before today, e.g. {past[0]}", "Press 'Move the factory reels to start tomorrow' on the dashboard")
-        made = f", last run {len(rr)} reels ({sum(1 for r in rr if r['video'])} videos)"
+        # the boss's main reel since 14 Dec: book lists, one a day
+        li = [r for r in rr if r["template"] == "lista"]
+        dated = [r for r in rr if r.get("date")]
+        first_other = next((r["date"][:10] for r in dated if r["template"] != "lista"), None)
+        late = [r["id"] for r in li if not r.get("date") and first_other]
+        if len(li) < 15:
+            say("WARN", "reels", f"only {len(li)} book lists (the boss wants lists)", "Run: python reels-factory\\factory.py --template lista")
+        elif late:
+            say("WARN", "reels", f"{len(late)} book lists have no date while book cards do, e.g. {late[0]}", "Run: python reels-factory\\factory.py --redate")
+        if not (RF / "output" / "lists.csv").exists():
+            say("WARN", "reels", "lists.csv (the lists calendar) is not made yet", "Run: python reels-factory\\factory.py --redate")
+        made = f", last run {len(rr)} reels, {len(li)} book lists ({sum(1 for r in rr if r['video'])} videos)"
     checked = sum(1 for r in rows if r.get("checked", "").strip())
     say("PASS", "reels", f"{len(ex)} example pages -> {len(tpl)} templates, {len(rows)} books in book_lines.csv ({checked} checked by the team){made}")
 

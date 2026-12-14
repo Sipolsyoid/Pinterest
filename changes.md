@@ -18,6 +18,8 @@ The newest week first. Each line is something the team will notice on the dashbo
 - **Plan is lists first:** one list a day at 17:30 Madrid, the Christmas lists and *Nuestros 4 imprescindibles* first, the Reyes list after 27 December; book cards and reviews only after the 23 lists (they stay ready in reserve).
 - **Reels tab:** *Book list* is the first filter, the lists come first in date order, and the reel planned for today has a green **Today** tag.
 - **Lists calendar** (`output/lists.csv`, ⬇ *Lists calendar* on the Reels tab, also in ⬇ Export): one row per day with the date, the list name, how many books and the books, for Excel or the boss.
+- **Lists calendar** in the user guide (Reels, step 3) and the factory README; `add_docs.py` adds the guide line without touching the rest of the guide.
+- **Self-test** checks the lists too: at least 15 book lists, no list left without a date while book cards have one, and the lists calendar is made.
 
 ## Week of 7 December 2026
 
