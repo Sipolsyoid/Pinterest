@@ -17,4 +17,13 @@ Pages looked at:
 | A book ("Peppa y los reyes magos") | https://pequenolector.es/book/peppa-pig-un-cuento-8448866452.html | `book-page.json` |
 | All categories | https://pequenolector.es/collections.html | `categories.json` |
 
+14 Dec 2026, boss: "show me one list name and books inside that u take as example". Opened once more, with the
+team's OK, to note one list's name and its first book titles (titles only):
+
+- *24 libros sobre Felicidad para 7-9 años* (https://pequenolector.es/list/35-libros-sobre-felicidad-para-7-9-anos.html):
+  La isla de las pequeñas verdades · Laberintos I · El secreto del cocodrilo · Chistes locos y tontos para niños de 8 años ·
+  El secreto de Daniel · El gran reto de Nico · La pastelería mágica · Versos para comérselos …
+  Each card: cover, title, stars, author, short pitch, Idioma / Edad de lectura / Extensión, buy buttons.
+  Our list reel follows that card order (cover, title, facts, one-line pitch).
+
 To refresh: open the same 4 pages, update the JSON by hand, run `python reels-factory/harness.py`.

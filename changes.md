@@ -2,6 +2,14 @@
 
 The newest week first. Each line is something the team will notice on the dashboard or in the files; the commits have the details. Nothing here publishes anything: the pins go live only when the files are uploaded to Pinterest, and the Instagram plan only when it is loaded in Metricool.
 
+## Week of 14 December 2026
+
+**Monday 14 December:** reels are now **lists with books**, as the boss asked after the first samples.
+- **Example list named:** pequenolector.es *24 libros sobre Felicidad para 7-9 años* (opened once with the team's OK; only the list name, the book titles and the card layout were noted). Their card: cover, title, author, short pitch, then Idioma / Edad / Extensión.
+- **New list reel:** the list title, then one card per book (*1 de 8*, cover, title, Edad and Idioma, the one-line pitch), and at the end the whole list at a glance with every title and cuentosconvalor.es. About 3.6 s per book, 20–35 s per reel.
+- **23 lists** instead of 15: Reyes, 3 to 5 years, high contrast for babies, verse for babies, emotions, reading as a family, other languages (Galician, Catalan, English), Christmas gifts for babies and for 2 to 6 years. A list with exactly the same books as another is skipped.
+- **Plan is lists first:** one list a day at 17:30 Madrid, the Christmas lists and *Nuestros 4 imprescindibles* first, the Reyes list after 27 December; book cards and reviews only after the 23 lists (they stay ready in reserve).
+
 ## Week of 7 December 2026
 
 **Friday 11 December:** new **reels factory** (`reels-factory/`), in the style of pequenolector.es, as the boss asked.

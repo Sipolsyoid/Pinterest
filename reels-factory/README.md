@@ -36,7 +36,7 @@ Needs Pillow and ffmpeg (`python -m pip install pillow imageio-ffmpeg`).
 |---|---|---|
 | **ficha** (9 s) | the book cards in their lists: cover, title, facts (age, language), a one-line pitch, always in the same order | the book, its facts as chips, then the pitch; end card with the shop |
 | **resena** (13 s) | "Nuestra reseña": pitch → story ending in a question → format and feeling → when to read it + something to do with the child | the same 4 paragraphs, one per beat, with progress dots |
-| **lista** (~15 s) | "N mejores libros de … para niños": one catalogue sorted many ways (age, topic, moment, series) | numbered covers, 1.4 s each: by age, bedtime, Christmas, in class, values (all, effort, friendship), bilingual, in verse, Pegaplaneta, the caterpillars, the fables, our 4 must-haves (15 lists) |
+| **lista** (20–35 s), **the main reel** since 14 Dec | "N libros sobre … para …" (example: *24 libros sobre Felicidad para 7-9 años*): one catalogue sorted many ways (age, topic, moment, series) | the list title, then one card per book in their card order (*1 de 8*, cover, title, Edad / Idioma, one-line pitch, 3.6 s each), then the whole list at a glance: 23 lists (age, bedtime, Christmas, Reyes, in class, values, emotions, family, bilingual, other languages, verse, high contrast, the series, our 4 must-haves); a list with the same books as another is skipped |
 
 Left out on purpose: star ratings and page counts (we have no reader ratings or page numbers), and their texts and pictures.
 

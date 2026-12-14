@@ -36,22 +36,37 @@ LINES = [
     "- **Self-test** has a new *reels* line (examples → templates → lines → last run).",
 ]
 
+MON = "**Monday 14 December:**"
+MON_INTRO = MON + " reels are now **lists with books**, as the boss asked after the first samples.\n"
+MON_LINES = [
+    "- **Example list named:** pequenolector.es *24 libros sobre Felicidad para 7-9 años* (opened once with the team's OK; only the list name, the book titles and the card layout were noted). Their card: cover, title, author, short pitch, then Idioma / Edad / Extensión.",
+    "- **New list reel:** the list title, then one card per book (*1 de 8*, cover, title, Edad and Idioma, the one-line pitch), and at the end the whole list at a glance with every title and cuentosconvalor.es. About 3.6 s per book, 20–35 s per reel.",
+    "- **23 lists** instead of 15: Reyes, 3 to 5 years, high contrast for babies, verse for babies, emotions, reading as a family, other languages (Galician, Catalan, English), Christmas gifts for babies and for 2 to 6 years. A list with exactly the same books as another is skipped.",
+    "- **Plan is lists first:** one list a day at 17:30 Madrid, the Christmas lists and *Nuestros 4 imprescindibles* first, the Reyes list after 27 December; book cards and reviews only after the 23 lists (they stay ready in reserve).",
+]
+
 with open(PATH, encoding="utf-8") as f:
     text = f.read().replace("\r\n", "\n")
-if DAY not in text:
-    head = "## Week of 7 December 2026\n\n"
-    block = INTRO + "\n".join(LINES) + "\n\n"
-    text = text.replace(head, head + block, 1) if head in text else text.rstrip() + "\n\n" + block
-    added = len(LINES)
-else:
-    start = text.index(DAY)
-    end = text.find("\n\n", start)
-    end = len(text) if end < 0 else end
-    block = text[start:end]
-    missing = [l for l in LINES if l[:40] not in block]
-    if missing:
-        text = text[:end] + "\n" + "\n".join(missing) + text[end:]
-    added = len(missing)
+added = 0
+for day, intro, lines, week in ((DAY, INTRO, LINES, "## Week of 7 December 2026\n\n"), (MON, MON_INTRO, MON_LINES, "## Week of 14 December 2026\n\n")):
+    if day not in text:
+        block = intro + "\n".join(lines) + "\n\n"
+        if week in text:
+            text = text.replace(week, week + block, 1)
+        elif "## Week of" in text:  # a new week goes on top, above the older weeks
+            k = text.index("## Week of")
+            text = text[:k] + week + block + text[k:]
+        else:
+            text = text.rstrip() + "\n\n" + week + block
+        added += len(lines)
+    else:
+        start = text.index(day)
+        end = text.find("\n\n", start)
+        end = len(text) if end < 0 else end
+        missing = [l for l in lines if l[:40] not in text[start:end]]
+        if missing:
+            text = text[:end] + "\n" + "\n".join(missing) + text[end:]
+        added += len(missing)
 with open(PATH, "w", encoding="utf-8") as f:
     f.write(text)
-print(f"changes.md: {added} line(s) added for Friday 11 December." if added else "changes.md: already up to date.")
+print(f"changes.md: {added} line(s) added." if added else "changes.md: already up to date.")

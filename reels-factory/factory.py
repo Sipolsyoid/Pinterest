@@ -459,13 +459,24 @@ def lists(tpl, items):
             sel = [b for b in items if b["age"] == val and b["lang"] == "Español" or (b["age"] == val and "bilingüe" in b["kind"])]
             style = val
         elif kind == "flag":
-            sel = [b for b in items if b.get(val)]
+            val, _, age = val.partition("+")  # "flag:navidad+bebes" = that flag, that age
+            sel = [b for b in items if b.get(val) and (not age or b["age"] == age)]
             style = {"docente": "docentes"}.get(val, val)
+        elif kind == "reyes":  # the Christmas books the Navidad list leaves out first, then the rest
+            nav = [b for b in items if b.get("navidad")]
+            sel = list(reversed(nav))
+            style = "navidad"
+        elif kind == "label":
+            sel = [b for b in items if b["age_label"] in val.split("|")]
+            style = sel[0]["age"] if sel else "infantil"
+        elif kind == "lang":
+            sel = [b for b in items if b["lang"] in val.split("|")]
+            style = "infantil"
         elif kind == "has":
             sel = [b for b in items if b.get(val)]
             style = "valores"
         elif kind == "value":
-            sel = [b for b in items if b.get("value") == val]
+            sel = [b for b in items if b.get("value") in val.split("|")]
             style = "valores"
         elif kind == "kind":
             sel = [b for b in items if val in b["kind"]]
@@ -479,9 +490,13 @@ def lists(tpl, items):
             else:
                 sel = [b for b in items if b["title"].startswith(val)]
             style = sel[0]["age"] if sel else "infantil"
-        sel = sorted(sel, key=lambda b: (b.get("star", 99), items.index(b)))[: tpl["max_books"]]
+        if kind != "reyes":
+            sel = sorted(sel, key=lambda b: (b.get("star", 99), items.index(b)))
+        sel = sel[: tpl["max_books"]]
         if len(sel) < tpl["min_books"]:
             continue
+        if any({b["title"] for b in sel} == {b["title"] for b in x["books"]} for x in out):
+            continue  # same books as a list we already have: not a new list
         out.append({"id": slug(g["title"].format(n=len(sel))), "title": g["title"].format(n=len(sel)),
                     "books": sel, "style": style, "key": g["key"]})
     return out
@@ -496,10 +511,14 @@ def make_lista(tpl, lst):
     total = intro + per * n + endd
     title = text_block(lst["title"], "ExtraBold", 96, W - 160, 4, fg)
     sub = pill("UNA LISTA DE " + BRAND.upper(), 28, accent, on)
-    covers = [shadow(fit(load_cover(b["cover"]), 720, 900)) for b in lst["books"]]
-    names = [text_block(b["title"], "Bold", 56, W - 160, 2, fg) for b in lst["books"]]
-    ages = [pill(b["age_label"], 34, accent, on) for b in lst["books"]]
-    nums = [pill(str(i + 1), 60, accent, on) for i in range(n)]
+    # one card per book, the parts of a pequenolector list card in their order: cover, title, facts, one-line pitch
+    covers = [shadow(fit(load_cover(b["cover"]), 620, 640)) for b in lst["books"]]
+    names = [text_block(b["title"], "ExtraBold", 58, W - 160, 2, fg) for b in lst["books"]]
+    light = style not in ("navidad", "dormir")
+    facts = [[pill(c, 32, "#FFFFFF" if light else "#00000055", fg if light else "#FFFFFF")
+              for c in (f"Edad: {b['age_label']}", f"Idioma: {b['lang']}")] for b in lst["books"]]
+    pitches = [text_block(b["lines"]["pitch"][:150], "Medium", 44, W - 180, 3, fg) for b in lst["books"]]
+    nums = [pill(f"{i + 1} de {n}", 44, accent, on) for i in range(n)]
     strip = Image.new("RGBA", (W, 260), (0, 0, 0, 0))
     x = 60
     for b in lst["books"]:
@@ -507,6 +526,13 @@ def make_lista(tpl, lst):
         strip.alpha_composite(c, (x - 24, 0))
         x += (W - 120) // n
     end_t = intro + per * n
+    end_title = text_block(lst["title"], "ExtraBold", 64, W - 160, 3, fg)
+    rows_ = [text_block(f"{i + 1}. {b['title'].split(':')[0]}", "Bold", 42, W - 200, 1, fg) for i, b in enumerate(lst["books"])]
+    end_list = Image.new("RGBA", (W, sum(r.height + 8 for r in rows_)), (0, 0, 0, 0))
+    yy = 0
+    for r in rows_:
+        end_list.alpha_composite(r, ((W - r.width) // 2, yy))
+        yy += r.height + 8
 
     def frame(t):
         f = background(style)
@@ -520,32 +546,40 @@ def make_lista(tpl, lst):
             t0 = intro + per * i
             if t0 - 0.2 <= t < t0 + per + 0.2:
                 a = ease((t - t0) / 0.3) * (1 - ease((t - t0 - per + 0.15) / 0.3))
-                put(f, nums[i], 230, a)
-                put(f, covers[i], 330, a, 80)
-                put(f, names[i], 1290, a, 30)
-                put(f, ages[i], 1290 + names[i].height + 10, a)
+                put(f, nums[i], 200, a)
+                put(f, covers[i], 290, a, 80)
+                y = 290 + covers[i].height + 10
+                put(f, names[i], y, a, 30)
+                y += names[i].height + 16
+                x = (W - sum(c.width for c in facts[i]) - 16) // 2
+                for c in facts[i]:
+                    put(f, c, y, ease((t - t0 - 0.4) / 0.4) * a, 15, x)
+                    x += c.width + 16
+                put(f, pitches[i], y + facts[i][0].height + 24, ease((t - t0 - 0.8) / 0.5) * a, 20)
         if t > end_t:
+            # the whole list at a glance, as on their list page: the list name, then every book in it
             p = ease((t - end_t) / 0.5)
-            put(f, strip, 200, p)
-            put(f, text_block(lst["title"], "ExtraBold", 60, W - 160, 3, fg), 520, p)
-            put(f, text_block("Todos en", "Medium", 50, W - 160, 1, fg), 860, p)
-            put(f, pill(SITE, 56, accent, on), 950, ease((t - end_t - 0.3) / 0.5))
-            put(f, text_block("Enlace en la bio · Guárdala para luego", "Bold", 42, W - 160, 2, fg), 1090, ease((t - end_t - 0.5) / 0.5))
+            put(f, strip, 150, p)
+            put(f, end_title, 400, p)
+            y = 400 + end_title.height + 30
+            put(f, end_list, y, ease((t - end_t - 0.2) / 0.5))
+            y += end_list.height + 40
+            put(f, pill(SITE, 52, accent, on), y, ease((t - end_t - 0.5) / 0.5))
+            put(f, text_block("Enlace en la bio · Guárdala para luego", "Bold", 40, W - 160, 2, fg), y + 110, ease((t - end_t - 0.7) / 0.5))
         return f
     return frame, round(total, 1), style
 
 
 # ---------- suggested dates: one reel a day, at a time that doesn't clash with the Instagram plan (20:00) ----------
 def plan(rows, meta, start, days, slot, taken=()):
-    """★ books and Christmas first until 23 Dec, then lists, reviews and cards in turn. The rest stay in reserve (no date)."""
+    """Lists first (boss, 11 Dec: "show LISTs with books"): the Christmas and ★ lists until 23 Dec, then every other list,
+    one a day; book cards and reviews only after the lists run out. The rest stay in reserve (no date)."""
     from datetime import date, timedelta
     xmas_end = date(start.year if start.month == 12 else start.year - 1, 12, 23)
     by_id = {r["id"]: r for r in rows}
     m = lambda rid: meta.get(rid, {})
-    first = sorted([rid for rid in by_id if m(rid).get("star") is not None and m(rid)["kind"] == "ficha"], key=lambda r: m(r)["star"])
-    first += [rid for rid in by_id if m(rid).get("list") in ("flag:navidad", "star:")]
-    first += sorted([rid for rid in by_id if m(rid).get("star") is not None and m(rid)["kind"] == "resena"], key=lambda r: m(r)["star"])
-    first += [rid for rid in by_id if m(rid).get("navidad") and m(rid).get("star") is None and m(rid)["kind"] == "ficha"]
+    first = [rid for rid in by_id if m(rid).get("list") == "star:" or str(m(rid).get("list", "")).startswith("flag:navidad")]
+    reyes_from = date(xmas_end.year, 12, 27)  # the Reyes list goes out between Christmas and 6 January
     rest = {k: [rid for rid in by_id if m(rid).get("kind") == k and rid not in first] for k in ("lista", "resena", "ficha")}
     order, used = [], set()
     d = start
@@ -557,8 +591,9 @@ def plan(rows, meta, start, days, slot, taken=()):
         if pool:
             pick = next((x for x in pool if x not in used), None)
         if pick is None:
-            k = ("lista", "resena", "ficha")[i % 3]
-            cands = [x for x in rest[k] + rest["resena"] + rest["ficha"] + rest["lista"] + first if x not in used]
+            k = "lista" if any(x not in used and not (m(x).get("list") == "reyes:" and d < reyes_from) for x in rest["lista"]) else ("resena", "ficha")[i % 2]
+            cands = [x for x in rest[k] + rest["resena"] + rest["ficha"] + rest["lista"] + first if x not in used
+                     and not (m(x).get("list") == "reyes:" and d < reyes_from)]
             last = by_id[order[-1][0]]["books"] if order else ""
             pick = next((x for x in cands if by_id[x]["books"] != last), cands[0] if cands else None)  # not the same book 2 days running
         if pick is None:
@@ -755,7 +790,8 @@ def main():
         args.stills = not any(r["video"] for r in rows)
     elif (args.template or args.only or args.star or args.book_row) and os.path.exists(old):
         with open(old, encoding="utf-8-sig", newline="") as f:
-            kept = [r for r in csv.DictReader(f) if r["id"] not in {x["id"] for x in rows}
+            redone = args.template if args.template == "lista" else None  # every list was remade: drop lists that no longer exist
+            kept = [r for r in csv.DictReader(f) if r["id"] not in {x["id"] for x in rows} and r["template"] != redone
                     and os.path.exists(os.path.join(OUT, r["cover"]))]
         rows = kept + rows
     start = datetime.strptime(args.start, "%Y-%m-%d").date() if args.start else (datetime.now() + timedelta(days=1)).date()
