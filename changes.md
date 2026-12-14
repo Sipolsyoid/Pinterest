@@ -4,6 +4,11 @@ The newest week first. Each line is something the team will notice on the dashbo
 
 ## Week of 14 December 2026
 
+**Monday 14 December:** list reels with a **hand holding each book**, as the boss asked ("hands cartoon or real human"), free options only.
+- **Cartoon hand** (`reels-factory/hands.py`): the same lists as the factory, each book held by a drawn hand that slides in and moves gently; white box on top, age at the bottom, the factory's intro and end cards. The cover is only resized or tilted, never redrawn, so it stays exact. Output in `reels-factory/output/hands/cartoon/`.
+- **Real hand, filmed once** (`hands.py --style real`): film 4 short phone clips of a hand holding a green card (`reels-factory/FILMING-HANDS.md`), put them in `reels-factory/hand-clips/`, and every list gets your real hand, with the cover on the card and the fingers in front. Needs `python -m pip install numpy` once.
+- **Your own lists** (`hands.py --lists reels-factory\hand-lists.json`): a list name, then each book with its own white-box label, e.g. the 3 pattern examples (*Cómo hablar con tu hijo sobre…*, *5 cuentos para criar niños seguros y amables*, *5 libros para dormir a bebés de 0 a 2 años*).
+
 **Monday 14 December:** a **simple home screen**, as the boss asked ("even a 5-year-old could use it").
 - Opening the dashboard now shows one big card (✅ *Everything is ready* or ⏰ *Some dates have passed*) and three giant buttons: ⏰ **Fix the dates** (only when needed, about 1 minute, does pins, Instagram and reels in one go), 🔍 **Check everything** (the self-test, 5 seconds) and 📅 **See this week**.
 - **Coming next:** the next 4 posts with their pictures, day, time and channel.

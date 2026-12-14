@@ -1,0 +1,27 @@
+[
+ {"id": "patron-1-como-hablar-con-tu-hijo-sobre", "title": "Cómo hablar con tu hijo sobre... con cuentos", "style": "valores",
+  "cta": "Comenta HABLAR y te mandamos los enlaces",
+  "books": [
+   {"title": "El ave rara", "label": "Ser diferente"},
+   {"title": "La mofeta que olía a piruleta", "label": "Cuidar de los demás"},
+   {"title": "Barquito", "label": "No rendirse"},
+   {"title": "La cigarra y la hormiga", "label": "Las consecuencias"},
+   {"title": "La zorra y el cuervo", "label": "No creerse todo"},
+   {"title": "El león y el ratón", "label": "Los pequeños gestos"}]},
+ {"id": "patron-2-cuentos-para-criar-ninos-seguros", "title": "5 cuentos para criar niños seguros y amables", "style": "infantil",
+  "cta": "Comenta CUENTOS y te mandamos la lista",
+  "books": [
+   {"title": "Dragona", "label": "Para que se quiera tal como es"},
+   {"title": "¿Por qué no un dinosaurio más?", "label": "Para que valore a sus amigos"},
+   {"title": "El día que me tragué a mi mamá", "label": "Para despedirse de mamá con una sonrisa"},
+   {"title": "La niña del pentagrama", "label": "Para que aprenda a escuchar"},
+   {"title": "La liebre y la tortuga", "label": "Para que entienda que la constancia gana"}]},
+ {"id": "patron-3-libros-para-dormir-0-2-anos", "title": "5 libros para dormir a bebés de 0 a 2 años", "style": "dormir",
+  "cta": "Comenta DORMIR y te mandamos los enlaces",
+  "books": [
+   {"title": "Buenas noches pez", "label": "Un ritual tranquilo para dormir"},
+   {"title": "Buenas noches caca", "label": "Irse a dormir con humor y en familia"},
+   {"title": "El bebé ve el amor", "label": "Cariño en verso para la hora de dormir"},
+   {"title": "Solo un lento calamar", "label": "Un viaje tranquilo por el mar antes de dormir"},
+   {"title": "Un caracol de ojos gigantes", "label": "Alto contraste para sus primeros ojos"}]}
+]
