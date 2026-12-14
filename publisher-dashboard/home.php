@@ -81,6 +81,9 @@ main{max-width:900px;margin:0 auto;padding:28px 20px 40px}
 .name input{font:inherit;padding:8px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);min-width:0;flex:1}
 .name button{font:inherit;font-weight:800;border:0;border-radius:12px;padding:9px 18px;background:#1a7f37;color:#fff;cursor:pointer}
 [hidden]{display:none!important}
+.help{margin-top:30px}.help h2{font-size:22px;margin:0 0 10px}
+.help details{background:var(--card);border:2px solid var(--line);border-radius:16px;margin:8px 0;padding:12px 18px;font-size:18px}
+.help summary{cursor:pointer;font-weight:700}.help p{margin:10px 0 2px;color:var(--muted)}
 .status span.todo{display:block;font-size:20px;font-weight:700;margin-top:10px}
 .nc{cursor:pointer}.nc:hover,.nc:focus{border-color:var(--muted);outline:none}
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;z-index:9;padding:16px}
@@ -177,6 +180,13 @@ main{max-width:900px;margin:0 auto;padding:28px 20px 40px}
     <?php endforeach; ?></ul>
   </div>
   <?php endif; ?>
+
+  <div class="help">
+    <h2>❓ <?= t2('Need help?', '¿Necesitas ayuda?') ?></h2>
+    <details><summary><?= t2('Is anything posted when I press a button?', '¿Se publica algo al pulsar un botón?') ?></summary><p><?= t2('No. Nothing on this page publishes anything. Posts go out only when someone uploads them to Pinterest or loads them in Metricool.', 'No. Nada en esta página publica nada. Solo se publica cuando alguien lo sube a Pinterest o lo carga en Metricool.') ?></p></details>
+    <details><summary><?= t2('The page says dates have passed. Did I break something?', 'La página dice que hay fechas pasadas. ¿He roto algo?') ?></summary><p><?= t2('No. While the Pinterest account is not ready, the first dates pass every day. Press the orange button and it is fixed in about 1 minute.', 'No. Mientras la cuenta de Pinterest no esté lista, las primeras fechas pasan cada día. Pulsa el botón naranja y se arregla en 1 minuto.') ?></p></details>
+    <details><summary><?= t2('Something is red or the page does not open.', 'Algo sale en rojo o la página no abre.') ?></summary><p><?= t2('Check that Laragon is running (Start All), then press 🔍 Check everything. It says what to do. Still stuck? Send a photo of the screen to the team.', 'Mira que Laragon esté encendido (Start All) y pulsa 🔍 Revisar todo. Te dice qué hacer. ¿Sigue igual? Manda una foto de la pantalla al equipo.') ?></p></details>
+  </div>
 
   <p class="all"><a href="?all" data-tip-en="Every tab and download: Pinterest, Instagram, Reels, Activity. Use it when someone asks for a file." data-tip-es="Todas las pestañas y descargas: Pinterest, Instagram, Reels, Actividad. Úsalo cuando alguien pida un archivo.">🧰 <?= t2('All tools', 'Todas las herramientas') ?> <small><?= t2('for files and details', 'archivos y detalles') ?></small></a></p>
 </main>

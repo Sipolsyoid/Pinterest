@@ -210,6 +210,37 @@ def background(style):
     return _bg[style].copy()
 
 
+_wood = {}
+
+
+def wood():
+    """A warm table seen from above, for the 'flat lay' list type (competitor reels: books laid on a table)."""
+    if "w" not in _wood:
+        rnd = random.Random(7)
+        img = Image.new("RGB", (W, H), (176, 128, 84))
+        d = ImageDraw.Draw(img)
+        y = 0
+        while y < H:  # planks
+            h = rnd.randint(230, 320)
+            tone = rnd.randint(-14, 14)
+            d.rectangle((0, y, W, y + h), fill=(176 + tone, 128 + tone, 84 + tone // 2))
+            for _ in range(26):  # grain
+                gy = y + rnd.randint(0, h)
+                c = rnd.randint(-28, -8)
+                d.line([(x, gy + 6 * math.sin(x / rnd.randint(90, 200) + rnd.random() * 6)) for x in range(0, W + 40, 40)],
+                       fill=(176 + tone + c, 128 + tone + c, 84 + tone // 2 + c), width=rnd.randint(1, 3))
+            d.line((0, y + h - 1, W, y + h - 1), fill=(120, 84, 52), width=3)
+            y += h
+        _wood["w"] = img.filter(ImageFilter.GaussianBlur(1.2)).convert("RGBA")
+    return _wood["w"].copy()
+
+
+def boxed(layer, pad=28, radius=22):
+    box = card(layer.width + pad * 2, layer.height + pad, "#FFFFFF", radius)
+    box.alpha_composite(layer, (pad, pad // 2))
+    return box
+
+
 def _make_background(style):
     bg, accent, _ = STYLE[style]
     img = Image.new("RGBA", (W, H), bg)
@@ -502,7 +533,7 @@ def lists(tpl, items):
         if any({b["title"] for b in sel} == {b["title"] for b in x["books"]} for x in out):
             continue  # same books as a list we already have: not a new list
         out.append({"id": slug(g["title"].format(n=len(sel))), "title": g["title"].format(n=len(sel)),
-                    "books": sel, "style": style, "key": g["key"], **({"cta": g["cta"]} if g.get("cta") else {})})
+                    "books": sel, "style": style, "key": g["key"], **({"cta": g["cta"]} if g.get("cta") else {}), **({"rank": True} if g.get("rank") else {}), **({"layout": g["layout"]} if g.get("layout") else {})})
     return out
 
 
@@ -544,16 +575,36 @@ def make_lista(tpl, lst):
     names = [text_block(b["title"], "ExtraBold", 56, W - 160, 2, fg) for b in lst["books"]]
     gains = [benefit_box(benefit(b)) for b in lst["books"]]
     ages = [pill(f"Edad recomendada: {b['age_label']}", 40, accent, on) for b in lst["books"]]
-    nums = [pill(f"{i + 1} de {n}", 44, accent, on) for i in range(n)]
+    if lst.get("rank"):  # competitor type "ranking": 1º, 2º, 3º with gold, silver and bronze, then the rest
+        medal = ["#E8B730", "#B9C0C8", "#C98A4B"]
+        nums = [pill(f"{i + 1}º", 52, medal[i] if i < 3 else accent, "#1F1F1F" if i < 3 else on) for i in range(n)]
+    else:
+        nums = [pill(f"{i + 1} de {n}", 44, accent, on) for i in range(n)]
     strip = Image.new("RGBA", (W, 260), (0, 0, 0, 0))
     x = 60
     for b in lst["books"]:
         c = shadow(fit(load_cover(b["cover"]), 150, 200), 8, (4, 8))
         strip.alpha_composite(c, (x - 24, 0))
         x += (W - 120) // n
+    flat = lst.get("layout") == "flatlay"
+    if flat:  # competitor type "hands-only stack or flat lay": covers laid on a table, the pile grows book by book
+        dark = "#1F1F1F"
+        title = boxed(text_block(lst["title"], "ExtraBold", 90, W - 220, 4, dark))
+        count = boxed(text_block(f"{n} libros, uno a uno", "Bold", 44, W - 300, 1, dark))
+        names = [boxed(text_block(b["title"], "ExtraBold", 52, W - 260, 2, dark)) for b in lst["books"]]
+        rnd = random.Random(lst["id"])
+        tilt = [rnd.uniform(-4, 4) for _ in range(n)]
+        covers = [shadow(fit(load_cover(b["cover"]), 640, 680).rotate(tilt[i], expand=True, resample=Image.BICUBIC), 24, (14, 26), 140)
+                  for i, b in enumerate(lst["books"])]
+        pile = [shadow(fit(load_cover(b["cover"]), 230, 260).rotate(rnd.uniform(-12, 12), expand=True, resample=Image.BICUBIC), 10, (6, 10), 120)
+                for b in lst["books"]]
+        spots = [(60 + (i % 4) * 240 + rnd.randint(-20, 20), 1650 + (i // 4) * 60 + rnd.randint(-15, 15)) for i in range(n)]
     end_t = intro + per * n
     end_title = text_block(lst["title"], "ExtraBold", 64, W - 160, 3, fg)
-    rows_ = [text_block(f"{i + 1}. {b['title'].split(':')[0]}", "Bold", 42, W - 200, 1, fg) for i, b in enumerate(lst["books"])]
+    if flat:
+        end_title = boxed(text_block(lst["title"], "ExtraBold", 64, W - 220, 3, "#1F1F1F"))
+    rows_ = [text_block(f"{i + 1}. {b['title'].split(':')[0]}", "Bold", 42, W - 260 if flat else W - 200, 1, "#1F1F1F" if flat else fg)
+             for i, b in enumerate(lst["books"])]
     end_list = Image.new("RGBA", (W, sum(r.height + 8 for r in rows_)), (0, 0, 0, 0))
     yy = 0
     for r in rows_:
@@ -561,8 +612,14 @@ def make_lista(tpl, lst):
         yy += r.height + 8
 
     def frame(t):
-        f = background(style)
-        sparkle(f, style, t)
+        if flat:
+            f = wood()
+            done = min(n, max(0, int((t - intro) // per)))
+            for i in range(done):  # books already shown lie on the table at the bottom
+                f.alpha_composite(pile[i], spots[i])
+        else:
+            f = background(style)
+            sparkle(f, style, t)
         if t < intro + 0.3:
             a = 1 - ease((t - intro) / 0.3)
             put(f, sub, 520, ease(t / 0.4) * a)
@@ -580,7 +637,16 @@ def make_lista(tpl, lst):
                 y += covers[i].height + 6
                 put(f, names[i], y, ease((t - t0 - 0.3) / 0.4) * a, 30)
                 put(f, ages[i], max(y + names[i].height + 24, 1560), ease((t - t0 - 0.5) / 0.4) * a, 15)
-        if t > end_t:
+        if t > end_t and flat:
+            p = ease((t - end_t) / 0.5)
+            put(f, end_title, 300, p)
+            y = 300 + end_title.height + 30
+            put(f, boxed(end_list.crop(end_list.getbbox()), 40), y, ease((t - end_t - 0.2) / 0.5))
+            y += end_list.height + 60
+            put(f, pill(SITE, 52, accent, on), y, ease((t - end_t - 0.5) / 0.5))
+            put(f, boxed(text_block(lst.get("cta") or "Enlace en la bio · Guárdala para luego", "Bold", 40, W - 260, 2, "#1F1F1F")),
+                y + 110, ease((t - end_t - 0.7) / 0.5))
+        elif t > end_t:
             # the whole list at a glance, as on their list page: the list name, then every book in it
             p = ease((t - end_t) / 0.5)
             put(f, strip, 150, p)

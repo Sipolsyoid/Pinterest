@@ -108,5 +108,173 @@
    "P": "Psychologist on camera recommends one book for one problem (tantrums), text hook on screen",
    "L": "List reel: books shown one by one with the list title as the hook (from the caption)"
   }
- }
+ },
+ "video_types": [
+  {
+   "type": "Hand + cover + hook box",
+   "what": "POV hand holds each cover in front of a shelf; big hook text, a white benefit box per book; no face",
+   "count": 11,
+   "median_likes": 4613,
+   "median_comments": 48,
+   "examples": [
+    "https://www.instagram.com/reel/C5hAo5xuV04/ (librosparaemprender_, 23K likes)",
+    "https://www.instagram.com/reel/DZqZKfmsovD/ (kaizen_rey_libros, 22K likes)"
+   ],
+   "our_factory": "YES now: cartoon hand (free). Real hand from the green-paper clips (tomorrow)",
+   "accounts": [
+    "greengiraffe.ae",
+    "kaizen_rey_libros",
+    "librosparaemprender_",
+    "occimorons"
+   ]
+  },
+  {
+   "type": "Topic per book ('Cómo hablar con tu hijo sobre…')",
+   "what": "Each book gets a topic label (fear, emotions, consent...), then the next book",
+   "count": 12,
+   "median_likes": 4349,
+   "median_comments": 177,
+   "examples": [
+    "https://www.instagram.com/reel/C6oLO6Aq0me/ (mimamivegana, 343K likes)",
+    "https://www.instagram.com/reel/C4ime4JrfCV/ (entrelibrosconrocio, 228K likes)"
+   ],
+   "our_factory": "YES: already made (pattern 1 example)",
+   "accounts": [
+    "entrelibrosconrocio",
+    "lectoraempedrnida",
+    "littlebookswithmali",
+    "mimamivegana",
+    "pedagoque"
+   ]
+  },
+  {
+   "type": "Provocative hook, talking head",
+   "what": "A man or expert talks to camera with a shock hook ('no quieren que tus hijos lean...'), covers pop in",
+   "count": 12,
+   "median_likes": 2024,
+   "median_comments": 67,
+   "examples": [
+    "https://www.instagram.com/reel/DTqWl4-CL1i/ (psicologo_teayudoaeducar, 13K likes)",
+    "https://www.instagram.com/reel/Dg0yBpWMusn/ (kaizen_rey_libros, 6,291 likes)"
+   ],
+   "our_factory": "NO: needs a person (the hook text style is free to reuse)",
+   "accounts": [
+    "carlosordinasfit",
+    "jose_martinaguado",
+    "kaizen_rey_libros",
+    "lalibelulamx",
+    "psicologo_teayudoaeducar"
+   ]
+  },
+  {
+   "type": "Hands-only stack or flat lay",
+   "what": "Overhead table shot: hands hold a stack of spines, then show each book; text box with the list title",
+   "count": 22,
+   "median_likes": 1172,
+   "median_comments": 29,
+   "examples": [
+    "https://www.instagram.com/reel/DZ4QpjBC-im/ (_mil_historias_que_contar, 9,591 likes)",
+    "https://www.instagram.com/reel/DcqBz8tiRsR/ (_mil_historias_que_contar, 6,957 likes)"
+   ],
+   "our_factory": "PARTLY: flat lay of our covers on a table now; real hands after filming",
+   "accounts": [
+    "_mil_historias_que_contar",
+    "ale_samaniego",
+    "amay.homeschool",
+    "combel_mexico",
+    "elena.bc_",
+    "muchoruidoypocoslibros",
+    "pequefelicidad",
+    "wild_musa"
+   ]
+  },
+  {
+   "type": "Creator shows books to camera",
+   "what": "A mum or teacher on camera holds up each book; series 'Parte 2, 3...'; often 'comment a word' CTA",
+   "count": 37,
+   "median_likes": 831,
+   "median_comments": 118,
+   "examples": [
+    "https://www.instagram.com/reel/Dcq8aDaNpAO/ (littlebookswithmali, 14K likes)",
+    "https://www.instagram.com/reel/DgvWp_svmS8/ (theworking_mom, 12K likes)"
+   ],
+   "our_factory": "NO: needs a person filmed (the cover overlay could still be ours)",
+   "accounts": [
+    "crisquelibroleo",
+    "cubillomerce",
+    "entrelibrosconrocio",
+    "entrepetits",
+    "jugandoaprendemos",
+    "kubo.kids",
+    "littlebookswithmali",
+    "maestra_teresa_arcoiris",
+    "mamaconcalma.cl",
+    "mindheart.kids",
+    "mirpratur",
+    "naturalmenteella_",
+    "noeliabelenliotti",
+    "relalatando",
+    "sheilamedina_",
+    "te.conlibros",
+    "theworking_mom",
+    "zelmirasoy"
+   ]
+  },
+  {
+   "type": "Haul, unboxing or shelf reveal",
+   "what": "A box of books opened, a bookshop wall or a pile 'haul', then books one by one",
+   "count": 6,
+   "median_likes": 750,
+   "median_comments": 22,
+   "examples": [
+    "https://www.instagram.com/reel/DcgaEhMvPwj/ (natalieabruzon, 12K likes)",
+    "https://www.instagram.com/reel/DgS5fDfOi1K/ (littlebookswithmali, 1,204 likes)"
+   ],
+   "our_factory": "NO for real boxes; a shelf reveal of our covers is possible",
+   "accounts": [
+    "entrelibrosconrocio",
+    "kubo.kids",
+    "littlebookswithmali",
+    "melodas",
+    "natalieabruzon"
+   ]
+  },
+  {
+   "type": "Ranking or score",
+   "what": "'Top 10' or scores/medals per book (puntuando los libros, TOP 4)",
+   "count": 3,
+   "median_likes": 418,
+   "median_comments": 70,
+   "examples": [
+    "https://www.instagram.com/reel/Dd4ViiRs4Zh/ (entrepetits, 11K likes)",
+    "https://www.instagram.com/reel/Dg0vtyvIVMl/ (zelmirasoy, 418 likes)"
+   ],
+   "our_factory": "YES: add 1º/2º/3º or a score badge to the list card",
+   "accounts": [
+    "entrepetits",
+    "lamamaprofesora",
+    "zelmirasoy"
+   ]
+  },
+  {
+   "type": "Text slide or graphic",
+   "what": "Still image or illustration with the hook and the list as text; no person",
+   "count": 6,
+   "median_likes": 74,
+   "median_comments": 70,
+   "examples": [
+    "https://www.instagram.com/reel/Daff53lur2D/ (andreacardemil, 2,347 likes)",
+    "https://www.instagram.com/reel/DaW-XDSxyft/ (drbillen_thereadingprofessor, 2,138 likes)"
+   ],
+   "our_factory": "YES: easiest for the factory",
+   "accounts": [
+    "andreacardemil",
+    "drbillen_thereadingprofessor",
+    "entrelibrosconrocio",
+    "maternandoxsiempre",
+    "paotorremx",
+    "yadiraentrelineas"
+   ]
+  }
+ ]
 }

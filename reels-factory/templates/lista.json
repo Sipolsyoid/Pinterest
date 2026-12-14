@@ -219,6 +219,64 @@
      null
     ]
    ]
+  },
+  {
+   "key": "pick:top",
+   "title": "Nuestro top {n} de cuentos con valores",
+   "style": "valores",
+   "rank": true,
+   "cta": "Comenta TOP y te mandamos los enlaces",
+   "books": [
+    [
+     "El ave rara",
+     "Ser diferente es un superpoder"
+    ],
+    [
+     "La mofeta que olía a piruleta",
+     "Cuidar de los demás"
+    ],
+    [
+     "¿Por qué no un dinosaurio más?",
+     "La amistad"
+    ],
+    [
+     "El león y el ratón",
+     "Los pequeños gestos cuentan"
+    ],
+    [
+     "Dragona",
+     "Ser tú misma"
+    ]
+   ]
+  },
+  {
+   "key": "pick:mesa",
+   "title": "{n} cuentos para leer en familia estas fiestas",
+   "style": "navidad",
+   "layout": "flatlay",
+   "cta": "Comenta FAMILIA y te mandamos los enlaces",
+   "books": [
+    [
+     "¿Quién muerde en la página verde?",
+     null
+    ],
+    [
+     "¿Quién se ha comido a Esteban?",
+     null
+    ],
+    [
+     "Barquito",
+     null
+    ],
+    [
+     "Ciencia de la caca: Viaje a Popotopía",
+     null
+    ],
+    [
+     "Lara Cruz y el barco desaparecido",
+     null
+    ]
+   ]
   }
  ],
  "age_map_from_example": [
@@ -256,6 +314,6 @@
   "examples/pequenolector/categories.json",
   "examples/pequenolector/list-page.json"
  ],
- "made": "2026-12-14 13:34",
+ "made": "2026-12-14 14:31",
  "tone": "short, warm, practical; talks to parents; Spanish from Spain"
 }

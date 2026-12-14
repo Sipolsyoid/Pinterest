@@ -131,6 +131,15 @@ def lista(p):
         {"key": "pick:dormir", "title": "{n} libros para dormir a bebés de 0 a 2 años", "style": "dormir", "cta": "Comenta DORMIR y te mandamos los enlaces",
          "books": [["Buenas noches pez", None], ["Buenas noches caca", None], ["El bebé ve el amor", None],
                    ["Solo un lento calamar", None], ["Un caracol de ojos gigantes", None]]},
+        {"key": "pick:top", "title": "Nuestro top {n} de cuentos con valores", "style": "valores", "rank": True,
+         "cta": "Comenta TOP y te mandamos los enlaces",
+         "books": [["El ave rara", "Ser diferente es un superpoder"], ["La mofeta que olía a piruleta", "Cuidar de los demás"],
+                   ["¿Por qué no un dinosaurio más?", "La amistad"], ["El león y el ratón", "Los pequeños gestos cuentan"],
+                   ["Dragona", "Ser tú misma"]]},
+        {"key": "pick:mesa", "title": "{n} cuentos para leer en familia estas fiestas", "style": "navidad", "layout": "flatlay",
+         "cta": "Comenta FAMILIA y te mandamos los enlaces",
+         "books": [["¿Quién muerde en la página verde?", None], ["¿Quién se ha comido a Esteban?", None], ["Barquito", None],
+                   ["Ciencia de la caca: Viaje a Popotopía", None], ["Lara Cruz y el barco desaparecido", None]]},
     ]
     return {
         "id": "lista",

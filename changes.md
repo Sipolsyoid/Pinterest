@@ -32,6 +32,9 @@ The newest week first. Each line is something the team will notice on the dashbo
 - **Competitors on Instagram:** 9 Spanish children's book publishers and shops (NubeOcho, Flamboyant, Kalandraka, Babidi-bú, Cuento de Luz, Combel, Infantilandia, Musarañas, Pequeño Lector) saved in `examples/instagram/competitors.json`, as the boss asked; their reel formats get filled in once watched.
 - **List reels in the competitor style:** each book card now has a white box on top with what the child gets from the book (from the team's pitch in book_lines.csv), a bigger cover, the title, and *Edad recomendada* at the bottom, like the list reels that do best on Instagram.
 - **Competitor patterns:** analysed the 109 reels (topic per book and parent-goal hooks win; a 'comment a word' ending multiplies comments). A list can now give each book its own label and end with its own call to action; The 3 examples are now regular lists (26 lists), planned 19-21 December right after the Christmas lists; their captions list 'label: book (age)' and the 'Comenta...' line.
+- **8 video types:** the 109 competitor reels sorted into 8 types (hand + cover + hook box, topic per book, creator to camera, hands-only stack, talking head, haul/shelf, ranking, text slide), with count, median likes and whether our factory can make each; new *type* column in `competitor-reels.csv`, summary in `competitors.json`.
+- **Ranking lists:** a list can show 1º, 2º, 3º badges in gold, silver and bronze instead of *1 de 5* (competitor type 'ranking'); new list *Nuestro top 5 de cuentos con valores* (27 lists).
+- **Flat lay lists:** a list can use a table background (competitor type 'hands-only stack or flat lay'): each cover lies on the table and the books already shown pile up at the bottom; new list *5 cuentos para leer en familia estas fiestas* (28 lists).
 
 ## Week of 7 December 2026
 
