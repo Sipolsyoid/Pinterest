@@ -15,7 +15,7 @@ The first time on a computer, a bar asks for **your name**: type it and Save, so
 
 ## The home screen
 
-The page opens on a simple **home screen**: one big card (✅ ready, ⏰ dates have passed, ⚠️ something needs a look), the giant buttons ⏰ **Fix the dates** (only when needed), 🔍 **Check everything** and 📅 **See this week**, and **Coming next** with the next 4 posts and their pictures. **All tools →** (address `?all`) opens the full dashboard below; **🏠 Home** goes back.
+The page opens on a simple **home screen**: one big card (✅ ready, ⏰ dates have passed, ⚠️ something needs a look), the giant buttons ⏰ **Fix the dates** (only when needed), 🔍 **Check everything** and 📅 **See this week**, **Coming next** with the next 4 posts and their pictures (click for the large view and **📋 Copy text**), **❓ Need help?** with a printable one-page how-to sheet (`howto.html`). **🧰 All tools** (address `?all`) opens the full dashboard below; **🏠 Home** goes back.
 
 ## The four tabs
 

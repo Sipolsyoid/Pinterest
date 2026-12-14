@@ -152,6 +152,9 @@ def lista(p):
         "max_books": 8,
         "title_formulas_from_example": site["title_formula"],
         "groups": groups,
+        # True = every list ends with "Comenta PALABRA y te mandamos los enlaces" (competitor pattern). OFF until the boss
+        # agrees and someone (or an auto-DM tool) answers the comments with the links; the 5 pattern lists have their own ending
+        "comment_cta": False,
         "age_map_from_example": cats["by_age"],
         "derived_from": [site["_file"], cats["_file"], lst["_file"]],
     }

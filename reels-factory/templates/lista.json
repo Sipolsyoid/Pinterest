@@ -279,6 +279,7 @@
    ]
   }
  ],
+ "comment_cta": false,
  "age_map_from_example": [
   {
    "label": "Bebés (0-2)",
@@ -314,6 +315,6 @@
   "examples/pequenolector/categories.json",
   "examples/pequenolector/list-page.json"
  ],
- "made": "2026-12-14 14:31",
+ "made": "2026-12-14 15:56",
  "tone": "short, warm, practical; talks to parents; Spanish from Spain"
 }

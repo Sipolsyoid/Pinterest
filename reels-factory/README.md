@@ -30,6 +30,8 @@ To schedule in Metricool: `python reels-factory\factory.py --copy-online` copies
 Options: `--template ficha|resena|lista`, `--only barquito`, `--star` (the 4 lead books + the lists).
 
 Every run also writes `output/lists.csv`, the **lists calendar**: one row per dated book list (date, time, list, how many books, the books, video). The self-test warns if there are fewer than 15 lists, if a list has no date while book cards do, or if lists.csv is missing.
+
+**Competitor patterns (14 Dec).** `examples/instagram/competitor-reels.csv` holds 109 competitor list reels (link, account, video type, likes, format). Five lists in `harness.py` use what works there (`pick:` groups: hand-picked books, each with its own `label`): topic per book (*Cómo hablar con tu hijo sobre…*), a "Para que…" box, `"rank": true` (1º/2º/3º badges) and `"layout": "flatlay"` (covers on a wooden table). A list's `cta` replaces the last line of the end card and is added to the caption. **`comment_cta`** in `harness.py` (off by default) gives every list a "Comenta PALABRA y te mandamos los enlaces" ending. Only turn it on once someone, or an auto-DM tool, answers those comments with the links.
 Needs Pillow and ffmpeg (`python -m pip install pillow imageio-ffmpeg`).
 
 ## The 3 templates (what we took from pequenolector.es)

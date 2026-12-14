@@ -533,8 +533,21 @@ def lists(tpl, items):
         if any({b["title"] for b in sel} == {b["title"] for b in x["books"]} for x in out):
             continue  # same books as a list we already have: not a new list
         out.append({"id": slug(g["title"].format(n=len(sel))), "title": g["title"].format(n=len(sel)),
-                    "books": sel, "style": style, "key": g["key"], **({"cta": g["cta"]} if g.get("cta") else {}), **({"rank": True} if g.get("rank") else {}), **({"layout": g["layout"]} if g.get("layout") else {})})
+                    "books": sel, "style": style, "key": g["key"], **({"cta": g.get("cta") or comment_cta(kind, style, tpl)} if g.get("cta") or comment_cta(kind, style, tpl) else {}), **({"rank": True} if g.get("rank") else {}), **({"layout": g["layout"]} if g.get("layout") else {})})
     return out
+
+
+CTA_WORD = {"bebes": "BEBÉ", "infantil": "CUENTOS", "primaria": "LECTOR", "valores": "VALORES", "navidad": "NAVIDAD",
+            "docentes": "AULA", "dormir": "DORMIR"}
+
+
+def comment_cta(kind, style, tpl):
+    """Competitor pattern 6 (14 Dec): 'Comenta PALABRA y te mandamos los enlaces' gets ~10x more comments.
+    On for every list when the lista template says comment_cta (someone must then answer the comments with the links)."""
+    if not tpl.get("comment_cta"):
+        return ""
+    word = "REYES" if kind == "reyes" else CTA_WORD.get(style, "LISTA")
+    return f"Comenta {word} y te mandamos los enlaces"
 
 
 def benefit(b):

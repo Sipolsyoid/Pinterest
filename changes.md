@@ -37,6 +37,8 @@ The newest week first. Each line is something the team will notice on the dashbo
 - **8 video types:** the 109 competitor reels sorted into 8 types (hand + cover + hook box, topic per book, creator to camera, hands-only stack, talking head, haul/shelf, ranking, text slide), with count, median likes and whether our factory can make each; new *type* column in `competitor-reels.csv`, summary in `competitors.json`.
 - **Ranking lists:** a list can show 1º, 2º, 3º badges in gold, silver and bronze instead of *1 de 5* (competitor type 'ranking'); new list *Nuestro top 5 de cuentos con valores* (27 lists).
 - **Flat lay lists:** a list can use a table background (competitor type 'hands-only stack or flat lay'): each cover lies on the table and the books already shown pile up at the bottom; new list *5 cuentos para leer en familia estas fiestas* (28 lists).
+- **Self-test checks the pattern lists:** a warning if a list built on the competitor patterns (topic per book, ranking, flat lay...) has not been made yet.
+- **'Comenta PALABRA' ending is a switch:** only the 5 pattern lists end with it for now. `comment_cta` in harness.py turns it on for every list (one word per list: BEBÉ, CUENTOS, NAVIDAD...), but only once someone or an auto-DM tool answers the comments with the links (boss to decide).
 
 ## Week of 7 December 2026
 

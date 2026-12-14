@@ -124,6 +124,13 @@ def reels():
             say("WARN", "reels", f"only {len(li)} book lists (the boss wants lists)", "Run: python reels-factory\\factory.py --template lista")
         elif late:
             say("WARN", "reels", f"{len(late)} book lists have no date while book cards do, e.g. {late[0]}", "Run: python reels-factory\\factory.py --redate")
+        # the lists built on the competitor patterns (topic per book, ranking, flat lay...): made and with a date
+        lt = RF / "templates" / "lista.json"
+        picks = [g["title"] for g in json.loads(lt.read_text(encoding="utf-8")).get("groups", []) if g["key"].startswith("pick:")] if lt.exists() else []
+        pat = [re.compile("^" + re.escape(t).replace(re.escape("{n}"), r"\d+") + "$") for t in picks]
+        missing = [t for t, rx in zip(picks, pat) if not any(rx.match(r["title"]) for r in li)]
+        if missing:
+            say("WARN", "reels", f"{len(missing)} competitor-pattern lists are not made yet, e.g. {missing[0].replace('{n}', 'N')}", "Run: python reels-factory\\factory.py --template lista")
         if not (RF / "output" / "lists.csv").exists():
             say("WARN", "reels", "lists.csv (the lists calendar) is not made yet", "Run: python reels-factory\\factory.py --redate")
         made = f", last run {len(rr)} reels, {len(li)} book lists ({sum(1 for r in rr if r['video'])} videos)"

@@ -81,6 +81,7 @@ main{max-width:900px;margin:0 auto;padding:28px 20px 40px}
 .name input{font:inherit;padding:8px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);min-width:0;flex:1}
 .name button{font:inherit;font-weight:800;border:0;border-radius:12px;padding:9px 18px;background:#1a7f37;color:#fff;cursor:pointer}
 [hidden]{display:none!important}
+.name .why{display:block;font-size:15px;color:var(--muted);font-weight:400}#me{cursor:pointer}
 .help{margin-top:30px}.help h2{font-size:22px;margin:0 0 10px}
 .help details{background:var(--card);border:2px solid var(--line);border-radius:16px;margin:8px 0;padding:12px 18px;font-size:18px}
 .help summary{cursor:pointer;font-weight:700}.howto{font-size:18px;margin:12px 4px}.howto a{color:var(--ink);font-weight:700}.help p{margin:10px 0 2px;color:var(--muted)}
@@ -115,7 +116,7 @@ main{max-width:900px;margin:0 auto;padding:28px 20px 40px}
   </div>
 
   <form class="name" id="namebar" hidden>
-    <span>👤 <?= t2('What is your name?', '¿Cómo te llamas?') ?></span>
+    <span>👤 <?= t2('What is your name?', '¿Cómo te llamas?') ?> <small class="why"><?= t2('So the team can see who did what.', 'Así el equipo ve quién hizo qué.') ?></small></span>
     <input id="nameinput" maxlength="40" autocomplete="given-name" aria-label="Name">
     <button type="submit"><?= t2('OK', 'Vale') ?></button>
   </form>
@@ -221,7 +222,8 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') ovClose(); }
 // name: asked once, so the Activity log says who did what
 const setName = n => { n = (n || '').trim().slice(0, 40); if (!n) return;
   localStorage.setItem('publisher-name', n); document.cookie = 'pubname=' + encodeURIComponent(n) + ';path=/;max-age=31536000;SameSite=Lax';
-  $('#me').textContent = ' · 👤 ' + n; $('#namebar').hidden = true; };
+  $('#me').textContent = ' · 👤 ' + n; $('#me').title = T('Not you? Click to change the name', '¿No eres tú? Pulsa para cambiar el nombre'); $('#namebar').hidden = true; };
+$('#me').onclick = () => { $('#namebar').hidden = false; $('#nameinput').value = localStorage.getItem('publisher-name') || ''; $('#nameinput').focus(); };
 const known = localStorage.getItem('publisher-name');
 if (known) setName(known); else $('#namebar').hidden = false;
 $('#namebar').onsubmit = e => { e.preventDefault(); setName($('#nameinput').value); };

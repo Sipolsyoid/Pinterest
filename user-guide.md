@@ -18,7 +18,7 @@ The dashboard opens on the **home screen**: one big card and a few giant buttons
 2. Press 🔍 **Check everything**. *All good!* means everything is ready. Anything else is listed with 👉 what to do.
 3. Need it on paper? 📅 **See this week** gives one A4 page with the next 7 days: ★ marks the 4 lead books, 🎁 the Christmas and Reyes gift pins.
 
-**Coming next** at the bottom shows the next 4 posts with their pictures. **All tools →** opens the full dashboard below (tabs, downloads, Activity); **🏠 Home** at the top brings you back.
+**Coming next** shows the next 4 posts with their pictures: click one to see it large, with **📋 Copy text** to paste into Pinterest or Instagram. **❓ Need help?** answers the usual questions and has a **🖨 one-page how-to sheet** to print and keep next to the computer. **🧰 All tools** opens the full dashboard below (tabs, downloads, Activity); **🏠 Home** at the top brings you back.
 
 ---
 
