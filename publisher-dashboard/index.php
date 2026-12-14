@@ -144,9 +144,9 @@ $rfPosted = is_file($rfPostedFile) ? (json_decode((string)file_get_contents($rfP
 $rfWeb0 = web_path($RFOUT);
 $rfTemplates = glob($RF . '/templates/*.json') ?: [];
 $rfExamples = glob($RF . '/examples/*/*.json') ?: [];
-if ($action === 'reelscsv' || $action === 'reelslines' || $action === 'reelsmc') {
+if ($action === 'reelscsv' || $action === 'reelslines' || $action === 'reelsmc' || $action === 'reelslists') {
     local_only();
-    $f = ['reelscsv' => $RFOUT . DIRECTORY_SEPARATOR . 'reels.csv', 'reelsmc' => $RFOUT . DIRECTORY_SEPARATOR . 'metricool.json', 'reelslines' => $RF . DIRECTORY_SEPARATOR . 'book_lines.csv'][$action];
+    $f = ['reelscsv' => $RFOUT . DIRECTORY_SEPARATOR . 'reels.csv', 'reelsmc' => $RFOUT . DIRECTORY_SEPARATOR . 'metricool.json', 'reelslines' => $RF . DIRECTORY_SEPARATOR . 'book_lines.csv', 'reelslists' => $RFOUT . DIRECTORY_SEPARATOR . 'lists.csv'][$action];
     if (!is_file($f)) { http_response_code(404); exit('Not made yet. Press "Make the reels" first.'); }
     header('Content-Type: text/csv; charset=utf-8');
     header('Content-Disposition: attachment; filename="' . basename($f) . '"');
@@ -409,7 +409,7 @@ if ($action === 'export') {
     foreach ($CSVS as [$f, $label, $why]) if (is_file("$PINOUT/$f")) { $zip->addFile("$PINOUT/$f", "pinterest/$f"); $list[] = "pinterest/$f  ($label: $why)"; }
     foreach (['schedule.csv' => 'Instagram plan as a spreadsheet', 'metricool.json' => 'Instagram plan for Metricool', 'schedule.json' => 'Instagram plan as data'] as $f => $label)
         if (is_file("$IGOUT/$f")) { $zip->addFile("$IGOUT/$f", "instagram/$f"); $list[] = "instagram/$f  ($label)"; }
-    foreach (['reels.csv' => 'factory reels: dates, captions and links (videos stay in reels-factory/output)', 'metricool.json' => 'dated factory reels for Metricool'] as $f => $label)
+    foreach (['reels.csv' => 'factory reels: dates, captions and links (videos stay in reels-factory/output)', 'metricool.json' => 'dated factory reels for Metricool', 'lists.csv' => 'book lists calendar: date, list, books'] as $f => $label)
         if (is_file("$RFOUT/$f")) { $zip->addFile("$RFOUT/$f", "reels/$f"); $list[] = "reels/$f  ($label)"; }
     $zip->addFromString('README.txt', "Editorial Cuentos con Valores: export of $stamp (Madrid time)\r\n\r\n" . implode("\r\n", $list)
         . "\r\n\r\nPinterest: Settings > Import content > upload the .csv files (launch pins first, then the next 4 weeks).\r\n"
@@ -963,7 +963,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px}
     <div class="card step">
       <h3><span class="num">3</span>Download the reel files</h3>
       <p><b>reels.csv</b>: one row per reel with a suggested date (one a day at 17:30 Madrid, ★ books and Christmas first; the rest in reserve), its file, caption (5 hashtags) and shop link with tracking.</p>
-      <a class="btn" href="?action=reelscsv">⬇ reels.csv</a> <a class="btn" href="?action=reelsmc" title="The 28 dated reels in Metricool's format. Metricool fetches the videos from GitHub, so push the reels\ folder first (factory.py --copy-online).">⬇ Metricool</a>
+      <a class="btn" href="?action=reelscsv">⬇ reels.csv</a> <a class="btn" href="?action=reelslists" title="One row per day: date, list name, how many books, the books. For Excel or the boss.">⬇ Lists calendar</a> <a class="btn" href="?action=reelsmc" title="The 28 dated reels in Metricool's format. Metricool fetches the videos from GitHub, so push the reels\ folder first (factory.py --copy-online).">⬇ Metricool</a>
     </div>
   </div>
 <?php if ($rfLines): ?>
@@ -1539,7 +1539,7 @@ const ES = {
   '⚠ Some dates have already passed.': '⚠ Algunas fechas ya han pasado.', 'Nothing is live yet, so move the plan to start tomorrow: same pins and posts, same order, new dates.': 'Aún no hay nada publicado, así que mueve el plan para empezar mañana: mismos pines y publicaciones, mismo orden, fechas nuevas.',
   '▶ Move the pins to start tomorrow': '▶ Mover los pines para empezar mañana', '▶ Move the Instagram plan to start tomorrow': '▶ Mover el plan de Instagram para empezar mañana',
   'pins are dated before now, and Pinterest refuses those.': 'pines tienen fecha pasada, y Pinterest los rechaza.', 'pin is dated before now, and Pinterest refuses those.': 'pin tiene fecha pasada, y Pinterest lo rechaza.',
-  'Instagram posts are dated before now.': 'publicaciones de Instagram tienen fecha pasada.', 'factory reels are dated before now.': 'reels de la fábrica tienen fecha pasada.', 'factory reel is dated before now.': 'reel de la fábrica tiene fecha pasada.', '▶ Move the factory reels to start tomorrow': '▶ Mover los reels de la fábrica para empezar mañana', 'Moving…': 'Moviendo…', '✔ The factory reels now start tomorrow (same reels, same order). Reloading…': '✔ Los reels de la fábrica empiezan mañana (los mismos, en el mismo orden). Recargando…', '✖ The reels could not be moved.': '✖ No se pudieron mover los reels.', 'Moved the factory reels to start on': 'Movió los reels de la fábrica para empezar el', 'Mark as posted': 'Marcar como publicado', 'Still to post': 'Por publicar', 'Posted': 'Publicados', 'Any': 'Todos', '✔ Posted': '✔ Publicado', 'posted on Instagram': 'publicados en Instagram', 'Tick it once the reel is on Instagram; Move then leaves its date alone': 'Márcalo cuando el reel esté en Instagram; Mover ya no cambia su fecha', 'Marked as posted:': 'Marcado como publicado:', 'Unmarked as posted:': 'Desmarcado como publicado:', 'Type your name at the top first': 'Escribe primero tu nombre arriba', 'Instagram post is dated before now.': 'publicación de Instagram tiene fecha pasada.',
+  'Instagram posts are dated before now.': 'publicaciones de Instagram tienen fecha pasada.', 'factory reels are dated before now.': 'reels de la fábrica tienen fecha pasada.', 'factory reel is dated before now.': 'reel de la fábrica tiene fecha pasada.', '▶ Move the factory reels to start tomorrow': '▶ Mover los reels de la fábrica para empezar mañana', 'Moving…': 'Moviendo…', '✔ The factory reels now start tomorrow (same reels, same order). Reloading…': '✔ Los reels de la fábrica empiezan mañana (los mismos, en el mismo orden). Recargando…', '✖ The reels could not be moved.': '✖ No se pudieron mover los reels.', 'Moved the factory reels to start on': 'Movió los reels de la fábrica para empezar el', 'Mark as posted': 'Marcar como publicado', '⬇ Lists calendar': '⬇ Calendario de listas', 'Still to post': 'Por publicar', 'Posted': 'Publicados', 'Any': 'Todos', '✔ Posted': '✔ Publicado', 'posted on Instagram': 'publicados en Instagram', 'Tick it once the reel is on Instagram; Move then leaves its date alone': 'Márcalo cuando el reel esté en Instagram; Mover ya no cambia su fecha', 'Marked as posted:': 'Marcado como publicado:', 'Unmarked as posted:': 'Desmarcado como publicado:', 'Type your name at the top first': 'Escribe primero tu nombre arriba', 'Instagram post is dated before now.': 'publicación de Instagram tiene fecha pasada.',
   '🩺 Self-test': '🩺 Autoprueba', 'Testing…': 'Probando…', '✖ The self-test could not run.': '✖ No se pudo hacer la autoprueba.',
   'Checks pins, Instagram, the catalogue and this page in about 5 seconds. Only reads.': 'Revisa pines, Instagram, el catálogo y esta página en unos 5 segundos. Solo lee.',
   'shows who made, checked or downloaded what, and when.': 'muestra quién creó, revisó o descargó qué, y cuándo.', 'on the Overview checks everything in a few seconds.': 'en el Resumen lo revisa todo en unos segundos.',

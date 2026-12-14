@@ -692,6 +692,17 @@ def copy_online(rows):
     return n
 
 
+def lists_calendar(rows):
+    """lists.csv: one row per dated book list (date, list, how many books, the books), for Excel or the boss."""
+    with open(os.path.join(OUT, "lists.csv"), "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["date", "time", "list", "books", "titles", "video"])
+        for r in rows:
+            if r["template"] == "lista":
+                t = r["books"].split(" | ")
+                w.writerow([r["date"][:10], r["date"][11:16], r["title"], len(t), " · ".join(t), r["video"]])
+
+
 def preview(rows, stills):
     cards = []
     for r in rows:
@@ -806,6 +817,7 @@ def main():
         w.writeheader()
         w.writerows(rows)
     preview(rows, args.stills)
+    lists_calendar(rows)
     mc = metricool([r for r in rows if r["id"] not in posted], args.media_base.rstrip("/"))  # posted ones are out already
     if args.copy_online:
         print(f"Copied {copy_online(rows)} files of the {len(mc)} dated reels to reels/ (push it, then Metricool can fetch them)")
