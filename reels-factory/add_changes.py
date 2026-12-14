@@ -43,13 +43,15 @@ MON_LINES = [
     "- **New list reel:** the list title, then one card per book (*1 de 8*, cover, title, Edad and Idioma, the one-line pitch), and at the end the whole list at a glance with every title and cuentosconvalor.es. About 3.6 s per book, 20–35 s per reel.",
     "- **23 lists** instead of 15: Reyes, 3 to 5 years, high contrast for babies, verse for babies, emotions, reading as a family, other languages (Galician, Catalan, English), Christmas gifts for babies and for 2 to 6 years. A list with exactly the same books as another is skipped.",
     "- **Plan is lists first:** one list a day at 17:30 Madrid, the Christmas lists and *Nuestros 4 imprescindibles* first, the Reyes list after 27 December; book cards and reviews only after the 23 lists (they stay ready in reserve).",
+    "- **Reels tab:** *Book list* is the first filter, the lists come first in date order, and the reel planned for today has a green **Today** tag.",
 ]
 
 with open(PATH, encoding="utf-8") as f:
     text = f.read().replace("\r\n", "\n")
 added = 0
 for day, intro, lines, week in ((DAY, INTRO, LINES, "## Week of 7 December 2026\n\n"), (MON, MON_INTRO, MON_LINES, "## Week of 14 December 2026\n\n")):
-    if day not in text:
+    mark = intro.strip()[:60]  # our own intro line: another entry may start with the same day (e.g. the home screen)
+    if mark not in text:
         block = intro + "\n".join(lines) + "\n\n"
         if week in text:
             text = text.replace(week, week + block, 1)
@@ -60,7 +62,7 @@ for day, intro, lines, week in ((DAY, INTRO, LINES, "## Week of 7 December 2026\
             text = text.rstrip() + "\n\n" + week + block
         added += len(lines)
     else:
-        start = text.index(day)
+        start = text.index(mark)
         end = text.find("\n\n", start)
         end = len(text) if end < 0 else end
         missing = [l for l in lines if l[:40] not in text[start:end]]

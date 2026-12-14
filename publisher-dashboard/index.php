@@ -938,7 +938,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px}
 </section>
 </main>
 
-<?php $rfWeb = web_path($RFOUT); $rfKinds = ['ficha' => 'Book card', 'resena' => 'Our review', 'lista' => 'Book list']; ?>
+<?php $rfWeb = web_path($RFOUT); $rfKinds = ['lista' => 'Book list', 'ficha' => 'Book card', 'resena' => 'Our review'];  // lists first: the boss's main reel since 14 Dec ?>
 <section class="tab" id="reels">
   <p class="intro">Reels in the style of <b>pequenolector.es</b>: 4 of its pages were saved once as examples, the harness turns them into 3 templates, and the factory fills them with our books. Nothing here browses the site or publishes anything.</p>
   <div class="stats">
@@ -993,6 +993,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px}
         <img src="<?= h($rfWeb . '/' . $r['cover']) ?>" alt="<?= h($r['title']) ?>" loading="lazy" style="width:100%;border-radius:8px">
       <?php endif ?>
       <div data-noi18n><b><?= h($r['star']) ?> <?= h($r['title']) ?></b></div>
+      <?php if (substr($r['date'] ?? '', 0, 10) === date('Y-m-d')): ?><div><span class="tag posted">Today</span></div><?php endif ?>
       <div class="when"><?= ($r['date'] ?? '') !== '' ? h(date('D j M', strtotime($r['date']))) . ' · ' . h(substr($r['date'], 11, 5)) . ' · ' : 'Reserve · ' ?><?= h($rfKinds[$r['template']] ?? $r['template']) ?> · <?= h($r['seconds']) ?> s<?= $r['lines_checked'] !== '' ? ' · ✓ ' . h($r['lines_checked']) : '' ?></div>
       <div class="acts"><button class="btn rfcopy" data-c="<?= h($r['caption']) ?>">Copy caption</button><a class="btn" href="<?= h($r['link']) ?>" target="_blank" rel="noopener">Shop page</a><?php $pz = $rfPosted[$r['id']] ?? null; ?><button class="btn rfpost<?= $pz ? ' primary' : '' ?>" data-id="<?= h($r['id']) ?>" title="Tick it once the reel is on Instagram; Move then leaves its date alone"><?= $pz ? '✔ Posted' : 'Mark as posted' ?></button></div>
       <?php if ($pz): ?><div class="when rfpz">✔ <span data-noi18n><?= h($pz['who']) ?></span> · <?= h(date('j M H:i', strtotime($pz['at']))) ?></div><?php endif ?>

@@ -4,11 +4,19 @@ The newest week first. Each line is something the team will notice on the dashbo
 
 ## Week of 14 December 2026
 
+**Monday 14 December:** a **simple home screen**, as the boss asked ("even a 5-year-old could use it").
+- Opening the dashboard now shows one big card (✅ *Everything is ready* or ⏰ *Some dates have passed*) and three giant buttons: ⏰ **Fix the dates** (only when needed, about 1 minute, does pins, Instagram and reels in one go), 🔍 **Check everything** (the self-test, 5 seconds) and 📅 **See this week**.
+- **Coming next:** the next 4 posts with their pictures, day, time and channel.
+- English or Spanish with one button, light or dark, and it works on a phone.
+- Everything else is one click away: **All tools →** (and **🏠 Home** to come back).
+- First use: Fix the dates moved 6 pins, 8 Instagram posts and 2 reels to start 15 Dec; Check everything passed 16 of 16.
+
 **Monday 14 December:** reels are now **lists with books**, as the boss asked after the first samples.
 - **Example list named:** pequenolector.es *24 libros sobre Felicidad para 7-9 años* (opened once with the team's OK; only the list name, the book titles and the card layout were noted). Their card: cover, title, author, short pitch, then Idioma / Edad / Extensión.
 - **New list reel:** the list title, then one card per book (*1 de 8*, cover, title, Edad and Idioma, the one-line pitch), and at the end the whole list at a glance with every title and cuentosconvalor.es. About 3.6 s per book, 20–35 s per reel.
 - **23 lists** instead of 15: Reyes, 3 to 5 years, high contrast for babies, verse for babies, emotions, reading as a family, other languages (Galician, Catalan, English), Christmas gifts for babies and for 2 to 6 years. A list with exactly the same books as another is skipped.
 - **Plan is lists first:** one list a day at 17:30 Madrid, the Christmas lists and *Nuestros 4 imprescindibles* first, the Reyes list after 27 December; book cards and reviews only after the 23 lists (they stay ready in reserve).
+- **Reels tab:** *Book list* is the first filter, the lists come first in date order, and the reel planned for today has a green **Today** tag.
 
 ## Week of 7 December 2026
 
