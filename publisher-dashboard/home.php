@@ -1,0 +1,214 @@
+<?php
+/*
+ * The simple home screen: one answer ("ready" or "fix the dates") and three big buttons.
+ * Shown by index.php before its own page, unless the address has ?all (the full dashboard with every tool).
+ * Uses the data index.php has already read ($pins, $ig, $reels, $pastPins, $pastIg, $pastReels ...) and its actions.
+ */
+$stale = $pastPins + $pastIg + $pastReels;
+$weekEnd = date('Y-m-d\TH:i', strtotime('+7 days'));
+$inWeek = fn($w) => $w && $w >= $nowM && $w < $weekEnd;
+$weekN = count(array_filter($pins, fn($p) => $inWeek($p['when']))) + count(array_filter($ig, fn($p) => $inWeek($p['when'])))
+       + count(array_filter($reels, fn($r) => $inWeek(str_replace(' ', 'T', (string)($r['date'] ?? ''))) && !isset($rfPosted[$r['id']])));
+$lastChecks = array_filter([$last ?? null, $lastIg ?? null]);
+$problems = (bool)array_filter($lastChecks, fn($c) => !$c['ok']);
+$state = $stale ? 'fix' : ($problems ? 'bad' : 'ok');
+$fixSteps = array_values(array_filter([
+    $pastPins ? ['pin', '📌', 'Pinterest', 'Pinterest'] : null,
+    ($pastIg && $igHasTool) ? ['ig', '📸', 'Instagram', 'Instagram'] : null,
+    $pastReels ? ['reels', '🎬', 'Reels', 'Reels'] : null,
+]));
+$days = ['Monday' => 'lunes', 'Tuesday' => 'martes', 'Wednesday' => 'miércoles', 'Thursday' => 'jueves', 'Friday' => 'viernes', 'Saturday' => 'sábado', 'Sunday' => 'domingo'];
+$months = ['January' => 'enero', 'February' => 'febrero', 'March' => 'marzo', 'April' => 'abril', 'May' => 'mayo', 'June' => 'junio', 'July' => 'julio', 'August' => 'agosto', 'September' => 'septiembre', 'October' => 'octubre', 'November' => 'noviembre', 'December' => 'diciembre'];
+$dateEn = date('l j F');
+$dateEs = strtr(date('l j \d\e F'), $days + $months);
+function t2(string $en, string $es): string { return '<span class="en">' . $en . '</span><span class="es">' . $es . '</span>'; }
+?><!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>(d=>{const l=localStorage.getItem('publisher-lang')==='es'?'es':'en';d.lang=l;d.classList.add(l);const t=localStorage.getItem('publisher-theme');if(t)d.dataset.theme=t})(document.documentElement)</script>
+<title>Publisher · Cuentos con Valores</title>
+<style>
+:root{--ink:#1f2328;--muted:#5b636d;--bg:#f5f6f8;--card:#fff;--line:#e3e6ea;--ok:#1a7f37;--okbg:#e6f6ea;--warn:#9a5b00;--warnbg:#fff4d6;--bad:#cf222e;--badbg:#fdecee;--pin:#e60023;--ig:#c13584}
+:root[data-theme=dark]{--ink:#e6e9ed;--muted:#9aa3ad;--bg:#14171b;--card:#1c2128;--line:#30363d;--okbg:#16301f;--warnbg:#33290f;--badbg:#3a1d20;--ok:#4cc26a;--bad:#ff7b72;--warn:#e0a32e;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--ink:#e6e9ed;--muted:#9aa3ad;--bg:#14171b;--card:#1c2128;--line:#30363d;--okbg:#16301f;--warnbg:#33290f;--badbg:#3a1d20;--ok:#4cc26a;--bad:#ff7b72;--warn:#e0a32e;color-scheme:dark}}
+html.en .es,html.es .en{display:none}
+*{box-sizing:border-box}
+body{margin:0;font:20px/1.4 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:900px;margin:0 auto;padding:28px 20px 40px}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+.top h1{font-size:30px;margin:0;flex:1}.top .date{color:var(--muted);font-size:18px;width:100%;order:3}
+.small{font:inherit;font-size:16px;font-weight:700;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:8px 16px;cursor:pointer;text-decoration:none}
+.status{border-radius:24px;padding:28px 30px;display:flex;align-items:center;gap:24px;margin-bottom:26px}
+.status .face{font-size:84px;line-height:1}
+.status b{display:block;font-size:34px;line-height:1.15}.status span.sub{display:block;font-size:20px;margin-top:6px}
+.status.ok{background:var(--okbg);color:var(--ok)}.status.fix{background:var(--warnbg);color:var(--warn)}.status.bad{background:var(--badbg);color:var(--bad)}
+.status .sub{color:var(--ink)}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.big button,.big a{font:inherit;font-size:26px;font-weight:800;border:0;border-radius:24px;padding:30px 20px;min-height:190px;cursor:pointer;text-decoration:none;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.18);transition:transform .08s}
+.big button:active,.big a:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+.big .i{font-size:64px;line-height:1}.big small{font-size:17px;font-weight:600;opacity:.92}
+.b-fix{background:#d97706}.b-check{background:#1a7f37}.b-week{background:#1f5fbf}
+.big button:disabled{opacity:.6;cursor:wait}
+:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+.result{display:none;margin-top:24px;border-radius:24px;padding:24px 28px;font-size:22px}
+.result.on{display:block}.result.ok{background:var(--okbg)}.result.bad{background:var(--badbg)}.result.run{background:var(--card);border:2px solid var(--line)}
+.result h2{margin:0 0 8px;font-size:30px}.result ul{margin:8px 0 0;padding-left:24px;font-size:19px}.result li{margin:6px 0}
+.steps{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px}.steps div{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 16px;font-weight:700}
+.steps .done{border-color:var(--ok);color:var(--ok)}.steps .now{border-color:#d97706}.steps .err{border-color:var(--bad);color:var(--bad)}
+.all{display:block;text-align:center;margin-top:34px;font-size:19px;color:var(--muted)}
+.all a{color:inherit;font-weight:700}
+.name{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 18px;margin-bottom:22px;font-size:19px}
+.name input{font:inherit;padding:8px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);min-width:0;flex:1}
+.name button{font:inherit;font-weight:800;border:0;border-radius:12px;padding:9px 18px;background:#1a7f37;color:#fff;cursor:pointer}
+[hidden]{display:none!important}
+.nxh{font-size:24px;margin:34px 0 12px}
+.next{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.nc{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:10px;text-align:center}
+.nc img,.nc .ph{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:12px;display:block;background:var(--bg)}
+.nc .ph{display:flex;align-items:center;justify-content:center;font-size:48px}
+.nc b{display:block;margin-top:8px;font-size:18px}
+.ch{display:inline-block;margin-top:4px;padding:2px 12px;border-radius:99px;color:#fff;font-size:15px;font-weight:700}
+.ch-pinterest{background:var(--pin)}.ch-instagram,.ch-reel{background:var(--ig)}
+@media (max-width:600px){.next{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:600px){body{font-size:18px}.status{flex-direction:column;text-align:center;padding:22px}.status .face{font-size:64px}.status b{font-size:28px}.big button,.big a{min-height:150px;font-size:23px}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <h1><?= t2('Hello 👋', 'Hola 👋') ?></h1>
+    <button class="small" id="lang" data-noi18n><?= t2('Español', 'English') ?></button>
+    <div class="date"><?= t2(h($dateEn), h($dateEs)) ?><span id="me"></span></div>
+  </div>
+
+  <form class="name" id="namebar" hidden>
+    <span>👤 <?= t2('What is your name?', '¿Cómo te llamas?') ?></span>
+    <input id="nameinput" maxlength="40" autocomplete="given-name" aria-label="Name">
+    <button type="submit"><?= t2('OK', 'Vale') ?></button>
+  </form>
+
+  <div class="status <?= $state ?>" id="status" role="status">
+    <?php if ($state === 'ok'): ?>
+      <div class="face">✅</div>
+      <div><b><?= t2('Everything is ready', 'Todo está listo') ?></b>
+        <span class="sub"><?= t2("$weekN posts planned for the next 7 days.", "$weekN publicaciones planificadas para los próximos 7 días.") ?></span></div>
+    <?php elseif ($state === 'fix'): ?>
+      <div class="face">⏰</div>
+      <div><b><?= t2('Some dates have passed', 'Algunas fechas ya pasaron') ?></b>
+        <span class="sub"><?= t2('Press the orange button. It takes about 1 minute.', 'Pulsa el botón naranja. Tarda más o menos 1 minuto.') ?></span></div>
+    <?php else: ?>
+      <div class="face">⚠️</div>
+      <div><b><?= t2('Something needs a look', 'Hay algo que revisar') ?></b>
+        <span class="sub"><?= t2('Press “Check everything” to see what.', 'Pulsa «Revisar todo» para ver qué.') ?></span></div>
+    <?php endif; ?>
+  </div>
+
+  <div class="big">
+    <?php if ($stale): ?>
+    <button class="b-fix" id="fix"><span class="i">⏰</span><?= t2('Fix the dates', 'Arreglar las fechas') ?><small><?= t2('Same posts, starting tomorrow', 'Lo mismo, empezando mañana') ?></small></button>
+    <?php endif; ?>
+    <button class="b-check" id="check"><span class="i">✅</span><?= t2('Check everything', 'Revisar todo') ?><small><?= t2('5 seconds', '5 segundos') ?></small></button>
+    <a class="b-week" href="?view=week"><span class="i">📅</span><?= t2('See this week', 'Ver esta semana') ?><small><?= t2('To read or print', 'Para leer o imprimir') ?></small></a>
+  </div>
+
+  <div class="result" id="result" aria-live="polite"></div>
+
+  <?php
+  // Coming next: the next 4 planned posts, with their pictures
+  $nx = [];
+  foreach ($pins as $p) if ($p['when'] && $p['when'] >= $nowM) $nx[] = ['w' => $p['when'], 'ch' => 'Pinterest', 'img' => $p['img'], 't' => $p['title']];
+  foreach ($ig as $p) if ($p['when'] && $p['when'] >= $nowM) $nx[] = ['w' => $p['when'], 'ch' => 'Instagram', 'img' => $p['img'], 't' => $p['book']];
+  foreach ($reels as $r) { $w = str_replace(' ', 'T', substr((string)($r['date'] ?? ''), 0, 16));
+    if ($w && $w >= $nowM && !isset($rfPosted[$r['id']])) $nx[] = ['w' => $w, 'ch' => 'Reel', 'img' => $rfWeb0 . '/' . $r['cover'], 't' => $r['title']]; }
+  usort($nx, fn($a, $b) => strcmp($a['w'], $b['w']));
+  $nx = array_slice($nx, 0, 4);
+  $dEn = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat']; $dEs = ['dom','lun','mar','mié','jue','vie','sáb'];
+  if ($nx): ?>
+  <h2 class="nxh"><?= t2('Coming next', 'Lo próximo') ?></h2>
+  <div class="next">
+    <?php foreach ($nx as $n): $ts = strtotime(str_replace('T', ' ', $n['w'])); $dw = (int)date('w', $ts);
+      $when = date('Y-m-d', $ts) === date('Y-m-d', strtotime('+1 day')) ? t2('Tomorrow', 'Mañana') : t2($dEn[$dw] . ' ' . date('j', $ts), $dEs[$dw] . ' ' . date('j', $ts)); ?>
+    <div class="nc"><?= $n['img'] ? '<img src="' . h($n['img']) . '" alt="' . h($n['t']) . '">' : '<div class="ph">🖼️</div>' ?>
+      <b><?= $when ?> · <?= date('H:i', $ts) ?></b><span class="ch ch-<?= strtolower($n['ch']) ?>"><?= h($n['ch']) ?></span></div>
+    <?php endforeach; ?>
+  </div>
+  <?php endif; ?>
+
+  <p class="all"><a href="?all"><?= t2('All tools', 'Todas las herramientas') ?> →</a></p>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const ES = document.documentElement.lang === 'es';
+const T = (en, es) => ES ? es : en;
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const TOMORROW = <?= json_encode($tomorrow) ?>;
+const FIX = <?= json_encode(array_map(fn($s) => ['k' => $s[0], 'icon' => $s[1], 'name' => $s[2]], $fixSteps)) ?>;
+const PIN_MEDIA = <?= json_encode(DEFAULT_MEDIA_BASE) ?>, IG_MEDIA = <?= json_encode($igMedia) ?>;
+
+// language: the same setting as the full dashboard
+$('#lang').onclick = () => { localStorage.setItem('publisher-lang', ES ? 'en' : 'es'); location.reload(); };
+
+// name: asked once, so the Activity log says who did what
+const setName = n => { n = (n || '').trim().slice(0, 40); if (!n) return;
+  localStorage.setItem('publisher-name', n); document.cookie = 'pubname=' + encodeURIComponent(n) + ';path=/;max-age=31536000;SameSite=Lax';
+  $('#me').textContent = ' · 👤 ' + n; $('#namebar').hidden = true; };
+const known = localStorage.getItem('publisher-name');
+if (known) setName(known); else $('#namebar').hidden = false;
+$('#namebar').onsubmit = e => { e.preventDefault(); setName($('#nameinput').value); };
+
+const show = (cls, html) => { const r = $('#result'); r.className = 'result on ' + cls; r.innerHTML = html; r.scrollIntoView({behavior: 'smooth', block: 'nearest'}); };
+const post = (action, data = {}) => { const fd = new FormData(); for (const k in data) fd.append(k, data[k]);
+  return fetch('?action=' + action, {method: 'POST', body: fd}).then(r => r.json()).catch(() => ({ok: false, hint: T('The page could not reach Laragon. Is it running?', 'La página no llega a Laragon. ¿Está encendido?')})); };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const busy = on => document.querySelectorAll('.big button').forEach(b => b.disabled = on);
+
+// ⏰ Fix the dates: pins, Instagram and reels, one after the other, nothing else changes
+if ($('#fix')) $('#fix').onclick = async () => {
+  busy(true);
+  const steps = FIX.map(s => ({...s, st: ''}));
+  const draw = title => show('run', `<h2>${title}</h2><div class="steps">${steps.map(s => `<div class="${s.st}">${s.icon} ${esc(s.name)} ${s.st === 'done' ? '✔' : s.st === 'err' ? '✖' : s.st === 'now' ? '…' : ''}</div>`).join('')}</div>`);
+  let bad = null;
+  for (const s of steps) {
+    s.st = 'now'; draw(T('Fixing the dates…', 'Arreglando las fechas…'));
+    let j;
+    if (s.k === 'pin') j = await post('generate', {start: TOMORROW, january: '1', media_base: PIN_MEDIA, roll: '1'});
+    if (s.k === 'reels') j = await post('reelsmove');
+    if (s.k === 'ig') {
+      j = await post('ig_make', {start: TOMORROW, novideo: '1', media_base: IG_MEDIA, roll: '1'});
+      if (j.ok) for (let n = 0; n < 120; n++) { await sleep(2000); const st = await fetch('?action=ig_status').then(r => r.json()).catch(() => null); if (st && st.done) { j = st; break; } }
+    }
+    s.st = j && j.ok ? 'done' : 'err';
+    if (!(j && j.ok)) { bad = j; break; }
+  }
+  draw(bad ? T('Something went wrong', 'Algo salió mal') : T('Done! Reloading…', '¡Hecho! Recargando…'));
+  if (!bad) { setTimeout(() => location.reload(), 1200); return; }
+  $('#result').className = 'result on bad';
+  $('#result').insertAdjacentHTML('beforeend', `<p>${esc((bad && bad.hint) || T('Press “All tools” and try there, or ask for help.', 'Pulsa «Todas las herramientas» e inténtalo allí, o pide ayuda.'))}</p>`);
+  busy(false);
+};
+
+// ✅ Check everything: the self-test, shown as one answer
+$('#check').onclick = async () => {
+  busy(true); show('run', `<h2>${T('Checking…', 'Revisando…')}</h2>`);
+  const j = await post('selftest');
+  busy(false);
+  if (!j.lines) { show('bad', `<h2>⚠️ ${T('The check could not run', 'No se pudo revisar')}</h2><p>${esc(j.hint || '')}</p>`); return; }
+  const [pass, warn, fail] = j.sum || [0, 0, 0];
+  if (!warn && !fail) { show('ok', `<h2>✅ ${T('All good!', '¡Todo bien!')}</h2><p>${T(`${pass} checks passed.`, `${pass} comprobaciones correctas.`)}</p>`); return; }
+  // only the lines that need someone, each with what to do
+  const items = []; let cur = null;
+  for (const l of j.lines) {
+    if (/^(WARN|FAIL)/.test(l)) { cur = {what: l.replace(/^(WARN|FAIL)\s+\S+\s+/, ''), fix: ''}; items.push(cur); }
+    else if (/^\s+->/.test(l) && cur) cur.fix = l.replace(/^\s+->\s*/, '');
+    else cur = null;
+  }
+  show(fail ? 'bad' : 'ok', `<h2>${fail ? '⚠️ ' + T('Something needs fixing', 'Hay que arreglar algo') : '👀 ' + T('Almost: one thing to look at', 'Casi: hay algo que mirar')}</h2>
+    <ul>${items.map(i => `<li><b>${esc(i.what)}</b>${i.fix ? '<br>👉 ' + esc(i.fix) : ''}</li>`).join('')}</ul>`);
+};
+</script>
+</body>
+</html>

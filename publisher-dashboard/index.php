@@ -598,6 +598,8 @@ h1{font-size:20px;margin:0}.sub{color:#5b636d;margin:2px 0 12px}
 </body></html><?php
     exit;
 }
+// The simple home screen comes first; the full dashboard with every tool is at ?all
+if (!isset($_GET['all']) && is_file(__DIR__ . '/home.php')) { require __DIR__ . '/home.php'; exit; }
 ?><!DOCTYPE html>
 <html lang="en">
 <head>
@@ -724,6 +726,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px}
     <button data-t="activity" title="Who did what on this page, and when">Activity</button>
   </nav>
   <button class="btn small" id="whoami" title="Change your name" data-noi18n hidden></button>
+  <a class="btn small" href="./" title="The simple screen with the big buttons">🏠 Home</a>
   <a class="btn small" href="?action=export" id="exportbtn" title="One zip with all Pinterest upload files, the Instagram plan and the factory reels plan (CSV, Metricool, data), plus a note explaining each file">⬇ Export everything</a>
   <button class="btn small" id="themebtn" title="Light or dark page (this browser only)" aria-label="Light or dark page" data-noi18n>◐</button>
   <button class="btn small" id="helpbtn" title="Show how to use this page">? Help</button>
@@ -1545,6 +1548,7 @@ const ES = {
   'Light or dark page (this browser only)': 'Página clara u oscura (solo este navegador)',
   'Large view': 'Vista grande', 'Previous': 'Anterior', 'Next': 'Siguiente', 'Hide help': 'Ocultar ayuda', 'Light or dark page': 'Página clara u oscura',
   'Moved the pins to start on': 'Movió los pines para empezar el', 'Moved the Instagram plan to start on': 'Movió el plan de Instagram para empezar el',
+  '🏠 Home': '🏠 Inicio', 'The simple screen with the big buttons': 'La pantalla sencilla con los botones grandes',
   // instagram tab
   'Make the posts': 'Crear las publicaciones', 'First day of the plan': 'Primer día del plan', 'Keep the reels already made (fast)': 'Mantener los reels ya creados (rápido)',
   'Advanced: where the files will be online': 'Avanzado: dónde estarán los archivos en línea', '▶ Make posts': '▶ Crear publicaciones', 'Last made:': 'Creado por última vez:',
