@@ -502,6 +502,25 @@ def lists(tpl, items):
     return out
 
 
+def benefit(b):
+    """What the child gets from the book, short: the first sentence of the team's pitch
+    (e.g. 'Alto contraste para sus primeros ojos'); if that one tells the plot (long), the first one of the format line."""
+    first = lambda x: re.split(r"(?<=[.!?])\s", (x or "").strip())[0].rstrip(".")
+    text = first(b["lines"]["pitch"])
+    if len(text) > 60 and b["lines"].get("format"):
+        text = first(b["lines"]["format"])
+    if len(text) > 70:
+        text = text[:70].rsplit(" ", 1)[0].rstrip(",;:") + "…"
+    return text
+
+
+def benefit_box(text):
+    t = text_block(text.upper(), "Bold", 46, W - 260, 3, "#1F1F1F")
+    box = card(t.width + 60, t.height + 40, "#FFFFFF", 18)
+    box.alpha_composite(t, (30, 22))
+    return box
+
+
 def make_lista(tpl, lst):
     style = lst["style"]
     bg, accent, fg = STYLE[style]
@@ -513,12 +532,12 @@ def make_lista(tpl, lst):
     sub = pill("UNA LISTA DE " + BRAND.upper(), 28, accent, on)
     count = text_block(f"{n} libros, uno a uno", "Bold", 44, W - 160, 1, fg)  # what follows, like their list heading
     # one card per book, the parts of a pequenolector list card in their order: cover, title, facts, one-line pitch
-    covers = [shadow(fit(load_cover(b["cover"]), 620, 640)) for b in lst["books"]]
-    names = [text_block(b["title"], "ExtraBold", 58, W - 160, 2, fg) for b in lst["books"]]
-    light = style not in ("navidad", "dormir")
-    facts = [[pill(c, 32, "#FFFFFF" if light else "#00000055", fg if light else "#FFFFFF")
-              for c in (f"Edad: {b['age_label']}", f"Idioma: {b['lang']}")] for b in lst["books"]]
-    pitches = [text_block(b["lines"]["pitch"][:150], "Medium", 44, W - 180, 3, fg) for b in lst["books"]]
+    # one card per book, in the layout of the list reels that do best on Instagram (14 Dec, competitors.json):
+    # a white box on top with what the child gets from the book, the cover, its title, the recommended age at the bottom
+    covers = [shadow(fit(load_cover(b["cover"]), 680, 720)) for b in lst["books"]]
+    names = [text_block(b["title"], "ExtraBold", 56, W - 160, 2, fg) for b in lst["books"]]
+    gains = [benefit_box(benefit(b)) for b in lst["books"]]
+    ages = [pill(f"Edad recomendada: {b['age_label']}", 40, accent, on) for b in lst["books"]]
     nums = [pill(f"{i + 1} de {n}", 44, accent, on) for i in range(n)]
     strip = Image.new("RGBA", (W, 260), (0, 0, 0, 0))
     x = 60
@@ -548,16 +567,13 @@ def make_lista(tpl, lst):
             t0 = intro + per * i
             if t0 - 0.2 <= t < t0 + per + 0.2:
                 a = ease((t - t0) / 0.3) * (1 - ease((t - t0 - per + 0.15) / 0.3))
-                put(f, nums[i], 200, a)
-                put(f, covers[i], 290, a, 80)
-                y = 290 + covers[i].height + 10
-                put(f, names[i], y, a, 30)
-                y += names[i].height + 16
-                x = (W - sum(c.width for c in facts[i]) - 16) // 2
-                for c in facts[i]:
-                    put(f, c, y, ease((t - t0 - 0.4) / 0.4) * a, 15, x)
-                    x += c.width + 16
-                put(f, pitches[i], y + facts[i][0].height + 24, ease((t - t0 - 0.8) / 0.5) * a, 20)
+                put(f, nums[i], 130, a)
+                put(f, gains[i], 230, a, 20)
+                y = 230 + gains[i].height + 20
+                put(f, covers[i], y, ease((t - t0 - 0.15) / 0.3) * a, 80)
+                y += covers[i].height + 6
+                put(f, names[i], y, ease((t - t0 - 0.3) / 0.4) * a, 30)
+                put(f, ages[i], max(y + names[i].height + 24, 1560), ease((t - t0 - 0.5) / 0.4) * a, 15)
         if t > end_t:
             # the whole list at a glance, as on their list page: the list name, then every book in it
             p = ease((t - end_t) / 0.5)

@@ -24,6 +24,7 @@ The newest week first. Each line is something the team will notice on the dashbo
 - **Self-test** checks the lists too: at least 15 book lists, no list left without a date while book cards have one, and the lists calendar is made.
 - **List reels open with the book count** (*8 libros, uno a uno*) under the covers, so viewers know what follows. The Metricool note now says about 70 MB for the 28 dated reels (lists are longer).
 - **Competitors on Instagram:** 9 Spanish children's book publishers and shops (NubeOcho, Flamboyant, Kalandraka, Babidi-bú, Cuento de Luz, Combel, Infantilandia, Musarañas, Pequeño Lector) saved in `examples/instagram/competitors.json`, as the boss asked; their reel formats get filled in once watched.
+- **List reels in the competitor style:** each book card now has a white box on top with what the child gets from the book (from the team's pitch in book_lines.csv), a bigger cover, the title, and *Edad recomendada* at the bottom, like the list reels that do best on Instagram.
 
 ## Week of 7 December 2026
 

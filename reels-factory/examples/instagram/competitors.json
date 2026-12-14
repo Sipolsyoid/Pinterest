@@ -1,16 +1,99 @@
 {
  "page": "instagram-competitors",
  "saved": "2026-12-14",
- "why": "Boss, 14 Dec: 'Show me examples of reels that done by competitors.' Spanish children's book publishers and shops, plus pequenolector's own account. Accounts found by web search; their reels were NOT viewed yet (Instagram needs a sign-in). Fill 'reel_format' per account after watching 2-3 reels: structure only, no copied media or text.",
+ "why": "Boss, 14 Dec: 'Show me examples of reels that done by competitors.' Watched 14 Dec in a signed-in browser (read only). Structure only: our own words, no copied media or captions. Likes are as seen on 14 Dec.",
  "accounts": [
-  {"name": "Pequeño Lector", "kind": "book guide (our example site)", "reels": "https://www.instagram.com/pequenolectores/reels/", "reel_format": null},
-  {"name": "NubeOcho", "kind": "publisher, picture books", "reels": "https://www.instagram.com/nubeochobooks/reels/", "reel_format": null},
-  {"name": "Editorial Flamboyant", "kind": "publisher, picture books", "reels": "https://www.instagram.com/flamboyanteditorial/reels/", "reel_format": null},
-  {"name": "Kalandraka", "kind": "publisher, picture books", "reels": "https://www.instagram.com/kalandraka_editora/reels/", "reel_format": null},
-  {"name": "Babidi-bú", "kind": "publisher, children's books", "reels": "https://www.instagram.com/babidibulibros/reels/", "reel_format": null},
-  {"name": "Cuento de Luz", "kind": "publisher, values / picture books", "reels": "https://www.instagram.com/cuentodeluz/reels/", "reel_format": null},
-  {"name": "Combel", "kind": "publisher, baby and toddler books", "reels": "https://www.instagram.com/combeleditorial/reels/", "reel_format": null},
-  {"name": "Infantilandia", "kind": "online children's bookshop", "reels": "https://www.instagram.com/infantilandia.es/reels/", "reel_format": null},
-  {"name": "Librería Musarañas", "kind": "children's bookshop", "reels": "https://www.instagram.com/libreria_musaranas/reels/", "reel_format": null}
+  {
+   "name": "Pequeño Lector",
+   "kind": "book guide (our example site)",
+   "reels": "https://www.instagram.com/pequenolectores/reels/",
+   "reel_format": "No reels (4 posts). Their strength is the website lists, not Instagram."
+  },
+  {
+   "name": "NubeOcho",
+   "kind": "publisher, picture books",
+   "reels": "https://www.instagram.com/nubeochobooks/reels/",
+   "reel_format": "One book per reel, mostly English: question hook ('do you like X?'), pages flipped in hand. ~0.9-3.5K views."
+  },
+  {
+   "name": "Editorial Flamboyant",
+   "kind": "publisher, picture books",
+   "reels": "https://www.instagram.com/flamboyanteditorial/reels/",
+   "reel_format": "Book in hand + text hook on top; best list-like one is an author collection ('do you know all the books by ...?'), several covers in a row. Also plush/merch and author-talking reels. ~2-7K views, 100-150 likes."
+  },
+  {
+   "name": "Kalandraka",
+   "kind": "publisher, picture books",
+   "reels": "https://www.instagram.com/kalandraka_editora/reels/",
+   "reel_format": "News clips, prizes, author events. Not list style. Top reel 28.7K views (TV clip about a prize)."
+  },
+  {
+   "name": "Babidi-bú",
+   "kind": "publisher, children's books",
+   "reels": "https://www.instagram.com/babidibulibros/reels/",
+   "reel_format": "Book trailers (animated covers), events, call for manuscripts. Not list style."
+  },
+  {
+   "name": "Cuento de Luz",
+   "kind": "publisher, values / picture books",
+   "reels": "https://www.instagram.com/cuentodeluz/reels/",
+   "reel_format": null
+  },
+  {
+   "name": "Combel",
+   "kind": "publisher, baby and toddler books",
+   "reels": "https://www.instagram.com/combeleditorial/reels/",
+   "reel_format": null
+  },
+  {
+   "name": "Infantilandia",
+   "kind": "online children's bookshop",
+   "reels": "https://www.instagram.com/infantilandia.es/reels/",
+   "reel_format": "Almost no reels (2-3, toys). Not useful."
+  },
+  {
+   "name": "Librería Musarañas",
+   "kind": "children's bookshop",
+   "reels": "https://www.instagram.com/libreria_musaranas/reels/",
+   "reel_format": null
+  }
+ ],
+ "list_reels_found": [
+  {
+   "url": "https://www.instagram.com/reel/DgX-3SRs18l/",
+   "who": "kaizen_rey_libros (sells children's books)",
+   "likes": "3.6K",
+   "format": "Video, no face. White box at the top with the benefit (what the child gains), cover held in hand in front of a bookshelf, 'recommended age' line at the bottom. Next book every few seconds. Closest to our factory."
+  },
+  {
+   "url": "https://www.instagram.com/reel/DgdKv1NsqK9/",
+   "who": "kaizen_rey_libros",
+   "likes": "20K",
+   "format": "Same layout on a plain cloth background: benefit box on top, one cover per shot, books one by one."
+  },
+  {
+   "url": "https://www.instagram.com/reel/C4ime4JrfCV/",
+   "who": "entrelibrosconrocio (children's bookseller, prices in caption)",
+   "likes": "228K",
+   "format": "Topic label over the book (e.g. 'preventing abuse'), then the next topic and book. Person holds the books; numbered list with prices in the caption."
+  },
+  {
+   "url": "https://www.instagram.com/reel/Dcq8aDaNpAO/",
+   "who": "littlebookswithmali (book recommender, 3-6 years)",
+   "likes": "14K (4K comments)",
+   "format": "Same topic-label-per-book format for ages 3-6; caption asks to comment a word to get the list."
+  },
+  {
+   "url": "https://www.instagram.com/reel/DZ4QpjBC-im/",
+   "who": "_mil_historias_que_contar (book recommender)",
+   "likes": "9.6K",
+   "format": "Hands only on a wooden table: each book shown and opened, no on-screen text; titles and one-line pitches listed in the caption."
+  }
+ ],
+ "takeaways": [
+  "Format to copy: one book per shot, short label on top (topic or benefit), age at the bottom, next book every 3-4 s. Our list cards already do this with covers.",
+  "The label is a benefit or topic for the parent (emotions, confidence), not the book's plot.",
+  "Put the numbered list with titles in the caption; 'comment a word to get the list' gets thousands of comments.",
+  "Spanish publishers (Flamboyant, Kalandraka, NubeOcho, Babidi-bu) do not post list reels: trailers and events only, ~100-150 likes."
  ]
 }

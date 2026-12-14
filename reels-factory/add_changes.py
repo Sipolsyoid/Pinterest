@@ -47,7 +47,8 @@ MON_LINES = [
     "- **Lists calendar** (`output/lists.csv`, ⬇ *Lists calendar* on the Reels tab, also in ⬇ Export): one row per day with the date, the list name, how many books and the books, for Excel or the boss.",
     "- **Lists calendar** in the user guide (Reels, step 3) and the factory README; `add_docs.py` adds the guide line without touching the rest of the guide.",
     "- **List reels open with the book count** (*8 libros, uno a uno*) under the covers, so viewers know what follows. The Metricool note now says about 70 MB for the 28 dated reels (lists are longer).",
-    "- **Competitors on Instagram:** 9 Spanish children's book publishers and shops (NubeOcho, Flamboyant, Kalandraka, Babidi-bú, Cuento de Luz, Combel, Infantilandia, Musarañas, Pequeño Lector) saved in `examples/instagram/competitors.json`, as the boss asked; their reel formats get filled in once watched.",
+    "- **Competitors on Instagram:** 9 Spanish children's book publishers and shops (NubeOcho, Flamboyant, Kalandraka, Babidi-bú, Cuento de Luz, Combel, Infantilandia, Musarañas, Pequeño Lector) saved in `examples/instagram/competitors.json`, as the boss asked, with what each one's reels look like, plus 5 list reels to learn from (links checked as videos, format notes, takeaways). Structure only, nothing copied.",
+    "- **List reels in the competitor style:** each book card now has a white box on top with what the child gets from the book (from the team's pitch in book_lines.csv), a bigger cover, the title, and *Edad recomendada* at the bottom, like the list reels that do best on Instagram.",
     "- **Self-test** checks the lists too: at least 15 book lists, no list left without a date while book cards have one, and the lists calendar is made.",
 ]
 
