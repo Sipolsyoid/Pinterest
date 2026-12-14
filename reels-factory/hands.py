@@ -210,7 +210,11 @@ def make_hand_lista(tpl, lst, style, clips=None):
     covers = [clean_cover(b["cover"]) for b in lst["books"]]
     gains = [fx.benefit_box(fx.benefit(b)) for b in lst["books"]]
     ages = [fx.pill(f"Edad recomendada: {b['age_label']}", 44, accent, on) for b in lst["books"]]
-    nums = [fx.pill(f"{i + 1} de {n}", 40, accent, on) for i in range(n)]
+    if lst.get("rank"):  # same medals as the factory's ranking lists: 1º gold, 2º silver, 3º bronze
+        medal = ["#E8B730", "#B9C0C8", "#C98A4B"]
+        nums = [fx.pill(f"{i + 1}º", 52, medal[i] if i < 3 else accent, "#1F1F1F" if i < 3 else on) for i in range(n)]
+    else:
+        nums = [fx.pill(f"{i + 1} de {n}", 40, accent, on) for i in range(n)]
     if style == "cartoon":
         sleeve = accent
         layers = [book_in_hand(c, sleeve) for c in covers]
