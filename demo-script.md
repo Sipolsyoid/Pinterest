@@ -6,7 +6,9 @@ Open **http://localhost/pinterest/publisher-dashboard/** in the browser on this 
 
 2. **Made for the team (45 s).** The first time, the page asks for **your name**; the **Activity** tab then shows who made, checked, downloaded or exported what, and when (CSV download). **ES / EN** switches the whole page to Spanish. **? Help** opens a short guide.
 
-3. **Overview tab (1 min).** One screen for both channels: how many pins and posts are planned, what goes out today and this week, and the last **Pinterest and Instagram** checks ("✔ Ready"). If a date has passed while we wait for the account, a ⚠ box offers **Move to start tomorrow**: same pins and posts, new dates. **🩺 Self-test** checks everything in 5 seconds: today **15 passed, 0 failed**.
+3. **Home screen (45 s).** The page opens on one big card and giant buttons, "so easy a 5-year-old could use it": ⏰ **Fix the dates** when the card asks, 🔍 **Check everything** (all good in 5 seconds), 📅 **See this week**, and **Coming next** with the next 4 posts' pictures. **All tools →** opens everything below; **🏠 Home** comes back.
+
+   **Overview tab (1 min).** One screen for both channels: how many pins and posts are planned, what goes out today and this week, and the last **Pinterest and Instagram** checks ("✔ Ready"). If a date has passed while we wait for the account, a ⚠ box offers **Move to start tomorrow**: same pins and posts, new dates. **🩺 Self-test** checks everything in 5 seconds: today **15 passed, 0 failed**.
 
 4. **Pinterest tab: Make → Check → Download (1.5 min).**
    - **Make pins**: one click builds 109 pins (11 launch, 83 scheduled 11 Dec – 7 Jan, 15 in January) in ~10 s.

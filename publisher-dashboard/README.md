@@ -13,6 +13,10 @@ The first time, a short "How to use this page" panel appears at the top. Close i
 
 The first time on a computer, a bar asks for **your name**: type it and Save, so the Activity tab shows who did what. *Not now* hides it until the browser is closed. Click 👤 your name at the top to change it. **◐** switches between a light and a dark page (it follows the computer's setting until you choose). **ES / EN** at the top switches the page between English and Spanish (the pins' and posts' own text stays as it is).
 
+## The home screen
+
+The page opens on a simple **home screen**: one big card (✅ ready, ⏰ dates have passed, ⚠️ something needs a look), the giant buttons ⏰ **Fix the dates** (only when needed), 🔍 **Check everything** and 📅 **See this week**, and **Coming next** with the next 4 posts and their pictures. **All tools →** (address `?all`) opens the full dashboard below; **🏠 Home** goes back.
+
 ## The four tabs
 
 **Overview**: what goes out today and over the next 7 days, on both channels, in one list. At the top: how many posts go out today, and the result and time of the last Pinterest and Instagram checks. Click any line to see the post large.
@@ -56,6 +60,6 @@ The pictures go online when the repo is pushed to GitHub. Run a **Full check** a
 - **The page doesn't open:** Laragon isn't running. Start it.
 - **"Python was not found":** the page uses Laragon's Python (`C:\laragon\bin\python\`). Install Python from python.org with "Add to PATH" ticked, then restart Laragon.
 - **"Python needs the image library":** in cmder, run `pip install pillow` (add `imageio-ffmpeg` for Instagram videos).
-- **A date is in the past:** press **Move … to start tomorrow** on the Overview.
-- **Not sure what's wrong:** press **🩺 Self-test** on the Overview.
+- **A date is in the past:** press **⏰ Fix the dates** on the home screen.
+- **Not sure what's wrong:** press **🔍 Check everything** on the home screen.
 - **Full check shows HTTP 404:** those files aren't on GitHub yet. Commit and push, then check again.

@@ -55,6 +55,7 @@ main{max-width:900px;margin:0 auto;padding:28px 20px 40px}
 :focus-visible{outline:4px solid var(--ink);outline-offset:3px}
 .result{display:none;margin-top:24px;border-radius:24px;padding:24px 28px;font-size:22px}
 .result.on{display:block}.result.ok{background:var(--okbg)}.result.bad{background:var(--badbg)}.result.run{background:var(--card);border:2px solid var(--line)}
+.result.yay{text-align:center;padding:30px 24px}.result .yayi{font-size:96px;line-height:1;margin-bottom:8px}
 .result h2{margin:0 0 8px;font-size:30px}.result ul{margin:8px 0 0;padding-left:24px;font-size:19px}.result li{margin:6px 0}
 .steps{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px}.steps div{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 16px;font-weight:700}
 .steps .done{border-color:var(--ok);color:var(--ok)}.steps .now{border-color:#d97706}.steps .err{border-color:var(--bad);color:var(--bad)}
@@ -72,7 +73,7 @@ main{max-width:900px;margin:0 auto;padding:28px 20px 40px}
 .nc b{display:block;margin-top:8px;font-size:18px}
 .ch{display:inline-block;margin-top:4px;padding:2px 12px;border-radius:99px;color:#fff;font-size:15px;font-weight:700}
 .ch-pinterest{background:var(--pin)}.ch-instagram,.ch-reel{background:var(--ig)}
-@media (max-width:600px){.next{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:600px){.next{grid-template-columns:repeat(2,1fr)}.name input{flex-basis:100%}.name button{flex:1}}
 @media (max-width:600px){body{font-size:18px}.status{flex-direction:column;text-align:center;padding:22px}.status .face{font-size:64px}.status b{font-size:28px}.big button,.big a{min-height:150px;font-size:23px}}
 </style>
 </head>
@@ -108,10 +109,10 @@ main{max-width:900px;margin:0 auto;padding:28px 20px 40px}
 
   <div class="big">
     <?php if ($stale): ?>
-    <button class="b-fix" id="fix"><span class="i">⏰</span><?= t2('Fix the dates', 'Arreglar las fechas') ?><small><?= t2('Same posts, starting tomorrow', 'Lo mismo, empezando mañana') ?></small></button>
+    <button class="b-fix" id="fix" data-tip-en="Moves every planned post so the plan starts tomorrow. Same posts, same order, same pictures. Nothing is published." data-tip-es="Mueve todas las publicaciones para que el plan empiece mañana. Mismas publicaciones, mismo orden, mismas imágenes. No se publica nada."><span class="i">⏰</span><?= t2('Fix the dates', 'Arreglar las fechas') ?><small><?= t2('Same posts, starting tomorrow', 'Lo mismo, empezando mañana') ?></small></button>
     <?php endif; ?>
-    <button class="b-check" id="check"><span class="i">✅</span><?= t2('Check everything', 'Revisar todo') ?><small><?= t2('5 seconds', '5 segundos') ?></small></button>
-    <a class="b-week" href="?view=week"><span class="i">📅</span><?= t2('See this week', 'Ver esta semana') ?><small><?= t2('To read or print', 'Para leer o imprimir') ?></small></a>
+    <button class="b-check" id="check" data-tip-en="Looks at every file, picture and plan and tells you if something is wrong and what to do. Nothing is changed." data-tip-es="Revisa todos los archivos, imágenes y planes y te dice si algo falla y qué hacer. No cambia nada."><span class="i">🔍</span><?= t2('Check everything', 'Revisar todo') ?><small><?= t2('5 seconds', '5 segundos') ?></small></button>
+    <a class="b-week" href="?view=week" data-tip-en="Opens one page with the next 7 days of posts, to read on screen or print." data-tip-es="Abre una página con las publicaciones de los próximos 7 días, para leer o imprimir."><span class="i">📅</span><?= t2('See this week', 'Ver esta semana') ?><small><?= t2('To read or print', 'Para leer o imprimir') ?></small></a>
   </div>
 
   <div class="result" id="result" aria-live="polite"></div>
@@ -150,6 +151,7 @@ const FIX = <?= json_encode(array_map(fn($s) => ['k' => $s[0], 'icon' => $s[1], 
 const PIN_MEDIA = <?= json_encode(DEFAULT_MEDIA_BASE) ?>, IG_MEDIA = <?= json_encode($igMedia) ?>;
 
 // language: the same setting as the full dashboard
+document.querySelectorAll('[data-tip-en]').forEach(b => b.title = ES ? b.dataset.tipEs : b.dataset.tipEn);
 $('#lang').onclick = () => { localStorage.setItem('publisher-lang', ES ? 'en' : 'es'); location.reload(); };
 
 // name: asked once, so the Activity log says who did what
@@ -185,20 +187,24 @@ if ($('#fix')) $('#fix').onclick = async () => {
     if (!(j && j.ok)) { bad = j; break; }
   }
   draw(bad ? T('Something went wrong', 'Algo salió mal') : T('Done! Reloading…', '¡Hecho! Recargando…'));
-  if (!bad) { setTimeout(() => location.reload(), 1200); return; }
+  if (!bad) { sessionStorage.setItem('home-fixed', '1'); setTimeout(() => location.reload(), 1200); return; }
   $('#result').className = 'result on bad';
   $('#result').insertAdjacentHTML('beforeend', `<p>${esc((bad && bad.hint) || T('Press “All tools” and try there, or ask for help.', 'Pulsa «Todas las herramientas» e inténtalo allí, o pide ayuda.'))}</p>`);
   busy(false);
 };
 
-// ✅ Check everything: the self-test, shown as one answer
+// after Fix the dates reloads the page: say so, big
+if (sessionStorage.getItem('home-fixed')) { sessionStorage.removeItem('home-fixed');
+  show('ok yay', `<div class="yayi">🎉</div><h2>${T('Dates fixed!', '¡Fechas arregladas!')}</h2><p>${T('Everything now starts tomorrow. Nothing was published.', 'Todo empieza mañana. No se ha publicado nada.')}</p>`); }
+
+// 🔍 Check everything: the self-test, shown as one answer
 $('#check').onclick = async () => {
   busy(true); show('run', `<h2>${T('Checking…', 'Revisando…')}</h2>`);
   const j = await post('selftest');
   busy(false);
   if (!j.lines) { show('bad', `<h2>⚠️ ${T('The check could not run', 'No se pudo revisar')}</h2><p>${esc(j.hint || '')}</p>`); return; }
   const [pass, warn, fail] = j.sum || [0, 0, 0];
-  if (!warn && !fail) { show('ok', `<h2>✅ ${T('All good!', '¡Todo bien!')}</h2><p>${T(`${pass} checks passed.`, `${pass} comprobaciones correctas.`)}</p>`); return; }
+  if (!warn && !fail) { show('ok yay', `<div class="yayi">🎉</div><h2>${T('All good!', '¡Todo bien!')}</h2><p>${T(`${pass} checks passed. Nothing to do.`, `${pass} comprobaciones correctas. No hay nada que hacer.`)}</p>`); return; }
   // only the lines that need someone, each with what to do
   const items = []; let cur = null;
   for (const l of j.lines) {
