@@ -19,6 +19,7 @@ The newest week first. Each line is something the team will notice on the dashbo
 - **Says what to do:** the big card always ends with a 👉 line (*Nothing to do now. Open this page again tomorrow morning.*). Click a *Coming next* picture to see it large with its text and a big **📋 Copy text** button, ready to paste into Pinterest or Instagram.
 - **In Spanish too:** *Hoy en este ordenador* now reads in Spanish (*Revisión: 16 correctas…*, *Abrió el plan semanal*), and a **❓ Need help?** box answers the 3 questions people ask: does a button publish anything (no), did I break the dates (no, press the orange button), what if something is red.
 - **🖨 How-to sheet** (`publisher-dashboard/howto.html`): one A4 page in English and Spanish with the 4 steps as big pictures, to print and stick next to the computer. Opens from *Need help?*
+- **First-time friendly:** the name box says why it asks (*So the team can see who did what*) and clicking your name changes it; an empty plan shows 📭 *Nothing planned for the next 7 days* with what to do, instead of *0 posts*; everything works with the keyboard alone (Tab, Enter, Esc) with a clear orange focus ring.
 - First use: Fix the dates moved 6 pins, 8 Instagram posts and 2 reels to start 15 Dec; Check everything passed 16 of 16.
 
 **Monday 14 December:** reels are now **lists with books**, as the boss asked after the first samples.

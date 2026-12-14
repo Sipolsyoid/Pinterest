@@ -11,7 +11,7 @@ $weekN = count(array_filter($pins, fn($p) => $inWeek($p['when']))) + count(array
        + count(array_filter($reels, fn($r) => $inWeek(str_replace(' ', 'T', (string)($r['date'] ?? ''))) && !isset($rfPosted[$r['id']])));
 $lastChecks = array_filter([$last ?? null, $lastIg ?? null]);
 $problems = (bool)array_filter($lastChecks, fn($c) => !$c['ok']);
-$state = $stale ? 'fix' : ($problems ? 'bad' : 'ok');
+$state = $stale ? 'fix' : ($problems ? 'bad' : ($weekN === 0 ? 'empty' : 'ok'));
 $fixSteps = array_values(array_filter([
     $pastPins ? ['pin', '📌', 'Pinterest', 'Pinterest'] : null,
     ($pastIg && $igHasTool) ? ['ig', '📸', 'Instagram', 'Instagram'] : null,
@@ -58,7 +58,7 @@ main{max-width:900px;margin:0 auto;padding:28px 20px 40px}
 .status{border-radius:24px;padding:28px 30px;display:flex;align-items:center;gap:24px;margin-bottom:26px}
 .status .face{font-size:84px;line-height:1}
 .status b{display:block;font-size:34px;line-height:1.15}.status span.sub{display:block;font-size:20px;margin-top:6px}
-.status.ok{background:var(--okbg);color:var(--ok)}.status.fix{background:var(--warnbg);color:var(--warn)}.status.bad{background:var(--badbg);color:var(--bad)}
+.status.ok{background:var(--okbg);color:var(--ok)}.status.fix{background:var(--warnbg);color:var(--warn)}.status.bad{background:var(--badbg);color:var(--bad)}.status.empty{background:var(--warnbg);color:var(--warn)}
 .status .sub{color:var(--ink)}
 .big{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
 .big button,.big a{font:inherit;font-size:26px;font-weight:800;border:0;border-radius:24px;padding:30px 20px;min-height:190px;cursor:pointer;text-decoration:none;
@@ -86,7 +86,8 @@ main{max-width:900px;margin:0 auto;padding:28px 20px 40px}
 .help details{background:var(--card);border:2px solid var(--line);border-radius:16px;margin:8px 0;padding:12px 18px;font-size:18px}
 .help summary{cursor:pointer;font-weight:700}.howto{font-size:18px;margin:12px 4px}.howto a{color:var(--ink);font-weight:700}.help p{margin:10px 0 2px;color:var(--muted)}
 .status span.todo{display:block;font-size:20px;font-weight:700;margin-top:10px}
-.nc{cursor:pointer}.nc:hover,.nc:focus{border-color:var(--muted);outline:none}
+.nc{cursor:pointer}.nc:hover{border-color:var(--muted)}
+:focus-visible{outline:4px solid #f59e0b!important;outline-offset:3px}
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;z-index:9;padding:16px}
 .ov figure{margin:0;background:var(--card);border-radius:20px;padding:16px;max-width:min(520px,94vw);max-height:94vh;overflow:auto;text-align:center}
 .ov img{max-width:100%;max-height:48vh;border-radius:12px;display:block;margin:0 auto}
@@ -127,6 +128,10 @@ main{max-width:900px;margin:0 auto;padding:28px 20px 40px}
       <div><b><?= t2('Everything is ready', 'Todo está listo') ?></b>
         <span class="sub"><?= t2("$weekN posts planned for the next 7 days.", "$weekN publicaciones planificadas para los próximos 7 días.") ?></span>
         <span class="todo">👉 <?= t2('Nothing to do now. Open this page again tomorrow morning.', 'Ahora no hay nada que hacer. Vuelve a abrir esta página mañana por la mañana.') ?></span></div>
+    <?php elseif ($state === 'empty'): ?>
+      <div class="face">📭</div>
+      <div><b><?= t2('Nothing planned for the next 7 days', 'No hay nada planificado para los próximos 7 días') ?></b>
+        <span class="todo">👉 <?= t2('Open 🧰 All tools and press “Make the pins”, or ask the team.', 'Abre 🧰 Todas las herramientas y pulsa «Crear los pines», o pregunta al equipo.') ?></span></div>
     <?php elseif ($state === 'fix'): ?>
       <div class="face">⏰</div>
       <div><b><?= t2('Some dates have passed', 'Algunas fechas ya pasaron') ?></b>
@@ -207,8 +212,9 @@ document.querySelectorAll('[data-tip-en]').forEach(b => b.title = ES ? b.dataset
 $('#lang').onclick = () => { localStorage.setItem('publisher-lang', ES ? 'en' : 'es'); location.reload(); };
 
 // Coming next: click a picture to see it large
-const ovClose = () => { $('#ov').hidden = true; };
-document.querySelectorAll('.nc[data-big]').forEach(c => { const open = () => { if (!c.dataset.big) return; $('#ovimg').src = c.dataset.big; $('#ovimg').alt = c.dataset.t; $('#ovt').textContent = c.dataset.t; $('#ovx2').textContent = c.dataset.x; $('#ovx2').hidden = $('#ovcopy').hidden = !c.dataset.x; $('#ov').hidden = false; $('#ovx').focus(); };
+let ovFrom = null;
+const ovClose = () => { if ($('#ov').hidden) return; $('#ov').hidden = true; if (ovFrom) ovFrom.focus(); };
+document.querySelectorAll('.nc[data-big]').forEach(c => { const open = () => { if (!c.dataset.big) return; ovFrom = c; $('#ovimg').src = c.dataset.big; $('#ovimg').alt = c.dataset.t; $('#ovt').textContent = c.dataset.t; $('#ovx2').textContent = c.dataset.x; $('#ovx2').hidden = $('#ovcopy').hidden = !c.dataset.x; $('#ov').hidden = false; $('#ovx').focus(); };
   c.onclick = open; c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } }; });
 $('#ovx').onclick = ovClose;
 $('#ovcopy').onclick = async () => { const b = $('#ovcopy'), was = b.innerHTML;
