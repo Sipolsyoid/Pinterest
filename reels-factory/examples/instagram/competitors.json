@@ -1,0 +1,16 @@
+{
+ "page": "instagram-competitors",
+ "saved": "2026-12-14",
+ "why": "Boss, 14 Dec: 'Show me examples of reels that done by competitors.' Spanish children's book publishers and shops, plus pequenolector's own account. Accounts found by web search; their reels were NOT viewed yet (Instagram needs a sign-in). Fill 'reel_format' per account after watching 2-3 reels: structure only, no copied media or text.",
+ "accounts": [
+  {"name": "Pequeño Lector", "kind": "book guide (our example site)", "reels": "https://www.instagram.com/pequenolectores/reels/", "reel_format": null},
+  {"name": "NubeOcho", "kind": "publisher, picture books", "reels": "https://www.instagram.com/nubeochobooks/reels/", "reel_format": null},
+  {"name": "Editorial Flamboyant", "kind": "publisher, picture books", "reels": "https://www.instagram.com/flamboyanteditorial/reels/", "reel_format": null},
+  {"name": "Kalandraka", "kind": "publisher, picture books", "reels": "https://www.instagram.com/kalandraka_editora/reels/", "reel_format": null},
+  {"name": "Babidi-bú", "kind": "publisher, children's books", "reels": "https://www.instagram.com/babidibulibros/reels/", "reel_format": null},
+  {"name": "Cuento de Luz", "kind": "publisher, values / picture books", "reels": "https://www.instagram.com/cuentodeluz/reels/", "reel_format": null},
+  {"name": "Combel", "kind": "publisher, baby and toddler books", "reels": "https://www.instagram.com/combeleditorial/reels/", "reel_format": null},
+  {"name": "Infantilandia", "kind": "online children's bookshop", "reels": "https://www.instagram.com/infantilandia.es/reels/", "reel_format": null},
+  {"name": "Librería Musarañas", "kind": "children's bookshop", "reels": "https://www.instagram.com/libreria_musaranas/reels/", "reel_format": null}
+ ]
+}

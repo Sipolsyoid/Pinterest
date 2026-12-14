@@ -511,6 +511,7 @@ def make_lista(tpl, lst):
     total = intro + per * n + endd
     title = text_block(lst["title"], "ExtraBold", 96, W - 160, 4, fg)
     sub = pill("UNA LISTA DE " + BRAND.upper(), 28, accent, on)
+    count = text_block(f"{n} libros, uno a uno", "Bold", 44, W - 160, 1, fg)  # what follows, like their list heading
     # one card per book, the parts of a pequenolector list card in their order: cover, title, facts, one-line pitch
     covers = [shadow(fit(load_cover(b["cover"]), 620, 640)) for b in lst["books"]]
     names = [text_block(b["title"], "ExtraBold", 58, W - 160, 2, fg) for b in lst["books"]]
@@ -542,6 +543,7 @@ def make_lista(tpl, lst):
             put(f, sub, 520, ease(t / 0.4) * a)
             put(f, title, 640, ease((t - 0.1) / 0.5) * a, 40)
             put(f, strip, 1150, ease((t - 0.4) / 0.6) * a, 60)
+            put(f, count, 1450, ease((t - 0.7) / 0.5) * a, 20)
         for i in range(n):
             t0 = intro + per * i
             if t0 - 0.2 <= t < t0 + per + 0.2:

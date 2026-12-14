@@ -20,6 +20,8 @@ The newest week first. Each line is something the team will notice on the dashbo
 - **Lists calendar** (`output/lists.csv`, ⬇ *Lists calendar* on the Reels tab, also in ⬇ Export): one row per day with the date, the list name, how many books and the books, for Excel or the boss.
 - **Lists calendar** in the user guide (Reels, step 3) and the factory README; `add_docs.py` adds the guide line without touching the rest of the guide.
 - **Self-test** checks the lists too: at least 15 book lists, no list left without a date while book cards have one, and the lists calendar is made.
+- **List reels open with the book count** (*8 libros, uno a uno*) under the covers, so viewers know what follows. The Metricool note now says about 70 MB for the 28 dated reels (lists are longer).
+- **Competitors on Instagram:** 9 Spanish children's book publishers and shops (NubeOcho, Flamboyant, Kalandraka, Babidi-bú, Cuento de Luz, Combel, Infantilandia, Musarañas, Pequeño Lector) saved in `examples/instagram/competitors.json`, as the boss asked; their reel formats get filled in once watched.
 
 ## Week of 7 December 2026
 
