@@ -9,6 +9,8 @@ The newest week first. Each line is something the team will notice on the dashbo
 - **Coming next:** the next 4 posts with their pictures, day, time and channel.
 - English or Spanish with one button, light or dark, and it works on a phone.
 - Everything else is one click away: **All tools →** (and **🏠 Home** to come back).
+- **Clear answers:** each big button says what it does when you point at it, and finishing shows one big 🎉 *All good!* or *Dates fixed! Nothing was published.*
+- **🧰 All tools** is a real button now (for files and details), and **👥 Today at this computer** shows the last 3 things people did today, so nobody fixes the dates twice.
 - First use: Fix the dates moved 6 pins, 8 Instagram posts and 2 reels to start 15 Dec; Check everything passed 16 of 16.
 
 **Monday 14 December:** reels are now **lists with books**, as the boss asked after the first samples.

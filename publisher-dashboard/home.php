@@ -59,12 +59,20 @@ main{max-width:900px;margin:0 auto;padding:28px 20px 40px}
 .result h2{margin:0 0 8px;font-size:30px}.result ul{margin:8px 0 0;padding-left:24px;font-size:19px}.result li{margin:6px 0}
 .steps{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px}.steps div{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 16px;font-weight:700}
 .steps .done{border-color:var(--ok);color:var(--ok)}.steps .now{border-color:#d97706}.steps .err{border-color:var(--bad);color:var(--bad)}
-.all{display:block;text-align:center;margin-top:34px;font-size:19px;color:var(--muted)}
-.all a{color:inherit;font-weight:700}
+.all{display:block;text-align:center;margin-top:34px}
+.all a{display:inline-flex;align-items:center;gap:10px;font-size:21px;font-weight:800;color:var(--ink);text-decoration:none;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 26px}
+.all a:hover{border-color:var(--muted)}.all small{font-size:15px;font-weight:600;color:var(--muted)}
 .name{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 18px;margin-bottom:22px;font-size:19px}
 .name input{font:inherit;padding:8px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);min-width:0;flex:1}
 .name button{font:inherit;font-weight:800;border:0;border-radius:12px;padding:9px 18px;background:#1a7f37;color:#fff;cursor:pointer}
 [hidden]{display:none!important}
+.nc{cursor:pointer}.nc:hover,.nc:focus{border-color:var(--muted);outline:none}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;z-index:9;padding:16px}
+.ov figure{margin:0;background:var(--card);border-radius:20px;padding:16px;max-width:min(520px,94vw);text-align:center}
+.ov img{max-width:100%;max-height:72vh;border-radius:12px;display:block;margin:0 auto}
+.ov figcaption{font-size:19px;font-weight:700;margin:12px 0}
+.today{margin-top:30px;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 20px;font-size:18px}
+.today ul{list-style:none;margin:8px 0 0;padding:0}.today li{margin:4px 0;color:var(--muted)}.today li b{color:var(--ink)}.today .tm{font-variant-numeric:tabular-nums;margin-right:6px}
 .nxh{font-size:24px;margin:34px 0 12px}
 .next{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
 .nc{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:10px;text-align:center}
@@ -116,6 +124,7 @@ main{max-width:900px;margin:0 auto;padding:28px 20px 40px}
   </div>
 
   <div class="result" id="result" aria-live="polite"></div>
+  <div class="ov" id="ov" hidden><figure><img id="ovimg" alt=""><figcaption id="ovt"></figcaption><button class="small" id="ovx">✕ <?= t2('Close', 'Cerrar') ?></button></figure></div>
 
   <?php
   // Coming next: the next 4 planned posts, with their pictures
@@ -132,13 +141,25 @@ main{max-width:900px;margin:0 auto;padding:28px 20px 40px}
   <div class="next">
     <?php foreach ($nx as $n): $ts = strtotime(str_replace('T', ' ', $n['w'])); $dw = (int)date('w', $ts);
       $when = date('Y-m-d', $ts) === date('Y-m-d', strtotime('+1 day')) ? t2('Tomorrow', 'Mañana') : t2($dEn[$dw] . ' ' . date('j', $ts), $dEs[$dw] . ' ' . date('j', $ts)); ?>
-    <div class="nc"><?= $n['img'] ? '<img src="' . h($n['img']) . '" alt="' . h($n['t']) . '">' : '<div class="ph">🖼️</div>' ?>
+    <div class="nc" role="button" tabindex="0" data-big="<?= h($n['img']) ?>" data-t="<?= h($n['t']) ?>"><?= $n['img'] ? '<img src="' . h($n['img']) . '" alt="' . h($n['t']) . '">' : '<div class="ph">🖼️</div>' ?>
       <b><?= $when ?> · <?= date('H:i', $ts) ?></b><span class="ch ch-<?= strtolower($n['ch']) ?>"><?= h($n['ch']) ?></span></div>
     <?php endforeach; ?>
   </div>
   <?php endif; ?>
 
-  <p class="all"><a href="?all"><?= t2('All tools', 'Todas las herramientas') ?> →</a></p>
+  <?php
+  // Today at this computer: the last few things people did, so nobody does them twice
+  $todayAct = array_slice(array_values(array_filter(read_act(300), fn($a) => date('Y-m-d', (int)$a['at']) === date('Y-m-d'))), 0, 3);
+  if ($todayAct): ?>
+  <div class="today">
+    <b>👥 <?= t2('Today at this computer', 'Hoy en este ordenador') ?></b>
+    <ul><?php foreach ($todayAct as $a): ?>
+      <li><span class="tm"><?= date('H:i', (int)$a['at']) ?></span> <b data-noi18n><?= h($a['who'] === '(no name)' ? '—' : $a['who']) ?></b> <?= h($a['what']) ?><?= $a['ok'] === false ? ' ✖' : '' ?></li>
+    <?php endforeach; ?></ul>
+  </div>
+  <?php endif; ?>
+
+  <p class="all"><a href="?all" data-tip-en="Every tab and download: Pinterest, Instagram, Reels, Activity. Use it when someone asks for a file." data-tip-es="Todas las pestañas y descargas: Pinterest, Instagram, Reels, Actividad. Úsalo cuando alguien pida un archivo.">🧰 <?= t2('All tools', 'Todas las herramientas') ?> <small><?= t2('for files and details', 'archivos y detalles') ?></small></a></p>
 </main>
 
 <script>
@@ -153,6 +174,13 @@ const PIN_MEDIA = <?= json_encode(DEFAULT_MEDIA_BASE) ?>, IG_MEDIA = <?= json_en
 // language: the same setting as the full dashboard
 document.querySelectorAll('[data-tip-en]').forEach(b => b.title = ES ? b.dataset.tipEs : b.dataset.tipEn);
 $('#lang').onclick = () => { localStorage.setItem('publisher-lang', ES ? 'en' : 'es'); location.reload(); };
+
+// Coming next: click a picture to see it large
+const ovClose = () => { $('#ov').hidden = true; };
+document.querySelectorAll('.nc[data-big]').forEach(c => { const open = () => { if (!c.dataset.big) return; $('#ovimg').src = c.dataset.big; $('#ovimg').alt = c.dataset.t; $('#ovt').textContent = c.dataset.t; $('#ov').hidden = false; $('#ovx').focus(); };
+  c.onclick = open; c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } }; });
+$('#ovx').onclick = ovClose; $('#ov').onclick = e => { if (e.target.id === 'ov') ovClose(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') ovClose(); });
 
 // name: asked once, so the Activity log says who did what
 const setName = n => { n = (n || '').trim().slice(0, 40); if (!n) return;
