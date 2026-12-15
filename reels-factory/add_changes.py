@@ -68,6 +68,8 @@ TUE_LINES = [
     "- **Self-test checks the safe zone:** a warning if a book card's white box, cover, title and age would not fit above Instagram's caption and buttons (then shorten that line in book_lines.csv).",
     "- **Preview shows what Instagram covers:** a tick box on top of `output/preview.html` lays red over the parts of each reel that Instagram's header, caption and buttons hide.",
     "- **List cover = the list's title card:** the picture Instagram shows on the profile grid is now the title, the row of covers and \"N libros, uno a uno\" (it was book 1's card), all inside the grid's 3:4 crop.",
+    "- **Preview shows the profile grid:** `output/preview.html` starts with how the Instagram profile will look after the next 12 reels (newest top left, covers cut to 3:4, date on each).",
+    "- **Bigger list titles on the cover:** the title card's words are about a third bigger so they can be read on the profile grid; a word too long for the line now makes the text smaller instead of running off the edge.",
 ]
 
 for day, intro, lines, week in ((DAY, INTRO, LINES, "## Week of 7 December 2026\n\n"), (MON, MON_INTRO, MON_LINES, "## Week of 14 December 2026\n\n"), (TUE, TUE_INTRO, TUE_LINES, "## Week of 14 December 2026\n\n")):

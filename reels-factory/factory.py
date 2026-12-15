@@ -135,7 +135,8 @@ def text_block(text, weight, size, width, max_lines, color, align="center"):
     while True:
         f = font(weight, size)
         lines = wrap(d, text, f, width)
-        if len(lines) <= max_lines or size <= 30:
+        fits = all(d.textlength(ln, font=f) <= width for ln in lines)  # one long word can be wider than the box
+        if (len(lines) <= max_lines and fits) or size <= 30:
             break
         size -= 4
     lh = int(f.size * 1.2)
@@ -599,7 +600,8 @@ def make_lista(tpl, lst):
     intro, per, endd = tpl["intro_seconds"], tpl["seconds_per_book"], tpl["end_seconds"]
     n = len(lst["books"])
     total = intro + per * n + endd
-    title = text_block(lst["title"], "ExtraBold", 96, W - 160, 4, fg)
+    # 15 Dec: big title, the cover picture is read on the profile grid at a third of the phone width
+    title = text_block(lst["title"], "ExtraBold", 132, W - 120, 4, fg)
     sub = pill("UNA LISTA DE " + BRAND.upper(), 28, accent, on)
     count = text_block(f"{n} libros, uno a uno", "Bold", 44, W - 160, 1, fg)  # what follows, like their list heading
     # one card per book, the parts of a pequenolector list card in their order: cover, title, facts, one-line pitch
@@ -623,7 +625,7 @@ def make_lista(tpl, lst):
     flat = lst.get("layout") == "flatlay"
     if flat:  # competitor type "hands-only stack or flat lay": covers laid on a table, the pile grows book by book
         dark = "#1F1F1F"
-        title = boxed(text_block(lst["title"], "ExtraBold", 90, W - 220, 4, dark))
+        title = boxed(text_block(lst["title"], "ExtraBold", 120, W - 220, 4, dark))
         count = boxed(text_block(f"{n} libros, uno a uno", "Bold", 44, W - 300, 1, dark))
         names = [boxed(text_block(b["title"], "ExtraBold", 52, W - 260, 2, dark)) for b in lst["books"]]
         rnd = random.Random(lst["id"])
@@ -656,10 +658,10 @@ def make_lista(tpl, lst):
             sparkle(f, style, t)
         if t < intro + 0.3:
             a = 1 - ease((t - intro) / 0.3)
-            put(f, sub, 520, ease(t / 0.4) * a)
-            put(f, title, 640, ease((t - 0.1) / 0.5) * a, 40)
-            put(f, strip, 1060, ease((t - 0.4) / 0.6) * a, 60)
-            put(f, count, 1360, ease((t - 0.7) / 0.5) * a, 20)
+            put(f, sub, 330, ease(t / 0.4) * a)
+            put(f, title, max(420, 420 + (660 - title.height) // 2), ease((t - 0.1) / 0.5) * a, 40)
+            put(f, strip, 1110, ease((t - 0.4) / 0.6) * a, 60)
+            put(f, count, 1410, ease((t - 0.7) / 0.5) * a, 20)
         for i in range(n):
             t0 = intro + per * i
             if t0 - 0.2 <= t < t0 + per + 0.2:
@@ -845,6 +847,12 @@ def preview(rows, stills):
                  f'<video src="{html.escape(r["video"])}" poster="{html.escape(r["cover"])}" controls preload="none"></video>')
         cards.append(f'<div class="c"><b>{html.escape(r["template"])}</b> · {html.escape(r["title"])} · {r["seconds"]} s'
                      f'<div class="ph">{media}<i class="ig"></i></div><pre>{html.escape(r["caption"])}</pre></div>')
+    # 15 Dec: the profile grid after the next 12 dated reels go out, newest top left, each cover cut to 3:4 like Instagram does
+    nxt = sorted((r for r in rows if r.get("date")), key=lambda r: r["date"])[:12][::-1]
+    tiles = "".join(f'<div class="t" title="{html.escape(r["date"] + " · " + r["title"])}"><img src="{html.escape(r["cover"])}" loading="lazy">'
+                    f'<span>{html.escape(r["date"][5:10])}</span></div>' for r in nxt)
+    grid = (f'<h2>Profile grid after the next {len(nxt)} reels</h2><p>How the Instagram profile will look: newest top left, '
+            'each cover cut to 3:4 like Instagram does.</p><div class="pg">' + tiles + '</div><h2>All reels</h2>') if nxt else ""
     page = ("<!doctype html><meta charset=utf-8><title>Reels factory preview</title><style>"
             "body{font:14px system-ui;margin:20px;background:#f6f6f6}.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}"
             ".c{background:#fff;padding:10px;border-radius:10px}img,video{width:100%;border-radius:6px;margin:6px 0}"
@@ -853,11 +861,14 @@ def preview(rows, stills):
             ".ph{position:relative}.ig{display:none;position:absolute;left:0;right:0;top:6px;bottom:6px;pointer-events:none;border-radius:6px;"
             f"background:linear-gradient(#ff000055 0 {SAFE_TOP / H * 100:.1f}%,transparent 0 {SAFE_BOTTOM / H * 100:.1f}%,#ff000055 0),"
             "linear-gradient(90deg,transparent 0 88%,#ff000033 0) bottom/100% 45% no-repeat}"  # like, comment, share buttons
+            ".pg{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;max-width:420px;margin-bottom:24px}"
+            ".t{position:relative;aspect-ratio:3/4;overflow:hidden;background:#ddd}.t img{width:100%;height:100%;object-fit:cover;margin:0;border-radius:0}"
+            ".t span{position:absolute;left:4px;bottom:4px;background:#000a;color:#fff;font-size:11px;padding:1px 5px;border-radius:4px}"
             "body.safe .ig{display:block}label{background:#fff;padding:6px 10px;border-radius:8px;cursor:pointer}</style>"
             f"<h1>Reels factory: {len(rows)} reels</h1><p>Made {datetime.now():%Y-%m-%d %H:%M} from the pequenolector.es templates. "
             "Nothing here is published.</p><p><label><input type=checkbox onchange=\"document.body.classList.toggle('safe',this.checked)\"> "
             "Show what Instagram covers (red: its header, caption and buttons; keep text out of it)</label></p>"
-            "<div class=g>" + "".join(cards) + "</div>")
+            + grid + "<div class=g>" + "".join(cards) + "</div>")
     with open(os.path.join(OUT, "preview.html"), "w", encoding="utf-8") as f:
         f.write(page)
 

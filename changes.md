@@ -7,12 +7,15 @@ The newest week first. Each line is something the team will notice on the dashbo
 **Tuesday 15 December:** home screen.
 - **Last check, who and when:** under the big card, *Checked today at 09:35 · sīpols · 15 passed, 1 to look at*. If nobody has pressed **🔍 Check everything** yet today, it says so in orange.
 - **★ on lead books:** the *Coming next* pictures show a gold star on posts about the 4 lead books, like the weekly plan.
+- **Says what has passed:** the orange card now names it, e.g. *6 pins, 8 Instagram posts and 2 reels with a date in the past*. **See everything →** under *Today at this computer* opens the Activity tab, every button is big enough to tap on a phone, and the how-to sheet says *Once a day: Check everything*.
 
 **Tuesday 15 December:** reels polish while the real-hand clips are filmed.
 - **Inside Instagram's safe zone:** the list cards keep the title, age and text out of the bottom strip and right edge that Instagram covers with the caption and buttons (box, cover and age now end above y 1450 of 1920).
 - **Self-test checks the safe zone:** a warning if a book card's white box, cover, title and age would not fit above Instagram's caption and buttons (then shorten that line in book_lines.csv).
 - **Preview shows what Instagram covers:** a tick box on top of `output/preview.html` lays red over the parts of each reel that Instagram's header, caption and buttons hide.
 - **List cover = the list's title card:** the picture Instagram shows on the profile grid is now the title, the row of covers and "N libros, uno a uno" (it was book 1's card), all inside the grid's 3:4 crop.
+- **Preview shows the profile grid:** `output/preview.html` starts with how the Instagram profile will look after the next 12 reels (newest top left, covers cut to 3:4, date on each).
+- **Bigger list titles on the cover:** the title card's words are about a third bigger so they can be read on the profile grid; a word too long for the line now makes the text smaller instead of running off the edge.
 
 **Monday 14 December:** list reels with a **hand holding each book**, as the boss asked ("hands cartoon or real human"), free options only.
 - **Cartoon hand** (`reels-factory/hands.py`): the same lists as the factory, each book held by a drawn hand that slides in and moves gently; white box on top, age at the bottom, the factory's intro and end cards. The cover is only resized or tilted, never redrawn, so it stays exact. Output in `reels-factory/output/hands/cartoon/`.

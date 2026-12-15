@@ -138,7 +138,13 @@ main{max-width:900px;margin:0 auto;padding:28px 20px 40px}
         <span class="todo">👉 <?= t2('Open 🧰 All tools and press “Make the pins”, or ask the team.', 'Abre 🧰 Todas las herramientas y pulsa «Crear los pines», o pregunta al equipo.') ?></span></div>
     <?php elseif ($state === 'fix'): ?>
       <div class="face">⏰</div>
+      <?php
+        $pe = array_filter([$pastPins ? "$pastPins " . ($pastPins === 1 ? 'pin' : 'pins') : '', ($pastIg && $igHasTool) ? "$pastIg Instagram " . ($pastIg === 1 ? 'post' : 'posts') : '', $pastReels ? "$pastReels " . ($pastReels === 1 ? 'reel' : 'reels') : '']);
+        $ps = array_filter([$pastPins ? "$pastPins " . ($pastPins === 1 ? 'pin' : 'pines') : '', ($pastIg && $igHasTool) ? "$pastIg " . ($pastIg === 1 ? 'publicación' : 'publicaciones') . ' de Instagram' : '', $pastReels ? "$pastReels " . ($pastReels === 1 ? 'reel' : 'reels') : '']);
+        $join = fn(array $a, string $and) => count($a) > 1 ? implode(', ', array_slice($a, 0, -1)) . " $and " . end($a) : (string)reset($a);
+      ?>
       <div><b><?= t2('Some dates have passed', 'Algunas fechas ya pasaron') ?></b>
+        <?php if ($pe): ?><span class="sub"><?= t2(h($join($pe, 'and')) . ' with a date in the past.', h($join($ps, 'y')) . ' con fecha pasada.') ?></span><?php endif; ?>
         <span class="todo">👉 <?= t2('Press the orange button. It takes about 1 minute.', 'Pulsa el botón naranja. Tarda más o menos 1 minuto.') ?></span></div>
     <?php else: ?>
       <div class="face">⚠️</div>
