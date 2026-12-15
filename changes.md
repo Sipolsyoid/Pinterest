@@ -16,6 +16,7 @@ The newest week first. Each line is something the team will notice on the dashbo
 - **List cover = the list's title card:** the picture Instagram shows on the profile grid is now the title, the row of covers and "N libros, uno a uno" (it was book 1's card), all inside the grid's 3:4 crop.
 - **Preview shows the profile grid:** `output/preview.html` starts with how the Instagram profile will look after the next 12 reels (newest top left, covers cut to 3:4, date on each).
 - **Bigger list titles on the cover:** the title card's words are about a third bigger so they can be read on the profile grid; a word too long for the line now makes the text smaller instead of running off the edge.
+- **Title card from the first frame:** a list reel now opens on its full title card (no fade-in), because the first second decides whether people keep watching.
 
 **Monday 14 December:** list reels with a **hand holding each book**, as the boss asked ("hands cartoon or real human"), free options only.
 - **Cartoon hand** (`reels-factory/hands.py`): the same lists as the factory, each book held by a drawn hand that slides in and moves gently; white box on top, age at the bottom, the factory's intro and end cards. The cover is only resized or tilted, never redrawn, so it stays exact. Output in `reels-factory/output/hands/cartoon/`.

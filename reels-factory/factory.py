@@ -658,10 +658,11 @@ def make_lista(tpl, lst):
             sparkle(f, style, t)
         if t < intro + 0.3:
             a = 1 - ease((t - intro) / 0.3)
-            put(f, sub, 330, ease(t / 0.4) * a)
-            put(f, title, max(420, 420 + (660 - title.height) // 2), ease((t - 0.1) / 0.5) * a, 40)
-            put(f, strip, 1110, ease((t - 0.4) / 0.6) * a, 60)
-            put(f, count, 1410, ease((t - 0.7) / 0.5) * a, 20)
+            # 15 Dec: the whole title card is there from the first frame (no fade-in): the first second decides the swipe
+            put(f, sub, 330, a)
+            put(f, title, max(420, 420 + (660 - title.height) // 2), a)
+            put(f, strip, 1110, a)
+            put(f, count, 1410, a)
         for i in range(n):
             t0 = intro + per * i
             if t0 - 0.2 <= t < t0 + per + 0.2:
