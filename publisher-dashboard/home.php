@@ -97,6 +97,7 @@ main{max-width:900px;margin:0 auto;padding:28px 20px 40px}
 .ov pre{white-space:pre-wrap;text-align:left;font:inherit;font-size:15px;max-height:18vh;overflow:auto;background:var(--bg);border-radius:12px;padding:10px 12px;margin:0 0 12px}
 .ov .copy{font:inherit;font-size:22px;font-weight:800;border:0;border-radius:16px;padding:14px 24px;background:#1a7f37;color:#fff;cursor:pointer;display:block;width:100%;margin-bottom:10px}
 .today{margin-top:30px;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 20px;font-size:18px}
+.today .seeall{float:right;font-size:16px;font-weight:700;color:var(--ink)}
 .today ul{list-style:none;margin:8px 0 0;padding:0}.today li{margin:4px 0;color:var(--muted)}.today li b{color:var(--ink)}.today .tm{font-variant-numeric:tabular-nums;margin-right:6px}
 .nxh{font-size:24px;margin:34px 0 12px}
 .next{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
@@ -197,7 +198,7 @@ main{max-width:900px;margin:0 auto;padding:28px 20px 40px}
   $todayAct = array_slice(array_values(array_filter(read_act(300), fn($a) => date('Y-m-d', (int)$a['at']) === date('Y-m-d'))), 0, 3);
   if ($todayAct): ?>
   <div class="today">
-    <b>👥 <?= t2('Today at this computer', 'Hoy en este ordenador') ?></b>
+    <b>👥 <?= t2('Today at this computer', 'Hoy en este ordenador') ?></b> <a class="seeall" href="?all#activity"><?= t2('See everything', 'Ver todo') ?> →</a>
     <ul><?php foreach ($todayAct as $a): ?>
       <li><span class="tm"><?= date('H:i', (int)$a['at']) ?></span> <b data-noi18n><?= $a['who'] === '(no name)' ? t2('someone', 'alguien') : h($a['who']) ?></b> <?= t2(h($a['what']), h(es_act($a['what']))) ?><?= $a['ok'] === false ? ' ✖' : '' ?></li>
     <?php endforeach; ?></ul>
