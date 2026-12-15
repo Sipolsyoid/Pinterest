@@ -550,6 +550,8 @@ def comment_cta(kind, style, tpl):
     return f"Comenta {word} y te mandamos los enlaces"
 
 
+SAFE_TOP, SAFE_BOTTOM = 190, 1500  # Instagram reels: what is above / below is covered by its header, caption and buttons
+
 def benefit(b):
     """What the child gets from the book, short: the first sentence of the team's pitch
     (e.g. 'Alto contraste para sus primeros ojos'); if that one tells the plot (long), the first one of the format line."""
@@ -584,7 +586,7 @@ def make_lista(tpl, lst):
     # one card per book, the parts of a pequenolector list card in their order: cover, title, facts, one-line pitch
     # one card per book, in the layout of the list reels that do best on Instagram (14 Dec, competitors.json):
     # a white box on top with what the child gets from the book, the cover, its title, the recommended age at the bottom
-    covers = [shadow(fit(load_cover(b["cover"]), 680, 720)) for b in lst["books"]]
+    covers = [shadow(fit(load_cover(b["cover"]), 600, 600)) for b in lst["books"]]
     names = [text_block(b["title"], "ExtraBold", 56, W - 160, 2, fg) for b in lst["books"]]
     gains = [benefit_box(benefit(b)) for b in lst["books"]]
     ages = [pill(f"Edad recomendada: {b['age_label']}", 40, accent, on) for b in lst["books"]]
@@ -637,19 +639,22 @@ def make_lista(tpl, lst):
             a = 1 - ease((t - intro) / 0.3)
             put(f, sub, 520, ease(t / 0.4) * a)
             put(f, title, 640, ease((t - 0.1) / 0.5) * a, 40)
-            put(f, strip, 1150, ease((t - 0.4) / 0.6) * a, 60)
-            put(f, count, 1450, ease((t - 0.7) / 0.5) * a, 20)
+            put(f, strip, 1060, ease((t - 0.4) / 0.6) * a, 60)
+            put(f, count, 1360, ease((t - 0.7) / 0.5) * a, 20)
         for i in range(n):
             t0 = intro + per * i
             if t0 - 0.2 <= t < t0 + per + 0.2:
                 a = ease((t - t0) / 0.3) * (1 - ease((t - t0 - per + 0.15) / 0.3))
-                put(f, nums[i], 130, a)
-                put(f, gains[i], 230, a, 20)
-                y = 230 + gains[i].height + 20
+                # inside Instagram's safe zone (15 Dec): its header covers the top ~180 px, the caption and buttons the
+                # bottom ~420 px and the right edge, so everything that must be read sits between SAFE_TOP and SAFE_BOTTOM
+                put(f, nums[i], SAFE_TOP, a)
+                y = SAFE_TOP + nums[i].height + 16
+                put(f, gains[i], y, a, 20)
+                y += gains[i].height + 4
                 put(f, covers[i], y, ease((t - t0 - 0.15) / 0.3) * a, 80)
-                y += covers[i].height + 6
+                y += covers[i].height - 20
                 put(f, names[i], y, ease((t - t0 - 0.3) / 0.4) * a, 30)
-                put(f, ages[i], max(y + names[i].height + 24, 1560), ease((t - t0 - 0.5) / 0.4) * a, 15)
+                put(f, ages[i], min(y + names[i].height + 16, SAFE_BOTTOM - ages[i].height), ease((t - t0 - 0.5) / 0.4) * a, 15)
         if t > end_t and flat:
             p = ease((t - end_t) / 0.5)
             put(f, end_title, 300, p)

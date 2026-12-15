@@ -4,6 +4,9 @@ The newest week first. Each line is something the team will notice on the dashbo
 
 ## Week of 14 December 2026
 
+**Tuesday 15 December:** reels polish while the real-hand clips are filmed.
+- **Inside Instagram's safe zone:** the list cards keep the title, age and text out of the bottom strip and right edge that Instagram covers with the caption and buttons (box, cover and age now end above y 1450 of 1920).
+
 **Monday 14 December:** list reels with a **hand holding each book**, as the boss asked ("hands cartoon or real human"), free options only.
 - **Cartoon hand** (`reels-factory/hands.py`): the same lists as the factory, each book held by a drawn hand that slides in and moves gently; white box on top, age at the bottom, the factory's intro and end cards. The cover is only resized or tilted, never redrawn, so it stays exact. Output in `reels-factory/output/hands/cartoon/`.
 - **Real hand, filmed once** (`hands.py --style real`): film 4 short phone clips of a hand holding a green card (`reels-factory/FILMING-HANDS.md`), put them in `reels-factory/hand-clips/`, and every list gets your real hand, with the cover on the card and the fingers in front. Needs `python -m pip install numpy` once.

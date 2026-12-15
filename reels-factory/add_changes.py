@@ -61,7 +61,13 @@ MON_LINES = [
 with open(PATH, encoding="utf-8") as f:
     text = f.read().replace("\r\n", "\n")
 added = 0
-for day, intro, lines, week in ((DAY, INTRO, LINES, "## Week of 7 December 2026\n\n"), (MON, MON_INTRO, MON_LINES, "## Week of 14 December 2026\n\n")):
+TUE = "**Tuesday 15 December:**"
+TUE_INTRO = TUE + " reels polish while the real-hand clips are filmed.\n"
+TUE_LINES = [
+    "- **Inside Instagram's safe zone:** the list cards keep the title, age and text out of the bottom strip and right edge that Instagram covers with the caption and buttons (box, cover and age now end above y 1450 of 1920).",
+]
+
+for day, intro, lines, week in ((DAY, INTRO, LINES, "## Week of 7 December 2026\n\n"), (MON, MON_INTRO, MON_LINES, "## Week of 14 December 2026\n\n"), (TUE, TUE_INTRO, TUE_LINES, "## Week of 14 December 2026\n\n")):
     mark = intro.strip()[:60]  # our own intro line: another entry may start with the same day (e.g. the home screen)
     if mark not in text:
         block = intro + "\n".join(lines) + "\n\n"
