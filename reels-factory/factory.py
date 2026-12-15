@@ -841,13 +841,20 @@ def preview(rows, stills):
         media = (f'<img src="{html.escape(r["cover"])}" loading="lazy">' if stills else
                  f'<video src="{html.escape(r["video"])}" poster="{html.escape(r["cover"])}" controls preload="none"></video>')
         cards.append(f'<div class="c"><b>{html.escape(r["template"])}</b> · {html.escape(r["title"])} · {r["seconds"]} s'
-                     f'{media}<pre>{html.escape(r["caption"])}</pre></div>')
+                     f'<div class="ph">{media}<i class="ig"></i></div><pre>{html.escape(r["caption"])}</pre></div>')
     page = ("<!doctype html><meta charset=utf-8><title>Reels factory preview</title><style>"
             "body{font:14px system-ui;margin:20px;background:#f6f6f6}.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}"
             ".c{background:#fff;padding:10px;border-radius:10px}img,video{width:100%;border-radius:6px;margin:6px 0}"
-            "pre{white-space:pre-wrap;font:12px system-ui;color:#444}</style>"
+            "pre{white-space:pre-wrap;font:12px system-ui;color:#444}"
+            # 15 Dec: what Instagram covers on a reel (header on top, caption + buttons at the bottom and right), see SAFE_TOP/SAFE_BOTTOM
+            ".ph{position:relative}.ig{display:none;position:absolute;left:0;right:0;top:6px;bottom:6px;pointer-events:none;border-radius:6px;"
+            f"background:linear-gradient(#ff000055 0 {SAFE_TOP / H * 100:.1f}%,transparent 0 {SAFE_BOTTOM / H * 100:.1f}%,#ff000055 0),"
+            "linear-gradient(90deg,transparent 0 88%,#ff000033 0) bottom/100% 45% no-repeat}"  # like, comment, share buttons
+            "body.safe .ig{display:block}label{background:#fff;padding:6px 10px;border-radius:8px;cursor:pointer}</style>"
             f"<h1>Reels factory: {len(rows)} reels</h1><p>Made {datetime.now():%Y-%m-%d %H:%M} from the pequenolector.es templates. "
-            "Nothing here is published.</p><div class=g>" + "".join(cards) + "</div>")
+            "Nothing here is published.</p><p><label><input type=checkbox onchange=\"document.body.classList.toggle('safe',this.checked)\"> "
+            "Show what Instagram covers (red: its header, caption and buttons; keep text out of it)</label></p>"
+            "<div class=g>" + "".join(cards) + "</div>")
     with open(os.path.join(OUT, "preview.html"), "w", encoding="utf-8") as f:
         f.write(page)
 
