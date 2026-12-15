@@ -71,6 +71,7 @@ TUE_LINES = [
     "- **Preview shows the profile grid:** `output/preview.html` starts with how the Instagram profile will look after the next 12 reels (newest top left, covers cut to 3:4, date on each).",
     "- **Bigger list titles on the cover:** the title card's words are about a third bigger so they can be read on the profile grid; a word too long for the line now makes the text smaller instead of running off the edge.",
     "- **Title card from the first frame:** a list reel now opens on its full title card (no fade-in), because the first second decides whether people keep watching.",
+    "- **Clearer last screen:** the list's end card starts below Instagram's header (the covers' tops were hidden), \"Guárdala para luego\" is now a white button with \"Todos los libros: enlace en la bio\" under it, and the self-test checks that the end card fits above the caption.",
 ]
 
 for day, intro, lines, week in ((DAY, INTRO, LINES, "## Week of 7 December 2026\n\n"), (MON, MON_INTRO, MON_LINES, "## Week of 14 December 2026\n\n"), (TUE, TUE_INTRO, TUE_LINES, "## Week of 14 December 2026\n\n")):

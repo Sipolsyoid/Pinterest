@@ -15,10 +15,10 @@ At the top: **ES / EN** switches the page to Spanish or English, **◐** switche
 The dashboard opens on the **home screen**: one big card and a few giant buttons.
 
 1. If the card says ⏰ **Some dates have passed**, press the orange **Fix the dates** button. It keeps the same posts in the same order and only moves the dates to start tomorrow (about 1 minute). Until the Pinterest account is set up, the first dates pass every day.
-2. Press 🔍 **Check everything** (once a day is enough). *All good!* means everything is ready. Anything else is listed with 👉 what to do. The line under the card shows who checked today and when; in orange it means nobody has yet.
+2. Press 🔍 **Check everything** (once a day is enough). *All good!* means everything is ready. Anything else is listed with 👉 what to do. Until someone does, the card says *Press "Check everything" once today*.
 3. Need it on paper? 📅 **See this week** gives one A4 page with the next 7 days: ★ marks the 4 lead books, 🎁 the Christmas and Reyes gift pins.
 
-**Coming next** shows the next 4 posts with their pictures (a gold ★ marks the 4 lead books): click one to see it large, with **📋 Copy text** to paste into Pinterest or Instagram. **❓ Need help?** answers the usual questions and has a **🖨 one-page how-to sheet** to print and keep next to the computer. **🧰 All tools** opens the full dashboard below (tabs, downloads, Activity); **🏠 Home** at the top brings you back.
+At the bottom: **🧰 All tools** opens the full dashboard (tabs, downloads, Activity; **🏠 Home** brings you back) and **❓ Help** opens a one-page how-to sheet to print and keep next to the computer.
 
 ---
 

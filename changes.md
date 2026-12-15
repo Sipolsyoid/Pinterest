@@ -5,6 +5,7 @@ The newest week first. Each line is something the team will notice on the dashbo
 ## Week of 14 December 2026
 
 **Tuesday 15 December:** home screen.
+- **Much simpler (after feedback that it was confusing):** home now shows only the big card, the 2–3 big buttons, and **🧰 All tools** / **❓ Help** at the bottom. *Coming next*, *Today at this computer* and the question list moved off home (the week view, the Activity tab and the printed help sheet still have them). The card itself says *Press "Check everything" once today* until someone has.
 - **Last check, who and when:** under the big card, *Checked today at 09:35 · sīpols · 15 passed, 1 to look at*. If nobody has pressed **🔍 Check everything** yet today, it says so in orange.
 - **★ on lead books:** the *Coming next* pictures show a gold star on posts about the 4 lead books, like the weekly plan.
 - **Says what has passed:** the orange card now names it, e.g. *6 pins, 8 Instagram posts and 2 reels with a date in the past*. **See everything →** under *Today at this computer* opens the Activity tab, every button is big enough to tap on a phone, and the how-to sheet says *Once a day: Check everything*.
@@ -17,6 +18,7 @@ The newest week first. Each line is something the team will notice on the dashbo
 - **Preview shows the profile grid:** `output/preview.html` starts with how the Instagram profile will look after the next 12 reels (newest top left, covers cut to 3:4, date on each).
 - **Bigger list titles on the cover:** the title card's words are about a third bigger so they can be read on the profile grid; a word too long for the line now makes the text smaller instead of running off the edge.
 - **Title card from the first frame:** a list reel now opens on its full title card (no fade-in), because the first second decides whether people keep watching.
+- **Clearer last screen:** the list's end card starts below Instagram's header (the covers' tops were hidden), "Guárdala para luego" is now a white button with "Todos los libros: enlace en la bio" under it, and the self-test checks that the end card fits above the caption.
 
 **Monday 14 December:** list reels with a **hand holding each book**, as the boss asked ("hands cartoon or real human"), free options only.
 - **Cartoon hand** (`reels-factory/hands.py`): the same lists as the factory, each book held by a drawn hand that slides in and moves gently; white box on top, age at the bottom, the factory's intro and end cards. The cover is only resized or tilted, never redrawn, so it stays exact. Output in `reels-factory/output/hands/cartoon/`.

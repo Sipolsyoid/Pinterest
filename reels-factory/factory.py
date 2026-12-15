@@ -570,6 +570,12 @@ def safe_zone_problems():
             y += text_block(b["title"], "ExtraBold", 56, W - 160, 2, "#000").height + 16 + pill("Edad recomendada: 0-2 años", 40, "#000", "#fff").height
             if y > SAFE_BOTTOM:
                 out.append(f"{lst['title']}: {b['title']} ({y} px)")
+        if lst.get("layout") != "flatlay" and not lst.get("cta"):  # 15 Dec: the end card too (list, site, save button, link line)
+            y = 420 + text_block(lst["title"], "ExtraBold", 64, W - 160, 3, "#000").height + 24
+            y += sum(text_block(f"{i + 1}. {b['title'].split(':')[0]}", "Bold", 42, W - 200, 1, "#000").height + 8 for i, b in enumerate(lst["books"]))
+            y += 30 + 104 + pill("Guárdala para luego", 46, "#FFF", "#000").height + 8 + text_block("Todos los libros: enlace en la bio", "Bold", 38, W - 160, 1, "#000").height
+            if y > SAFE_BOTTOM:
+                out.append(f"{lst['title']}: end card ({y} px)")
     return out
 
 def benefit(b):
@@ -636,6 +642,8 @@ def make_lista(tpl, lst):
                 for b in lst["books"]]
         spots = [(60 + (i % 4) * 240 + rnd.randint(-20, 20), 1650 + (i // 4) * 60 + rnd.randint(-15, 15)) for i in range(n)]
     end_t = intro + per * n
+    save_pill = pill("Guárdala para luego", 46, "#FFFFFF", "#1F1F1F")
+    link_line = text_block("Todos los libros: enlace en la bio", "Bold", 38, W - 160, 1, fg)
     end_title = text_block(lst["title"], "ExtraBold", 64, W - 160, 3, fg)
     if flat:
         end_title = boxed(text_block(lst["title"], "ExtraBold", 64, W - 220, 3, "#1F1F1F"))
@@ -689,13 +697,17 @@ def make_lista(tpl, lst):
         elif t > end_t:
             # the whole list at a glance, as on their list page: the list name, then every book in it
             p = ease((t - end_t) / 0.5)
-            put(f, strip, 150, p)
-            put(f, end_title, 400, p)
-            y = 400 + end_title.height + 30
+            put(f, strip, SAFE_TOP, p)  # 15 Dec: below Instagram's header (it was at 150, the covers' tops were hidden)
+            put(f, end_title, 420, p)
+            y = 420 + end_title.height + 24
             put(f, end_list, y, ease((t - end_t - 0.2) / 0.5))
-            y += end_list.height + 40
+            y += end_list.height + 30
             put(f, pill(SITE, 52, accent, on), y, ease((t - end_t - 0.5) / 0.5))
-            put(f, text_block(lst.get("cta") or "Enlace en la bio · Guárdala para luego", "Bold", 40, W - 160, 2, fg), y + 110, ease((t - end_t - 0.7) / 0.5))
+            if lst.get("cta"):
+                put(f, text_block(lst["cta"], "Bold", 40, W - 160, 2, fg), y + 110, ease((t - end_t - 0.7) / 0.5))
+            else:  # 15 Dec: "save it" is the ask that list reels live on, so it gets its own white button, the link line under it
+                put(f, save_pill, y + 104, ease((t - end_t - 0.7) / 0.5))
+                put(f, link_line, y + 104 + save_pill.height + 8, ease((t - end_t - 0.9) / 0.5))
         return f
     # the cover picture is the list's title card, not book 1 (15 Dec): it is what the profile grid shows, and the grid
     # crops reels to 3:4 (y 240-1680), which the title, the covers strip and the count all sit inside

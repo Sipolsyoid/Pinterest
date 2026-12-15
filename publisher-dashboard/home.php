@@ -74,8 +74,8 @@ main{max-width:900px;margin:0 auto;padding:28px 20px 40px}
 .result h2{margin:0 0 8px;font-size:30px}.result ul{margin:8px 0 0;padding-left:24px;font-size:19px}.result li{margin:6px 0}
 .steps{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px}.steps div{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 16px;font-weight:700}
 .steps .done{border-color:var(--ok);color:var(--ok)}.steps .now{border-color:#d97706}.steps .err{border-color:var(--bad);color:var(--bad)}
-.all{display:block;text-align:center;margin-top:34px}
-.all a{display:inline-flex;align-items:center;gap:10px;font-size:21px;font-weight:800;color:var(--ink);text-decoration:none;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 26px}
+.all{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:34px}
+.all a{display:inline-flex;align-items:center;gap:10px;font-size:21px;font-weight:800;color:var(--ink);text-decoration:none;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 22px;min-height:44px}
 .all a:hover{border-color:var(--muted)}.all small{font-size:15px;font-weight:600;color:var(--muted)}
 .name{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 18px;margin-bottom:22px;font-size:19px}
 .name input{font:inherit;padding:8px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);min-width:0;flex:1}
@@ -121,17 +121,21 @@ main{max-width:900px;margin:0 auto;padding:28px 20px 40px}
   </div>
 
   <form class="name" id="namebar" hidden>
-    <span>👤 <?= t2('What is your name?', '¿Cómo te llamas?') ?> <small class="why"><?= t2('So the team can see who did what.', 'Así el equipo ve quién hizo qué.') ?></small></span>
+    <span>👤 <?= t2('Your name', 'Tu nombre') ?></span>
     <input id="nameinput" maxlength="40" autocomplete="given-name" aria-label="Name">
     <button type="submit"><?= t2('OK', 'Vale') ?></button>
   </form>
 
+  <?php
+  // When was "Check everything" last pressed today, and by whom (from the Activity log)
+  $lastTest = array_values(array_filter(read_act(300), fn($a) => strpos((string)$a['what'], 'Self-test') === 0 && date('Y-m-d', (int)$a['at']) === date('Y-m-d')))[0] ?? null;
+  ?>
   <div class="status <?= $state ?>" id="status" role="status">
     <?php if ($state === 'ok'): ?>
       <div class="face">✅</div>
       <div><b><?= t2('Everything is ready', 'Todo está listo') ?></b>
         <span class="sub"><?= t2("$weekN posts planned for the next 7 days.", "$weekN publicaciones planificadas para los próximos 7 días.") ?></span>
-        <span class="todo">👉 <?= t2('Nothing to do now. Open this page again tomorrow morning.', 'Ahora no hay nada que hacer. Vuelve a abrir esta página mañana por la mañana.') ?></span></div>
+        <span class="todo">👉 <?= $lastTest ? t2('Nothing to do now. Come back tomorrow morning.', 'Ahora no hay nada que hacer. Vuelve mañana por la mañana.') : t2('Press “Check everything” once today.', 'Pulsa «Revisar todo» una vez hoy.') ?></span></div>
     <?php elseif ($state === 'empty'): ?>
       <div class="face">📭</div>
       <div><b><?= t2('Nothing planned for the next 7 days', 'No hay nada planificado para los próximos 7 días') ?></b>
@@ -152,19 +156,6 @@ main{max-width:900px;margin:0 auto;padding:28px 20px 40px}
         <span class="todo">👉 <?= t2('Press “Check everything” to see what.', 'Pulsa «Revisar todo» para ver qué.') ?></span></div>
     <?php endif; ?>
   </div>
-  <?php
-  // When was "Check everything" last pressed today, and by whom (from the Activity log)
-  $lastTest = array_values(array_filter(read_act(300), fn($a) => strpos((string)$a['what'], 'Self-test') === 0 && date('Y-m-d', (int)$a['at']) === date('Y-m-d')))[0] ?? null;
-  ?>
-  <p class="checked <?= $lastTest ? ($lastTest['ok'] === false ? 'no' : (strpos((string)$lastTest['what'], ' 0 to look at') !== false ? 'yes' : 'look')) : 'none' ?>">
-    <?php if ($lastTest): $who = $lastTest['who'] === '(no name)' ? null : $lastTest['who']; ?>
-      🔍 <?= t2('Checked today at ' . date('H:i', (int)$lastTest['at']), 'Revisado hoy a las ' . date('H:i', (int)$lastTest['at'])) ?><?= $who ? ' · 👤 <span data-noi18n>' . h($who) . '</span>' : '' ?>
-      · <?= t2(h($lastTest['what']), h(es_act($lastTest['what']))) ?>
-    <?php else: ?>
-      🔍 <?= t2('Nobody has pressed “Check everything” today yet. It takes 5 seconds.', 'Hoy nadie ha pulsado «Revisar todo» todavía. Tarda 5 segundos.') ?>
-    <?php endif; ?>
-  </p>
-
   <div class="big">
     <?php if ($stale): ?>
     <button class="b-fix" id="fix" data-tip-en="Moves every planned post so the plan starts tomorrow. Same posts, same order, same pictures. Nothing is published." data-tip-es="Mueve todas las publicaciones para que el plan empiece mañana. Mismas publicaciones, mismo orden, mismas imágenes. No se publica nada."><span class="i">⏰</span><?= t2('Fix the dates', 'Arreglar las fechas') ?><small><?= t2('Same posts, starting tomorrow', 'Lo mismo, empezando mañana') ?></small></button>
@@ -174,53 +165,7 @@ main{max-width:900px;margin:0 auto;padding:28px 20px 40px}
   </div>
 
   <div class="result" id="result" aria-live="polite"></div>
-  <div class="ov" id="ov" hidden><figure><img id="ovimg" alt=""><figcaption id="ovt"></figcaption><pre id="ovx2"></pre><button class="copy" id="ovcopy">📋 <?= t2('Copy text', 'Copiar texto') ?></button><button class="small" id="ovx">✕ <?= t2('Close', 'Cerrar') ?></button></figure></div>
-
-  <?php
-  // Coming next: the next 4 planned posts, with their pictures
-  $nx = [];
-  foreach ($pins as $p) if ($p['when'] && $p['when'] >= $nowM) $nx[] = ['w' => $p['when'], 'ch' => 'Pinterest', 'img' => $p['img'], 't' => $p['title'], 'x' => trim($p['title'] . "\n\n" . $p['desc'])];
-  foreach ($ig as $p) if ($p['when'] && $p['when'] >= $nowM) $nx[] = ['w' => $p['when'], 'ch' => 'Instagram', 'img' => $p['img'], 't' => $p['book'], 'x' => $p['caption']];
-  foreach ($reels as $r) { $w = str_replace(' ', 'T', substr((string)($r['date'] ?? ''), 0, 16));
-    if ($w && $w >= $nowM && !isset($rfPosted[$r['id']])) $nx[] = ['w' => $w, 'ch' => 'Reel', 'img' => $rfWeb0 . '/' . $r['cover'], 't' => $r['title'], 'x' => (string)($r['caption'] ?? '')]; }
-  usort($nx, fn($a, $b) => strcmp($a['w'], $b['w']));
-  // ★ on posts about the 4 lead books, like the weekly plan
-  $hStars = array_map(fn($r) => mb_strtolower($r['title']), array_filter($bookRows ?? [], fn($r) => $r['star'] !== null));
-  $hIsStar = fn(string $t) => (bool)array_filter($hStars, fn($b) => $b !== '' && strpos(mb_strtolower($t), $b) !== false);
-  $nx = array_slice($nx, 0, 4);
-  $dEn = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat']; $dEs = ['dom','lun','mar','mié','jue','vie','sáb'];
-  if ($nx): ?>
-  <h2 class="nxh"><?= t2('Coming next', 'Lo próximo') ?></h2>
-  <div class="next">
-    <?php foreach ($nx as $n): $ts = strtotime(str_replace('T', ' ', $n['w'])); $dw = (int)date('w', $ts);
-      $when = date('Y-m-d', $ts) === date('Y-m-d', strtotime('+1 day')) ? t2('Tomorrow', 'Mañana') : t2($dEn[$dw] . ' ' . date('j', $ts), $dEs[$dw] . ' ' . date('j', $ts)); ?>
-    <div class="nc<?= $hIsStar($n['t']) ? ' star' : '' ?>" role="button" tabindex="0" data-big="<?= h($n['img']) ?>" data-t="<?= h($n['t']) ?>" data-x="<?= h($n['x'] ?? '') ?>"><?= $n['img'] ? '<img src="' . h($n['img']) . '" alt="' . h($n['t']) . '">' : '<div class="ph">🖼️</div>' ?>
-      <b><?= $when ?> · <?= date('H:i', $ts) ?></b><span class="ch ch-<?= strtolower($n['ch']) ?>"><?= h($n['ch']) ?></span></div>
-    <?php endforeach; ?>
-  </div>
-  <?php endif; ?>
-
-  <?php
-  // Today at this computer: the last few things people did, so nobody does them twice
-  $todayAct = array_slice(array_values(array_filter(read_act(300), fn($a) => date('Y-m-d', (int)$a['at']) === date('Y-m-d'))), 0, 3);
-  if ($todayAct): ?>
-  <div class="today">
-    <b>👥 <?= t2('Today at this computer', 'Hoy en este ordenador') ?></b> <a class="seeall" href="?all#activity"><?= t2('See everything', 'Ver todo') ?> →</a>
-    <ul><?php foreach ($todayAct as $a): ?>
-      <li><span class="tm"><?= date('H:i', (int)$a['at']) ?></span> <b data-noi18n><?= $a['who'] === '(no name)' ? t2('someone', 'alguien') : h($a['who']) ?></b> <?= t2(h($a['what']), h(es_act($a['what']))) ?><?= $a['ok'] === false ? ' ✖' : '' ?></li>
-    <?php endforeach; ?></ul>
-  </div>
-  <?php endif; ?>
-
-  <div class="help">
-    <h2>❓ <?= t2('Need help?', '¿Necesitas ayuda?') ?></h2>
-    <details><summary><?= t2('Is anything posted when I press a button?', '¿Se publica algo al pulsar un botón?') ?></summary><p><?= t2('No. Nothing on this page publishes anything. Posts go out only when someone uploads them to Pinterest or loads them in Metricool.', 'No. Nada en esta página publica nada. Solo se publica cuando alguien lo sube a Pinterest o lo carga en Metricool.') ?></p></details>
-    <details><summary><?= t2('The page says dates have passed. Did I break something?', 'La página dice que hay fechas pasadas. ¿He roto algo?') ?></summary><p><?= t2('No. While the Pinterest account is not ready, the first dates pass every day. Press the orange button and it is fixed in about 1 minute.', 'No. Mientras la cuenta de Pinterest no esté lista, las primeras fechas pasan cada día. Pulsa el botón naranja y se arregla en 1 minuto.') ?></p></details>
-    <details><summary><?= t2('Something is red or the page does not open.', 'Algo sale en rojo o la página no abre.') ?></summary><p><?= t2('Check that Laragon is running (Start All), then press 🔍 Check everything. It says what to do. Still stuck? Send a photo of the screen to the team.', 'Mira que Laragon esté encendido (Start All) y pulsa 🔍 Revisar todo. Te dice qué hacer. ¿Sigue igual? Manda una foto de la pantalla al equipo.') ?></p></details>
-    <p class="howto"><a href="howto.html" target="_blank">🖨 <?= t2('Print a one-page how-to sheet for next to the computer', 'Imprimir una hoja de instrucciones para poner junto al ordenador') ?></a></p>
-  </div>
-
-  <p class="all"><a href="?all" data-tip-en="Every tab and download: Pinterest, Instagram, Reels, Activity. Use it when someone asks for a file." data-tip-es="Todas las pestañas y descargas: Pinterest, Instagram, Reels, Actividad. Úsalo cuando alguien pida un archivo.">🧰 <?= t2('All tools', 'Todas las herramientas') ?> <small><?= t2('for files and details', 'archivos y detalles') ?></small></a></p>
+  <p class="all"><a href="?all">🧰 <?= t2('All tools', 'Todas las herramientas') ?></a><a href="howto.html" target="_blank">❓ <?= t2('Help', 'Ayuda') ?></a></p>
 </main>
 
 <script>
@@ -235,20 +180,6 @@ const PIN_MEDIA = <?= json_encode(DEFAULT_MEDIA_BASE) ?>, IG_MEDIA = <?= json_en
 // language: the same setting as the full dashboard
 document.querySelectorAll('[data-tip-en]').forEach(b => b.title = ES ? b.dataset.tipEs : b.dataset.tipEn);
 $('#lang').onclick = () => { localStorage.setItem('publisher-lang', ES ? 'en' : 'es'); location.reload(); };
-
-// Coming next: click a picture to see it large
-let ovFrom = null;
-const ovClose = () => { if ($('#ov').hidden) return; $('#ov').hidden = true; if (ovFrom) ovFrom.focus(); };
-document.querySelectorAll('.nc[data-big]').forEach(c => { const open = () => { if (!c.dataset.big) return; ovFrom = c; $('#ovimg').src = c.dataset.big; $('#ovimg').alt = c.dataset.t; $('#ovt').textContent = c.dataset.t; $('#ovx2').textContent = c.dataset.x; $('#ovx2').hidden = $('#ovcopy').hidden = !c.dataset.x; $('#ov').hidden = false; $('#ovx').focus(); };
-  c.onclick = open; c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } }; });
-$('#ovx').onclick = ovClose;
-$('#ovcopy').onclick = async () => { const b = $('#ovcopy'), was = b.innerHTML;
-  const txt = $('#ovx2').textContent;
-  const old = () => { const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); const ok = document.execCommand('copy'); ta.remove(); if (!ok) throw 0; };
-  try { try { await navigator.clipboard.writeText(txt); } catch (e) { old(); } b.textContent = '✔ ' + T('Copied! Now paste it.', '¡Copiado! Ahora pégalo.'); }
-  catch (e) { b.textContent = T('Could not copy: select the text above.', 'No se pudo copiar: selecciona el texto de arriba.'); }
-  setTimeout(() => b.innerHTML = was, 2000); }; $('#ov').onclick = e => { if (e.target.id === 'ov') ovClose(); };
-document.addEventListener('keydown', e => { if (e.key === 'Escape') ovClose(); });
 
 // name: asked once, so the Activity log says who did what
 const setName = n => { n = (n || '').trim().slice(0, 40); if (!n) return;
