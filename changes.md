@@ -4,8 +4,13 @@ The newest week first. Each line is something the team will notice on the dashbo
 
 ## Week of 14 December 2026
 
+**Tuesday 15 December:** home screen.
+- **Last check, who and when:** under the big card, *Checked today at 09:35 · sīpols · 15 passed, 1 to look at*. If nobody has pressed **🔍 Check everything** yet today, it says so in orange.
+- **★ on lead books:** the *Coming next* pictures show a gold star on posts about the 4 lead books, like the weekly plan.
+
 **Tuesday 15 December:** reels polish while the real-hand clips are filmed.
 - **Inside Instagram's safe zone:** the list cards keep the title, age and text out of the bottom strip and right edge that Instagram covers with the caption and buttons (box, cover and age now end above y 1450 of 1920).
+- **Self-test checks the safe zone:** a warning if a book card's white box, cover, title and age would not fit above Instagram's caption and buttons (then shorten that line in book_lines.csv).
 
 **Monday 14 December:** list reels with a **hand holding each book**, as the boss asked ("hands cartoon or real human"), free options only.
 - **Cartoon hand** (`reels-factory/hands.py`): the same lists as the factory, each book held by a drawn hand that slides in and moves gently; white box on top, age at the bottom, the factory's intro and end cards. The cover is only resized or tilted, never redrawn, so it stays exact. Output in `reels-factory/output/hands/cartoon/`.

@@ -552,6 +552,25 @@ def comment_cta(kind, style, tpl):
 
 SAFE_TOP, SAFE_BOTTOM = 190, 1500  # Instagram reels: what is above / below is covered by its header, caption and buttons
 
+
+def safe_zone_problems():
+    """Book cards of the list reels whose box + cover + title + age would not fit above SAFE_BOTTOM (used by the self-test)."""
+    tpl = load_json(HERE, "templates", "lista.json")
+    items = catalogue(argparse.Namespace(only=None, star=False, book_row=None, template=None))
+    out, seen = [], set()
+    for lst in lists(tpl, items):
+        for b in lst["books"]:
+            key = (b["title"], benefit(b))
+            if key in seen:
+                continue
+            seen.add(key)
+            y = SAFE_TOP + pill("1 de 8", 44, "#000", "#fff").height + 16 + benefit_box(benefit(b)).height + 4
+            y += shadow(fit(load_cover(b["cover"]), 600, 600)).height - 20
+            y += text_block(b["title"], "ExtraBold", 56, W - 160, 2, "#000").height + 16 + pill("Edad recomendada: 0-2 años", 40, "#000", "#fff").height
+            if y > SAFE_BOTTOM:
+                out.append(f"{lst['title']}: {b['title']} ({y} px)")
+    return out
+
 def benefit(b):
     """What the child gets from the book, short: the first sentence of the team's pitch
     (e.g. 'Alto contraste para sus primeros ojos'); if that one tells the plot (long), the first one of the format line."""

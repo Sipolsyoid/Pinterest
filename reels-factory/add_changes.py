@@ -65,6 +65,7 @@ TUE = "**Tuesday 15 December:**"
 TUE_INTRO = TUE + " reels polish while the real-hand clips are filmed.\n"
 TUE_LINES = [
     "- **Inside Instagram's safe zone:** the list cards keep the title, age and text out of the bottom strip and right edge that Instagram covers with the caption and buttons (box, cover and age now end above y 1450 of 1920).",
+    "- **Self-test checks the safe zone:** a warning if a book card's white box, cover, title and age would not fit above Instagram's caption and buttons (then shorten that line in book_lines.csv).",
 ]
 
 for day, intro, lines, week in ((DAY, INTRO, LINES, "## Week of 7 December 2026\n\n"), (MON, MON_INTRO, MON_LINES, "## Week of 14 December 2026\n\n"), (TUE, TUE_INTRO, TUE_LINES, "## Week of 14 December 2026\n\n")):

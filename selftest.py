@@ -131,6 +131,15 @@ def reels():
         missing = [t for t, rx in zip(picks, pat) if not any(rx.match(r["title"]) for r in li)]
         if missing:
             say("WARN", "reels", f"{len(missing)} competitor-pattern lists are not made yet, e.g. {missing[0].replace('{n}', 'N')}", "Run: python reels-factory\\factory.py --template lista")
+        # 15 Dec: what must be read stays inside Instagram's safe zone (above its caption and buttons)
+        try:
+            sys.path.insert(0, str(RF))
+            import factory as _rf
+            over = _rf.safe_zone_problems()
+            if over:
+                say("WARN", "reels", f"{len(over)} book cards go below Instagram's safe zone, e.g. {over[0]}", "Shorten the white-box line or the title in book_lines.csv")
+        except Exception as e:  # never let this check break the self-test
+            say("WARN", "reels", f"safe-zone check could not run: {e}", "Run: python reels-factory\\factory.py --template lista")
         if not (RF / "output" / "lists.csv").exists():
             say("WARN", "reels", "lists.csv (the lists calendar) is not made yet", "Run: python reels-factory\\factory.py --redate")
         made = f", last run {len(rr)} reels, {len(li)} book lists ({sum(1 for r in rr if r['video'])} videos)"
