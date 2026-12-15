@@ -12,6 +12,7 @@ The newest week first. Each line is something the team will notice on the dashbo
 - **Inside Instagram's safe zone:** the list cards keep the title, age and text out of the bottom strip and right edge that Instagram covers with the caption and buttons (box, cover and age now end above y 1450 of 1920).
 - **Self-test checks the safe zone:** a warning if a book card's white box, cover, title and age would not fit above Instagram's caption and buttons (then shorten that line in book_lines.csv).
 - **Preview shows what Instagram covers:** a tick box on top of `output/preview.html` lays red over the parts of each reel that Instagram's header, caption and buttons hide.
+- **List cover = the list's title card:** the picture Instagram shows on the profile grid is now the title, the row of covers and "N libros, uno a uno" (it was book 1's card), all inside the grid's 3:4 crop.
 
 **Monday 14 December:** list reels with a **hand holding each book**, as the boss asked ("hands cartoon or real human"), free options only.
 - **Cartoon hand** (`reels-factory/hands.py`): the same lists as the factory, each book held by a drawn hand that slides in and moves gently; white box on top, age at the bottom, the factory's intro and end cards. The cover is only resized or tilted, never redrawn, so it stays exact. Output in `reels-factory/output/hands/cartoon/`.

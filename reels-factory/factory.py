@@ -694,6 +694,9 @@ def make_lista(tpl, lst):
             put(f, pill(SITE, 52, accent, on), y, ease((t - end_t - 0.5) / 0.5))
             put(f, text_block(lst.get("cta") or "Enlace en la bio · Guárdala para luego", "Bold", 40, W - 160, 2, fg), y + 110, ease((t - end_t - 0.7) / 0.5))
         return f
+    # the cover picture is the list's title card, not book 1 (15 Dec): it is what the profile grid shows, and the grid
+    # crops reels to 3:4 (y 240-1680), which the title, the covers strip and the count all sit inside
+    frame.cover_t = intro - 0.3
     return frame, round(total, 1), style
 
 
@@ -751,7 +754,7 @@ def ffmpeg():
 
 
 def render(frame, seconds, mp4, jpg, stills):
-    thumb_t = min(3.6, seconds / 2)
+    thumb_t = getattr(frame, "cover_t", None) or min(3.6, seconds / 2)
     if stills:
         frame(thumb_t).convert("RGB").save(jpg, "JPEG", quality=88)
         return
