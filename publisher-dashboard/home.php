@@ -81,6 +81,8 @@ main{max-width:900px;margin:0 auto;padding:28px 20px 40px}
 .name input{font:inherit;padding:8px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);min-width:0;flex:1}
 .name button{font:inherit;font-weight:800;border:0;border-radius:12px;padding:9px 18px;background:#1a7f37;color:#fff;cursor:pointer}
 [hidden]{display:none!important}
+.nc{position:relative}.nc.star::before{content:'★';position:absolute;top:4px;left:8px;font-size:30px;color:#f5b301;text-shadow:0 1px 3px rgba(0,0,0,.5);z-index:1}
+.checked{margin:-8px 4px 20px;font-size:17px;color:var(--muted)}.checked.none{color:var(--warn);font-weight:700}.checked.no{color:var(--bad);font-weight:700}.checked.look{color:var(--warn)}
 .name .why{display:block;font-size:15px;color:var(--muted);font-weight:400}#me{cursor:pointer}
 .help{margin-top:30px}.help h2{font-size:22px;margin:0 0 10px}
 .help details{background:var(--card);border:2px solid var(--line);border-radius:16px;margin:8px 0;padding:12px 18px;font-size:18px}
@@ -142,6 +144,18 @@ main{max-width:900px;margin:0 auto;padding:28px 20px 40px}
         <span class="todo">👉 <?= t2('Press “Check everything” to see what.', 'Pulsa «Revisar todo» para ver qué.') ?></span></div>
     <?php endif; ?>
   </div>
+  <?php
+  // When was "Check everything" last pressed today, and by whom (from the Activity log)
+  $lastTest = array_values(array_filter(read_act(300), fn($a) => strpos((string)$a['what'], 'Self-test') === 0 && date('Y-m-d', (int)$a['at']) === date('Y-m-d')))[0] ?? null;
+  ?>
+  <p class="checked <?= $lastTest ? ($lastTest['ok'] === false ? 'no' : (strpos((string)$lastTest['what'], ' 0 to look at') !== false ? 'yes' : 'look')) : 'none' ?>">
+    <?php if ($lastTest): $who = $lastTest['who'] === '(no name)' ? null : $lastTest['who']; ?>
+      🔍 <?= t2('Checked today at ' . date('H:i', (int)$lastTest['at']), 'Revisado hoy a las ' . date('H:i', (int)$lastTest['at'])) ?><?= $who ? ' · 👤 <span data-noi18n>' . h($who) . '</span>' : '' ?>
+      · <?= t2(h($lastTest['what']), h(es_act($lastTest['what']))) ?>
+    <?php else: ?>
+      🔍 <?= t2('Nobody has pressed “Check everything” today yet. It takes 5 seconds.', 'Hoy nadie ha pulsado «Revisar todo» todavía. Tarda 5 segundos.') ?>
+    <?php endif; ?>
+  </p>
 
   <div class="big">
     <?php if ($stale): ?>
@@ -162,6 +176,9 @@ main{max-width:900px;margin:0 auto;padding:28px 20px 40px}
   foreach ($reels as $r) { $w = str_replace(' ', 'T', substr((string)($r['date'] ?? ''), 0, 16));
     if ($w && $w >= $nowM && !isset($rfPosted[$r['id']])) $nx[] = ['w' => $w, 'ch' => 'Reel', 'img' => $rfWeb0 . '/' . $r['cover'], 't' => $r['title'], 'x' => (string)($r['caption'] ?? '')]; }
   usort($nx, fn($a, $b) => strcmp($a['w'], $b['w']));
+  // ★ on posts about the 4 lead books, like the weekly plan
+  $hStars = array_map(fn($r) => mb_strtolower($r['title']), array_filter($bookRows ?? [], fn($r) => $r['star'] !== null));
+  $hIsStar = fn(string $t) => (bool)array_filter($hStars, fn($b) => $b !== '' && strpos(mb_strtolower($t), $b) !== false);
   $nx = array_slice($nx, 0, 4);
   $dEn = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat']; $dEs = ['dom','lun','mar','mié','jue','vie','sáb'];
   if ($nx): ?>
@@ -169,7 +186,7 @@ main{max-width:900px;margin:0 auto;padding:28px 20px 40px}
   <div class="next">
     <?php foreach ($nx as $n): $ts = strtotime(str_replace('T', ' ', $n['w'])); $dw = (int)date('w', $ts);
       $when = date('Y-m-d', $ts) === date('Y-m-d', strtotime('+1 day')) ? t2('Tomorrow', 'Mañana') : t2($dEn[$dw] . ' ' . date('j', $ts), $dEs[$dw] . ' ' . date('j', $ts)); ?>
-    <div class="nc" role="button" tabindex="0" data-big="<?= h($n['img']) ?>" data-t="<?= h($n['t']) ?>" data-x="<?= h($n['x'] ?? '') ?>"><?= $n['img'] ? '<img src="' . h($n['img']) . '" alt="' . h($n['t']) . '">' : '<div class="ph">🖼️</div>' ?>
+    <div class="nc<?= $hIsStar($n['t']) ? ' star' : '' ?>" role="button" tabindex="0" data-big="<?= h($n['img']) ?>" data-t="<?= h($n['t']) ?>" data-x="<?= h($n['x'] ?? '') ?>"><?= $n['img'] ? '<img src="' . h($n['img']) . '" alt="' . h($n['t']) . '">' : '<div class="ph">🖼️</div>' ?>
       <b><?= $when ?> · <?= date('H:i', $ts) ?></b><span class="ch ch-<?= strtolower($n['ch']) ?>"><?= h($n['ch']) ?></span></div>
     <?php endforeach; ?>
   </div>
