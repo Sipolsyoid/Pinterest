@@ -737,6 +737,9 @@ def plan(rows, meta, start, days, slot, taken=()):
         pick = None
         if pool:
             pick = next((x for x in pool if x not in used), None)
+        if pick is None and d >= reyes_from:  # 15 Dec: the Reyes list goes out on the first free day from 27 December, not
+            # whenever its turn comes (it had drifted to 6 January 17:30, after the gifts are given)
+            pick = next((x for x in by_id if m(x).get("list") == "reyes:" and x not in used), None)
         if pick is None:
             k = "lista" if any(x not in used and not (m(x).get("list") == "reyes:" and d < reyes_from) for x in rest["lista"]) else ("resena", "ficha")[i % 2]
             cands = [x for x in rest[k] + rest["resena"] + rest["ficha"] + rest["lista"] + first if x not in used
@@ -886,6 +889,17 @@ def preview(rows, stills):
         f.write(page)
 
 
+def _make_one(job):
+    """Makes one reel (video + cover, or only the cover with --stills); a top-level function so several can run at once."""
+    tpl, kind, rid, it, lst, stills = job
+    mp4 = os.path.join(OUT, kind, rid + ".mp4")
+    jpg = os.path.join(OUT, kind, rid + ".jpg")
+    make = {"ficha": lambda: make_ficha(tpl, it), "resena": lambda: make_resena(tpl, it), "lista": lambda: make_lista(tpl, lst)}[kind]
+    frame, secs, _ = make()
+    render(frame, secs, mp4, jpg, stills)
+    return secs
+
+
 def main():
     ap = argparse.ArgumentParser(description="Make reels from the templates and our catalogue.")
     ap.add_argument("--template", choices=["ficha", "resena", "lista"], help="only this kind of reel")
@@ -897,6 +911,7 @@ def main():
     ap.add_argument("--days", type=int, default=28, help="how many days get a reel (default 28; the rest stay in reserve)")
     ap.add_argument("--media-base", default=MEDIA_BASE, help="where the reels/ folder is online (for metricool.json)")
     ap.add_argument("--copy-online", action="store_true", help="copy the dated reels to reels/ in the repo, ready to push")
+    ap.add_argument("--workers", type=int, default=0, help="how many reels to make at once (default: one per core, up to 4; 1 = one by one)")
     ap.add_argument("--redate", action="store_true", help="only give the reels already made new dates from --start (seconds, nothing is drawn)")
     ap.add_argument("--time", default="17:30", help="time of day, Madrid (default 17:30; the Instagram plan uses 20:00)")
     args = ap.parse_args()
@@ -936,18 +951,25 @@ def main():
             jobs.append(("lista", f"lista-{lst['id']}", None, lst))
 
     rows = []
-    for n, (kind, rid, it, lst) in enumerate(jobs, 1):
+    for kind in {j[0] for j in jobs}:
         os.makedirs(os.path.join(OUT, kind), exist_ok=True)
-        mp4 = os.path.join(OUT, kind, rid + ".mp4")
-        jpg = os.path.join(OUT, kind, rid + ".jpg")
-        if kind == "ficha":
-            frame, secs, style = make_ficha(tpls[kind], it)
-        elif kind == "resena":
-            frame, secs, style = make_resena(tpls[kind], it)
-        else:
-            frame, secs, style = make_lista(tpls[kind], lst)
-        print(f"[{n}/{len(jobs)}] {kind:7} {rid}")
-        render(frame, secs, mp4, jpg, args.stills)
+    # 15 Dec: several reels at once, one per processor core (drawing the frames is the slow part); --workers 1 = one by one
+    workers = args.workers or max(1, min(4, (os.cpu_count() or 2) - 1))
+    work = [(tpls[kind], kind, rid, it, lst, args.stills) for kind, rid, it, lst in jobs]
+    if workers > 1 and len(work) > 1:
+        from concurrent.futures import ProcessPoolExecutor
+        with ProcessPoolExecutor(workers) as pool:
+            results = pool.map(_make_one, work, chunksize=1)
+            secs_all = []
+            for n, ((kind, rid, _, _), secs) in enumerate(zip(jobs, results), 1):
+                print(f"[{n}/{len(jobs)}] {kind:7} {rid}", flush=True)  # the dashboard reads "[n/N]" for its progress bar
+                secs_all.append(secs)
+    else:
+        secs_all = []
+        for n, w in enumerate(work, 1):
+            print(f"[{n}/{len(jobs)}] {w[1]:7} {w[2]}", flush=True)
+            secs_all.append(_make_one(w))
+    for (kind, rid, it, lst), secs in zip(jobs, secs_all):
         link = lst and CATALOGUE or it["link"]  # a list goes to the whole illustrated-books catalogue
         rows.append({
             "date": "", "id": rid, "template": kind, "title": lst["title"] if lst else it["title"],

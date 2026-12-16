@@ -72,6 +72,11 @@ TUE_LINES = [
     "- **Bigger list titles on the cover:** the title card's words are about a third bigger so they can be read on the profile grid; a word too long for the line now makes the text smaller instead of running off the edge.",
     "- **Title card from the first frame:** a list reel now opens on its full title card (no fade-in), because the first second decides whether people keep watching.",
     "- **Clearer last screen:** the list's end card starts below Instagram's header (the covers' tops were hidden), \"Guárdala para luego\" is now a white button with \"Todos los libros: enlace en la bio\" under it, and the self-test checks that the end card fits above the caption.",
+    "- **How to post a list reel:** new one-page `reels-factory/POSTING-REELS.md` for whoever posts: pick, check, post in Metricool (cover, caption with 5 hashtags, music via Add audio), mark as posted.",
+    "- **Posting guide in Spanish:** `reels-factory/PUBLICAR-REELS.md`, the same page for the team, with the dashboard's Spanish button names.",
+    "- **Reyes list on time:** \"8 libros para regalar en Reyes\" now goes out on the first free day from 27 December (27 Dec); it had drifted to 6 January at 17:30, after the gifts are given.",
+    "- **Self-test checks holiday dates:** a warning if a Navidad list is dated after 24 December or the Reyes list on or after 6 January.",
+    "- **Videos made faster:** the factory makes several reels at once (one per processor core, up to 4), so the 28 list videos took 6 minutes instead of 8.5 in our test; the dashboard's progress bar works as before (`--workers 1` = one by one).",
 ]
 
 for day, intro, lines, week in ((DAY, INTRO, LINES, "## Week of 7 December 2026\n\n"), (MON, MON_INTRO, MON_LINES, "## Week of 14 December 2026\n\n"), (TUE, TUE_INTRO, TUE_LINES, "## Week of 14 December 2026\n\n")):

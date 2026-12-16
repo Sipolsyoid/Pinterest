@@ -131,6 +131,17 @@ def reels():
         missing = [t for t, rx in zip(picks, pat) if not any(rx.match(r["title"]) for r in li)]
         if missing:
             say("WARN", "reels", f"{len(missing)} competitor-pattern lists are not made yet, e.g. {missing[0].replace('{n}', 'N')}", "Run: python reels-factory\\factory.py --template lista")
+        # 15 Dec: a holiday list is no use after the holiday (the Reyes list had slipped to 6 January, 17:30)
+        def _too_late(r):
+            d, t = r.get("date", "")[:10], (r["id"] + " " + r["title"]).lower()
+            if not d:
+                return False
+            if "navidad" in t and d[5:] > "12-24" and d[5:] < "12-32":
+                return True
+            return "reyes" in t and (d[5:] >= "01-06" and d[5:] < "12-01")
+        late_h = [f"{r['title']} ({r['date'][:10]})" for r in li if _too_late(r)]
+        if late_h:
+            say("WARN", "reels", f"{len(late_h)} holiday lists are dated after their holiday, e.g. {late_h[0]}", "Run: python reels-factory\\factory.py --redate")
         # 15 Dec: what must be read stays inside Instagram's safe zone (above its caption and buttons)
         try:
             sys.path.insert(0, str(RF))

@@ -13,7 +13,7 @@ templates/*.json                ficha, resena, lista: order of the parts, length
 output/<template>/*.mp4 + .jpg  1080x1920, 30 fps, H.264 + silent AAC
 output/reels.csv                one row per reel: id, books, seconds, files, caption (5 hashtags), shop link with tracking
 output/metricool.json           the dated reels in Metricool's format (videos fetched from GitHub reels/)
-output/preview.html             every reel on one page
+output/preview.html             every reel on one page, the profile grid after the next 12, and a "what Instagram covers" tick box
 ```
 
 ## Run (cmder, one line each)
@@ -24,14 +24,16 @@ cd /d C:\laragon\www\pinterest && python reels-factory\factory.py --stills
 cd /d C:\laragon\www\pinterest && python reels-factory\factory.py
 ```
 
-`--stills` makes one picture per reel in about 20 seconds: use it to check the words. Without it, the videos (about 5 minutes for all).
-Dates: one reel a day at 17:30 Madrid for 28 days from tomorrow (`--start`, `--days`, `--time`), ★ books and Christmas first; the rest stay in reserve. `--redate` only gives the reels already made new dates (under a second, nothing is drawn): the dashboard's ⚠ box uses it.
+`--stills` makes one picture per reel in about 20 seconds: use it to check the words. Without it, the videos (about 5 minutes for all). Several reels are made at once, one per processor core up to 4 (`--workers 1` = one by one).
+Dates: one reel a day at 17:30 Madrid for 28 days from tomorrow (`--start`, `--days`, `--time`), ★ books and Christmas first, the Reyes list on the first free day from 27 December; the rest stay in reserve. `--redate` only gives the reels already made new dates (under a second, nothing is drawn): the dashboard's ⚠ box uses it.
 To schedule in Metricool: `python reels-factory\factory.py --copy-online` copies the 28 dated reels (about 70 MB since the lists got longer) to `reels\`; push it, then load `output\metricool.json`.
 Options: `--template ficha|resena|lista`, `--only barquito`, `--star` (the 4 lead books + the lists).
 
 Every run also writes `output/lists.csv`, the **lists calendar**: one row per dated book list (date, time, list, how many books, the books, video). The self-test warns if there are fewer than 15 lists, if a list has no date while book cards do, or if lists.csv is missing.
 
 **Competitor patterns (14 Dec).** `examples/instagram/competitor-reels.csv` holds 109 competitor list reels (link, account, video type, likes, format). Five lists in `harness.py` use what works there (`pick:` groups: hand-picked books, each with its own `label`): topic per book (*Cómo hablar con tu hijo sobre…*), a "Para que…" box, `"rank": true` (1º/2º/3º badges) and `"layout": "flatlay"` (covers on a wooden table). A list's `cta` replaces the last line of the end card and is added to the caption. **`comment_cta`** in `harness.py` (off by default) gives every list a "Comenta PALABRA y te mandamos los enlaces" ending. Only turn it on once someone, or an auto-DM tool, answers those comments with the links.
+**Made for Instagram (15 Dec).** Everything that must be read sits between `SAFE_TOP` and `SAFE_BOTTOM` (190 and 1500 of 1920 px), above Instagram's caption and buttons; the self-test checks every book card and end card, and warns if a holiday list is dated after its holiday. The cover picture (.jpg, also Metricool's `videoThumbnailUrl`) is the list's title card, which fits the profile grid's 3:4 crop, and a list reel shows it whole from the first frame. The end card asks people to save the list ("Guárdala para luego"). How to post: `POSTING-REELS.md` (English), `PUBLICAR-REELS.md` (Spanish).
+
 Needs Pillow and ffmpeg (`python -m pip install pillow imageio-ffmpeg`).
 
 ## The 3 templates (what we took from pequenolector.es)
