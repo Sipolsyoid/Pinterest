@@ -764,17 +764,11 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px}
 <?php endif; ?>
   <p class="intro">What goes out today and over the next 7 days, on both channels. Click any line to see the post large. Times are Madrid time.</p>
   <div class="stats">
-    <div class="stat big"><b id="ov-today">0</b><span>go out today</span></div>
+    <div class="stat big" title="The launch pins and today's posts, ready to upload"><b id="ov-today">0</b><span>ready for today</span></div>
     <div class="stat click" data-go="pinterest"><b style="color:var(--pin)" id="ov-pin">0</b><span>Pinterest pins this week</span></div>
     <div class="stat click" data-go="instagram"><b style="color:var(--ig)" id="ov-ig">0</b><span>Instagram posts this week</span></div>
     <div class="stat click" data-go="reels"><b style="color:var(--reel)" id="ov-reel">0</b><span>factory reels this week</span></div>
-    <?php foreach ([['pinterest', 'Pinterest', $last, $stale, 'pins'], ['instagram', 'Instagram', $lastIg, $staleIg, 'posts']] as [$tabId, $name, $lc, $st, $what]): ?>
-    <div class="stat click" data-go="<?= $tabId ?>" title="Open the <?= $name ?> tab to run a check">
-      <?php if (!$lc): ?><b style="color:var(--muted)">–</b><span><?= $name ?>: not checked yet</span>
-      <?php else: ?><b style="color:<?= $lc['ok'] && !$st ? 'var(--ok)' : 'var(--bad)' ?>"><?= $lc['ok'] ? ($st ? 'Check again' : '✔ Ready') : '✖ Problems' ?></b>
-      <span><?= $name ?>: last <?= $lc['full'] ? 'full ' : 'quick ' ?>check <?= h(date('j M, H:i', (int)$lc['at'])) ?><?= $lc['full'] && $lc['links'] ? ' · ' . (int)$lc['links'] . ' links opened' : '' ?><?= $st ? " · $what changed since" : '' ?></span><?php endif; ?>
-    </div>
-    <?php endforeach; ?>
+    <?php // the last Pinterest/Instagram check boxes were removed for a calmer page: 🔍 Check everything on Home does it ?>
   </div>
   <?php if ($last && !$last['ok'] && !empty($last['problems'])): ?>
   <div class="result bad" style="display:block">Problems found in the last check:<ul style="margin:6px 0"><?php foreach ($last['problems'] as $pr) echo '<li>' . h($pr) . '</li>'; ?></ul></div>
@@ -1051,7 +1045,7 @@ const in7 = w => !!w && w.slice(0, 10) >= TODAY && w.slice(0, 10) < addDays(TODA
 // ---------- help panel: shown on the first visit, then only when asked ----------
 const HELPKEY = 'publisher-help-hidden';
 const help = $('#help');
-help.hidden = localStorage.getItem(HELPKEY) === '1';
+help.hidden = localStorage.getItem(HELPKEY) !== '0'; // closed unless someone opened it with ? Help
 $('#helpx').onclick = () => { help.hidden = true; localStorage.setItem(HELPKEY, '1'); };
 $('#helpbtn').onclick = () => { help.hidden = !help.hidden; localStorage.setItem(HELPKEY, help.hidden ? '1' : '0'); if (!help.hidden) scrollTo(0, 0); };
 
@@ -1485,7 +1479,7 @@ const ES = {
   'Nothing here publishes anything. Posts only go out once the files are uploaded to Pinterest or the plan is loaded in Metricool.': 'Nada de aquí publica nada. Solo se publica cuando los archivos se suben a Pinterest o el plan se carga en Metricool.',
   // overview
   'What goes out today and over the next 7 days, on both channels. Click any line to see the post large. Times are Madrid time.': 'Lo que sale hoy y en los próximos 7 días, en los dos canales. Haz clic en una línea para verla en grande. Horas de Madrid.',
-  'go out today': 'salen hoy', 'go live today': 'salen hoy', 'Pinterest pins this week': 'pines de Pinterest esta semana', 'Instagram posts this week': 'publicaciones de Instagram esta semana',
+  'go out today': 'salen hoy', 'ready for today': 'listas para hoy', 'The launch pins and today\'s posts, ready to upload': 'Los pines de lanzamiento y las publicaciones de hoy, listos para subir', 'go live today': 'salen hoy', 'Pinterest pins this week': 'pines de Pinterest esta semana', 'Instagram posts this week': 'publicaciones de Instagram esta semana',
   '✔ Ready': '✔ Listo', 'Check again': 'Revisar otra vez', '✖ Problems': '✖ Problemas', 'not checked yet': 'aún sin revisar',
   'last full check': 'última revisión completa', 'last quick check': 'última revisión rápida', 'links opened': 'enlaces abiertos',
   'pins changed since': 'los pines cambiaron después', 'posts changed since': 'las publicaciones cambiaron después',

@@ -6,6 +6,7 @@ The newest week first. Each line is something the team will notice on the dashbo
 
 **Tuesday 15 December:** home screen.
 - **Much simpler (after feedback that it was confusing):** home now shows only the big card, the 2–3 big buttons, and **🧰 All tools** / **❓ Help** at the bottom. *Coming next*, *Today at this computer* and the question list moved off home (the week view, the Activity tab and the printed help sheet still have them). The card itself says *Press "Check everything" once today* until someone has.
+- **Calmer full dashboard (🧰 All tools):** the long *How to use this page* box starts closed (**? Help** opens it) and the two red *Check again* boxes are gone from the Overview; 🔍 *Check everything* on home does that job.
 - **Last check, who and when:** under the big card, *Checked today at 09:35 · sīpols · 15 passed, 1 to look at*. If nobody has pressed **🔍 Check everything** yet today, it says so in orange.
 - **★ on lead books:** the *Coming next* pictures show a gold star on posts about the 4 lead books, like the weekly plan.
 - **Says what has passed:** the orange card now names it, e.g. *6 pins, 8 Instagram posts and 2 reels with a date in the past*. **See everything →** under *Today at this computer* opens the Activity tab, every button is big enough to tap on a phone, and the how-to sheet says *Once a day: Check everything*.
