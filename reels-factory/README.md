@@ -8,7 +8,7 @@ examples/pequenolector/*.json   the 4 example pages, saved once (structure only,
         │  harness.py            reads the examples, "learns" their rules
         ▼
 templates/*.json                ficha, resena, lista: order of the parts, length limits, title formulas
-        │  factory.py            fills them with our books (books.json, pins_config.json, covers, book_lines.csv)
+        │  factory.py            fills them with our books (books.json, pins_config.json, covers, book_lines.csv, book_sizes.json)
         ▼
 output/<template>/*.mp4 + .jpg  1080x1920, 30 fps, H.264 + silent AAC
 output/reels.csv                one row per reel: id, books, seconds, files, caption (5 hashtags), shop link with tracking
@@ -51,6 +51,13 @@ Left out on purpose: star ratings and page counts (we have no reader ratings or 
 One row per book: `pitch`, `story`, `format`, `when`, `checked`. The first run writes **drafts** built from our catalogue.
 Open it in Excel, rewrite what sounds wrong, put your name in `checked`, save, run the factory again.
 The factory never overwrites a row that is already there; `python selftest.py` says how many rows are checked.
+
+## Real book sizes: book_sizes.json
+
+The size of each book (width × height in cm), read from its page on cuentosconvalor.es ("Dimensiones"), 16 Dec 2026.
+List reels and hand reels draw every cover at its real size compared with the others (29 cm = the biggest), all standing
+on the same line, and print the size under the title. A new book with no size gets a middle size; add a row to fix it.
+For box sets the size of the box is used.
 
 ## "Trains the model"
 

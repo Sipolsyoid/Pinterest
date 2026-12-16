@@ -28,6 +28,7 @@ import factory as fx  # noqa: E402  (read only: lists, benefit, pills, backgroun
 W, H, FPS = fx.W, fx.H, fx.FPS
 OUT = os.path.join(fx.OUT, "hands")
 CLIPS = os.path.join(HERE, "hand-clips")
+SAFE_TOP, SAFE_BOTTOM = getattr(fx, "SAFE_TOP", 190), getattr(fx, "SAFE_BOTTOM", 1500)  # what Instagram doesn't cover
 SKIN, SKIN_D, LINE = (247, 200, 160), (226, 170, 128), (90, 55, 40)
 
 
@@ -60,47 +61,109 @@ def clean_cover(path):
 
 
 # ---------- style 1: cartoon hand ----------
-def _capsule(d, box, s):
-    x0, y0, x1, y1 = box
-    d.rounded_rectangle(box, min(x1 - x0, y1 - y0) // 2, fill=SKIN, outline=LINE, width=6 * s)
+# 16 Dec, boss: "fix the cartoon hand, find some target pictures". Target pose (samples/hands/reference/): a left hand
+# from the lower left, the thumb lying on the front of the cover near its lower-left corner, the palm and the other
+# fingers behind the book, wrist and forearm going down-left out of the frame. The hand is always the same size, so
+# the book in it shows its real size (factory.size_cm): Barquito 16 x 16 cm looks small, El ave rara 21,5 x 28 big.
+PX_PER_CM = 22  # a 29 cm book is 638 px; an adult hand is ~19 cm long, the thumb ~6 cm
+SKIN_L = (252, 214, 182)  # light side
+LINE = (176, 112, 82)       # soft brown outline, thinner than before
 
 
-def book_in_hand(cover, sleeve, max_w=640, max_h=720):
-    """RGBA layer 1000x1400: fingers behind the right edge, the cover, palm + thumb in front, arm going down-right."""
-    s = 2  # drawn twice as big, then scaled down: smooth edges
-    cw = max_w
-    ch = int(cover.height * cw / cover.width)
-    if ch > max_h:
-        ch, cw = max_h, int(cover.width * max_h / cover.height)
-    cov = cover.resize((cw * s, ch * s), Image.LANCZOS)
-    LW, LH = 1000 * s, 1400 * s
+def _taper(p0, r0, p1, r1, steps=20):
+    """Outline of a tapered capsule: a circle of radius r0 at p0 joined to a circle of radius r1 at p1."""
+    (x0, y0), (x1, y1) = p0, p1
+    a = math.atan2(y1 - y0, x1 - x0)
+    pts = []
+    for k in range(steps + 1):  # round tip
+        t = a - math.pi / 2 + math.pi * k / steps
+        pts.append((x1 + r1 * math.cos(t), y1 + r1 * math.sin(t)))
+    for k in range(steps + 1):  # round base
+        t = a + math.pi / 2 + math.pi * k / steps
+        pts.append((x0 + r0 * math.cos(t), y0 + r0 * math.sin(t)))
+    return pts
+
+
+def _at(o, ang, dist):
+    return (o[0] + dist * math.cos(math.radians(ang)), o[1] + dist * math.sin(math.radians(ang)))
+
+
+def _blob(size, shapes, fill, out, ow):
+    """One skin-coloured shape from several polygons/ellipses, with ONE outline around the whole (no seams inside)."""
+    m = Image.new("L", size, 0)
+    md = ImageDraw.Draw(m)
+    for kind, data in shapes:
+        (md.polygon if kind == "poly" else md.ellipse)(data, fill=255)
+    edge = m.filter(ImageFilter.MaxFilter(ow * 2 + 1))
+    img = Image.new("RGBA", size, out + (0,))
+    img.putalpha(edge)
+    body = Image.new("RGBA", size, fill + (255,))
+    img.paste(body, (0, 0), m)
+    return img, m
+
+
+def book_in_hand(cover, sleeve, title=None, max_w=640, max_h=640):
+    """RGBA layer 1300x1900 (book area 1000 wide). The book's bottom edge is on y=760 of the layer; its size comes
+    from the real cm (or max_w x max_h when unknown); a left hand holds its lower-left corner."""
+    s = 2
+    cm = fx.size_cm(title) if title else None
+    k = (max(cm) * PX_PER_CM / max(cover.width, cover.height)) if cm else min(max_w / cover.width, max_h / cover.height)
+    cw, ch = max(1, int(cover.width * k)), max(1, int(cover.height * k))
+    LW, LH = 1300 * s, 1900 * s
+    S = lambda v: int(v * s)
+    cx0 = (1000 * s - cw * s) // 2 + S(40)
+    cy1 = S(760)
+    cy0, cx1 = cy1 - ch * s, cx0 + cw * s
+    corner = (cx0, cy1)
+    E = lambda c, rx, ry: ("ell", [c[0] - rx, c[1] - ry, c[0] + rx, c[1] + ry])
+    sleeve_rgb = ImageColor_rgb(sleeve)
+
+    # behind the book: forearm, palm, four fingers spread on the back cover (they only show round a small book)
+    wrist = (corner[0] - S(18), corner[1] + S(120))
+    far = _at(wrist, 116, S(1200))
+    palm_c = (corner[0] + S(40), corner[1] + S(10))
+    shapes = [("poly", _taper(far, S(112), wrist, S(74))), E(palm_c, S(100), S(92))]
+    for i, ang in enumerate((-62, -46, -30, -14)):  # index ... little finger, fanning up and to the right
+        b0 = _at(palm_c, ang - 10, S(55))
+        shapes.append(("poly", _taper(b0, S(30), _at(b0, ang, S(150 - abs(i - 1) * 14)), S(25))))
+    back, _ = _blob((LW, LH), shapes, SKIN_D, LINE, S(4))
+    # the sleeve over the forearm
+    sl = Image.new("RGBA", (LW, LH), (0, 0, 0, 0))
+    c0 = _at(wrist, 116, S(260))
+    slv, _ = _blob((LW, LH), [("poly", _taper(_at(wrist, 116, S(1300)), S(132), c0, S(104)))], sleeve_rgb, LINE, S(4))
+    back = Image.alpha_composite(back, slv)
+    ImageDraw.Draw(back).line([_at(c0, 26, S(104)), _at(c0, 206, S(104))], fill=LINE + (255,), width=S(4))  # cuff seam
+
     layer = Image.new("RGBA", (LW, LH), (0, 0, 0, 0))
-    d = ImageDraw.Draw(layer)
-    cx0, cy0 = (LW - cw * s) // 2, 40 * s
-    cx1, cy1 = cx0 + cw * s, cy0 + ch * s
-    for i, fy in enumerate([0.46, 0.58, 0.70, 0.82]):  # fingers behind the book
-        y = cy0 + int(ch * s * fy)
-        _capsule(d, (cx1 - 60 * s, y, cx1 + (64 - i * 6) * s, y + 64 * s), s)
-    sh = Image.new("RGBA", layer.size, (0, 0, 0, 0))
-    ImageDraw.Draw(sh).rounded_rectangle([cx0 + 14 * s, cy0 + 18 * s, cx1 + 14 * s, cy1 + 18 * s], 24 * s, fill=(0, 0, 0, 90))
-    layer = Image.alpha_composite(layer, sh.filter(ImageFilter.GaussianBlur(14 * s)))
-    layer.alpha_composite(cov, (cx0, cy0))
-    arm = Image.new("RGBA", layer.size, (0, 0, 0, 0))
-    ad = ImageDraw.Draw(arm)
-    wx, wy = cx1 + 10 * s, cy1 + 40 * s
-    ad.rounded_rectangle([wx - 85 * s, wy - 40 * s, wx + 85 * s, wy + 700 * s], 70 * s, fill=SKIN, outline=LINE, width=6 * s)
-    ad.rounded_rectangle([wx - 110 * s, wy + 170 * s, wx + 110 * s, wy + 800 * s], 40 * s, fill=sleeve, outline=LINE, width=6 * s)
-    ad.line([wx - 110 * s, wy + 215 * s, wx + 110 * s, wy + 215 * s], fill=LINE, width=5 * s)
-    layer = Image.alpha_composite(layer, arm.rotate(28, resample=Image.BICUBIC, center=(wx, wy)))
-    d = ImageDraw.Draw(layer)
-    d.rounded_rectangle([cx1 - 170 * s, cy1 - 40 * s, cx1 + 70 * s, cy1 + 120 * s], 70 * s, fill=SKIN, outline=LINE, width=6 * s)
-    th = Image.new("RGBA", layer.size, (0, 0, 0, 0))
-    td = ImageDraw.Draw(th)
-    tx, ty = cx1 - 100 * s, cy1 - 60 * s  # thumb rests on the corner only
-    td.rounded_rectangle([tx, ty, tx + 120 * s, ty + 62 * s], 31 * s, fill=SKIN, outline=LINE, width=6 * s)
-    td.rounded_rectangle([tx + 10 * s, ty + 12 * s, tx + 56 * s, ty + 54 * s], 18 * s, fill=SKIN_D)
-    layer = Image.alpha_composite(layer, th.rotate(-18, resample=Image.BICUBIC, center=(tx + 120 * s, ty + 31 * s)))
+    layer = Image.alpha_composite(layer, back)
+    sh = Image.new("RGBA", (LW, LH), (0, 0, 0, 0))
+    ImageDraw.Draw(sh).rounded_rectangle([cx0 + S(12), cy0 + S(16), cx1 + S(12), cy1 + S(16)], S(18), fill=(0, 0, 0, 95))
+    layer = Image.alpha_composite(layer, sh.filter(ImageFilter.GaussianBlur(S(14))))
+    layer.alpha_composite(cover.resize((cw * s, ch * s), Image.LANCZOS), (cx0, cy0))
+
+    # in front: the heel of the hand below the corner and the thumb lying on the cover, pointing up and right
+    base = (corner[0] - S(20), corner[1] + S(30))
+    tip = _at(base, -44, S(175))
+    front, fm = _blob((LW, LH), [("poly", _taper(base, S(54), tip, S(29))), E((corner[0] - S(30), corner[1] + S(70)), S(66), S(60))],
+                      SKIN, LINE, S(4))
+    fd = ImageDraw.Draw(front)
+    hi = Image.new("RGBA", (LW, LH), (0, 0, 0, 0))
+    ImageDraw.Draw(hi).polygon(_taper(_at(base, -44, S(40)), S(20), _at(base, -44, S(140)), S(13)), fill=SKIN_L + (150,))
+    front = Image.alpha_composite(front, hi.filter(ImageFilter.GaussianBlur(S(6))))
+    crease = [_at(base, -44, S(60)), _at(base, -44 + 90, S(30))]
+    ImageDraw.Draw(front).line(crease, fill=SKIN_D + (255,), width=S(4))  # knuckle crease
+    nail = Image.new("RGBA", (S(52), S(40)), (0, 0, 0, 0))
+    ImageDraw.Draw(nail).rounded_rectangle([S(3), S(3), S(49), S(37)], S(15), fill=(255, 228, 216, 255), outline=(214, 150, 130, 255), width=S(2))
+    nail = nail.rotate(44, resample=Image.BICUBIC, expand=True)
+    nc = _at(tip, 180 - 44, S(4))
+    front.alpha_composite(nail, (int(nc[0] - nail.width / 2), int(nc[1] - nail.height / 2)))
+    layer = Image.alpha_composite(layer, front)
     return layer.resize((LW // s, LH // s), Image.LANCZOS)
+
+
+def ImageColor_rgb(c):
+    from PIL import ImageColor
+    return ImageColor.getrgb(c)[:3]
 
 
 # ---------- style 2: real filmed hand + green card ----------
@@ -217,7 +280,7 @@ def make_hand_lista(tpl, lst, style, clips=None):
         nums = [fx.pill(f"{i + 1} de {n}", 40, accent, on) for i in range(n)]
     if style == "cartoon":
         sleeve = accent
-        layers = [book_in_hand(c, sleeve) for c in covers]
+        layers = [book_in_hand(c, sleeve, b["title"]) for c, b in zip(covers, lst["books"])]
     else:  # pick, per book, the filmed card closest to the cover's shape; take turns among equals
         pick = []
         for i, c in enumerate(covers):
@@ -243,8 +306,8 @@ def make_hand_lista(tpl, lst, style, clips=None):
             ang = 2.2 * math.sin(t * 2.4)  # gentle wobble, as if a person holds it
             dy = int(8 * math.sin(t * 3.1))
             rl = layers[i].rotate(ang, resample=Image.BICUBIC, center=(500, 1100))
-            y0 = 230 + gains[i].height + 30
-            f.alpha_composite(rl, ((W - rl.width) // 2 - 40 + dx, y0 + dy))
+            y0 = SAFE_TOP + 90 + gains[i].height + 20
+            f.alpha_composite(rl, ((W - 1000) // 2 - 40 + dx, y0 + dy))
         else:
             k = pick[i]
             nf = len(k["frames"])
@@ -255,9 +318,9 @@ def make_hand_lista(tpl, lst, style, clips=None):
             mask = green_mask(cam).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(1.2))
             f = Image.composite(warped, cam, mask).convert("RGBA")
         a = fx.ease(tt / 0.3) * (1 - fx.ease((tt - per + 0.15) / 0.3))
-        fx.put(f, nums[i], 130, a)
-        fx.put(f, gains[i], 230, a, 20)
-        fx.put(f, ages[i], 1640, fx.ease((tt - 0.4) / 0.4) * a, 15)
+        fx.put(f, nums[i], SAFE_TOP + 10, a)
+        fx.put(f, gains[i], SAFE_TOP + 90, a, 20)
+        fx.put(f, ages[i], SAFE_BOTTOM - ages[i].height - 10, fx.ease((tt - 0.4) / 0.4) * a, 15)
         return f
     return frame, secs, bstyle
 

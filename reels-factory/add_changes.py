@@ -79,7 +79,16 @@ TUE_LINES = [
     "- **Videos made faster:** the factory makes several reels at once (one per processor core, up to 4), so the 28 list videos took 6 minutes instead of 8.5 in our test; the dashboard's progress bar works as before (`--workers 1` = one by one).",
 ]
 
-for day, intro, lines, week in ((DAY, INTRO, LINES, "## Week of 7 December 2026\n\n"), (MON, MON_INTRO, MON_LINES, "## Week of 14 December 2026\n\n"), (TUE, TUE_INTRO, TUE_LINES, "## Week of 14 December 2026\n\n")):
+WED = "**Wednesday 16 December:**"
+WED_INTRO = WED + " the boss's feedback on the hand reels: real book sizes and a better cartoon hand.\n"
+WED_LINES = [
+    "- **Books at their real size:** new `reels-factory/book_sizes.json` with the size of all 39 books, read from each book's page on cuentosconvalor.es. List reels and hand reels now draw every cover at its real size compared with the others (Barquito 16 x 16 cm is clearly smaller than El ave rara 21,5 x 28 cm), standing on the same line, like the shop's own book list.",
+    "- **Size under each title:** list cards show the size (\"16 × 16 cm\") under the book's name.",
+    "- **Covers always fit:** each list picks the biggest cover size that still keeps every card inside the part of the screen Instagram doesn't cover (self-test still checks it).",
+    "- **New cartoon hand:** redrawn from reference photos (in `samples/hands/reference/` in the project files): a left hand from the lower left, thumb in front of the book, fingers behind it, one clean outline. The hand is always the same size, so small and big books look small and big.",
+]
+
+for day, intro, lines, week in ((DAY, INTRO, LINES, "## Week of 7 December 2026\n\n"), (MON, MON_INTRO, MON_LINES, "## Week of 14 December 2026\n\n"), (TUE, TUE_INTRO, TUE_LINES, "## Week of 14 December 2026\n\n"), (WED, WED_INTRO, WED_LINES, "## Week of 14 December 2026\n\n")):
     mark = intro.strip()[:60]  # our own intro line: another entry may start with the same day (e.g. the home screen)
     if mark not in text:
         block = intro + "\n".join(lines) + "\n\n"

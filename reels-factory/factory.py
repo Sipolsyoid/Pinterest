@@ -178,6 +178,38 @@ def fit(c, w, h):
     return c.resize((max(1, int(c.width * s)), max(1, int(c.height * s))), Image.LANCZOS)
 
 
+# ---------- real sizes (16 Dec, boss: "use real size of book to show diff", like cuentosconvalor.es shows them) ----------
+_SIZES = None
+MAX_CM = 29.0  # the biggest book we sell (¿Quién se ha comido a Esteban?, Pegaplaneta): it fills the whole cover box
+
+
+def size_cm(title):
+    """(width, height) in cm from book_sizes.json (read from the shop's "Dimensiones"), or None if we don't know it."""
+    global _SIZES
+    if _SIZES is None:
+        path = os.path.join(HERE, "book_sizes.json")
+        _SIZES = load_json(path)["books"] if os.path.exists(path) else {}
+    v = _SIZES.get(title)
+    return tuple(v["cm"]) if v and v.get("cm") and all(v["cm"]) else None
+
+
+def real_fit(c, title, w, h):
+    """fit() the cover into w x h, then shrink it by the book's real size: a 29 cm book fills the box, a 16 cm one
+    gets 16/29 of it, so a list shows Barquito (16 x 16 cm) clearly smaller than El ave rara (21,5 x 28 cm)."""
+    cm = size_cm(title)
+    k = max(cm) / MAX_CM if cm else 0.75
+    return fit(c, max(1, int(w * k)), max(1, int(h * k)))
+
+
+def size_label(title):
+    """'16 × 16 cm', '21,5 × 28 cm' (Spanish decimal comma), or '' if unknown."""
+    cm = size_cm(title)
+    if not cm:
+        return ""
+    num = lambda v: (f"{v:.1f}".rstrip("0").rstrip(".")).replace(".", ",")
+    return f"{num(cm[0])} × {num(cm[1])} cm"
+
+
 def shadow(c, blur=20, off=(12, 22), alpha=110):
     pad = blur * 3
     out = Image.new("RGBA", (c.width + pad * 2, c.height + pad * 2), (0, 0, 0, 0))
@@ -554,20 +586,45 @@ def comment_cta(kind, style, tpl):
 SAFE_TOP, SAFE_BOTTOM = 190, 1500  # Instagram reels: what is above / below is covered by its header, caption and buttons
 
 
+def cover_box(lst):
+    """16 Dec: the size of the cover box for a list (a 29 cm book fills it; smaller books get their share): as big as
+    700 px, but small enough that the tallest card of the list (number, white box, covers, title, size, age) still
+    ends above SAFE_BOTTOM."""
+    other = 0
+    for b in lst["books"]:
+        h = pill("1 de 8", 44, "#000", "#fff").height + 16 + benefit_box(benefit(b)).height + 4 - 20
+        h += text_block(b["title"], "ExtraBold", 56, W - 160, 2, "#000").height
+        if size_label(b["title"]):
+            h += text_block(size_label(b["title"]), "Bold", 36, W - 160, 1, "#000").height - 4
+        h += 12 + pill("Edad recomendada: 0-2 años", 40, "#000", "#fff").height
+        other = max(other, h)
+    tallest = max((max(size_cm(b["title"]) or (21.75,)) for b in lst["books"]), default=MAX_CM) / MAX_CM
+    room = SAFE_BOTTOM - SAFE_TOP - other - 120 - 6  # 120 = the shadow margin above and below the cover
+    return int(max(300, min(700, room / max(tallest, 0.3))))
+
+
 def safe_zone_problems():
     """Book cards of the list reels whose box + cover + title + age would not fit above SAFE_BOTTOM (used by the self-test)."""
     tpl = load_json(HERE, "templates", "lista.json")
     items = catalogue(argparse.Namespace(only=None, star=False, book_row=None, template=None))
     out, seen = [], set()
     for lst in lists(tpl, items):
+        if lst.get("layout") == "flatlay":
+            continue
+        # 16 Dec: the covers stand in one slot as tall as the list's biggest book (real sizes), then title, size, age
+        box = cover_box(lst)
+        slot = max(shadow(real_fit(load_cover(b["cover"]), b["title"], box, box)).height for b in lst["books"])
         for b in lst["books"]:
-            key = (b["title"], benefit(b))
+            key = (lst["id"], b["title"], benefit(b))
             if key in seen:
                 continue
             seen.add(key)
             y = SAFE_TOP + pill("1 de 8", 44, "#000", "#fff").height + 16 + benefit_box(benefit(b)).height + 4
-            y += shadow(fit(load_cover(b["cover"]), 600, 600)).height - 20
-            y += text_block(b["title"], "ExtraBold", 56, W - 160, 2, "#000").height + 16 + pill("Edad recomendada: 0-2 años", 40, "#000", "#fff").height
+            y += slot - 20
+            y += text_block(b["title"], "ExtraBold", 56, W - 160, 2, "#000").height
+            if size_label(b["title"]):
+                y += text_block(size_label(b["title"]), "Bold", 36, W - 160, 1, "#000").height - 4
+            y += 12 + pill("Edad recomendada: 0-2 años", 40, "#000", "#fff").height
             if y > SAFE_BOTTOM:
                 out.append(f"{lst['title']}: {b['title']} ({y} px)")
         if lst.get("layout") != "flatlay" and not lst.get("cta"):  # 15 Dec: the end card too (list, site, save button, link line)
@@ -613,7 +670,10 @@ def make_lista(tpl, lst):
     # one card per book, the parts of a pequenolector list card in their order: cover, title, facts, one-line pitch
     # one card per book, in the layout of the list reels that do best on Instagram (14 Dec, competitors.json):
     # a white box on top with what the child gets from the book, the cover, its title, the recommended age at the bottom
-    covers = [shadow(fit(load_cover(b["cover"]), 600, 600)) for b in lst["books"]]
+    box = cover_box(lst)
+    covers = [shadow(real_fit(load_cover(b["cover"]), b["title"], box, box)) for b in lst["books"]]
+    slot = max(c.height for c in covers)  # 16 Dec: every cover stands on the same line, so the sizes compare
+    sizes = [text_block(size_label(b["title"]), "Bold", 36, W - 160, 1, fg) if size_label(b["title"]) else None for b in lst["books"]]
     names = [text_block(b["title"], "ExtraBold", 56, W - 160, 2, fg) for b in lst["books"]]
     gains = [benefit_box(benefit(b)) for b in lst["books"]]
     ages = [pill(f"Edad recomendada: {b['age_label']}", 40, accent, on) for b in lst["books"]]
@@ -625,8 +685,8 @@ def make_lista(tpl, lst):
     strip = Image.new("RGBA", (W, 260), (0, 0, 0, 0))
     x = 60
     for b in lst["books"]:
-        c = shadow(fit(load_cover(b["cover"]), 150, 200), 8, (4, 8))
-        strip.alpha_composite(c, (x - 24, 0))
+        c = shadow(real_fit(load_cover(b["cover"]), b["title"], 150, 200), 8, (4, 8))
+        strip.alpha_composite(c, (x - 24, 256 - c.height))  # real sizes, standing on one line
         x += (W - 120) // n
     flat = lst.get("layout") == "flatlay"
     if flat:  # competitor type "hands-only stack or flat lay": covers laid on a table, the pile grows book by book
@@ -634,11 +694,13 @@ def make_lista(tpl, lst):
         title = boxed(text_block(lst["title"], "ExtraBold", 120, W - 220, 4, dark))
         count = boxed(text_block(f"{n} libros, uno a uno", "Bold", 44, W - 300, 1, dark))
         names = [boxed(text_block(b["title"], "ExtraBold", 52, W - 260, 2, dark)) for b in lst["books"]]
+        sizes = [boxed(text_block(size_label(b["title"]), "Bold", 36, W - 300, 1, dark)) if size_label(b["title"]) else None
+                 for b in lst["books"]]
         rnd = random.Random(lst["id"])
         tilt = [rnd.uniform(-4, 4) for _ in range(n)]
-        covers = [shadow(fit(load_cover(b["cover"]), 640, 680).rotate(tilt[i], expand=True, resample=Image.BICUBIC), 24, (14, 26), 140)
+        covers = [shadow(real_fit(load_cover(b["cover"]), b["title"], 640, 680).rotate(tilt[i], expand=True, resample=Image.BICUBIC), 24, (14, 26), 140)
                   for i, b in enumerate(lst["books"])]
-        pile = [shadow(fit(load_cover(b["cover"]), 230, 260).rotate(rnd.uniform(-12, 12), expand=True, resample=Image.BICUBIC), 10, (6, 10), 120)
+        pile = [shadow(real_fit(load_cover(b["cover"]), b["title"], 230, 260).rotate(rnd.uniform(-12, 12), expand=True, resample=Image.BICUBIC), 10, (6, 10), 120)
                 for b in lst["books"]]
         spots = [(60 + (i % 4) * 240 + rnd.randint(-20, 20), 1650 + (i // 4) * 60 + rnd.randint(-15, 15)) for i in range(n)]
     end_t = intro + per * n
@@ -681,10 +743,15 @@ def make_lista(tpl, lst):
                 y = SAFE_TOP + nums[i].height + 16
                 put(f, gains[i], y, a, 20)
                 y += gains[i].height + 4
-                put(f, covers[i], y, ease((t - t0 - 0.15) / 0.3) * a, 80)
-                y += covers[i].height - 20
+                cs = slot if not flat else covers[i].height
+                put(f, covers[i], y + cs - covers[i].height, ease((t - t0 - 0.15) / 0.3) * a, 80)
+                y += cs - 20
                 put(f, names[i], y, ease((t - t0 - 0.3) / 0.4) * a, 30)
-                put(f, ages[i], min(y + names[i].height + 16, SAFE_BOTTOM - ages[i].height), ease((t - t0 - 0.5) / 0.4) * a, 15)
+                y += names[i].height
+                if sizes[i] is not None:  # the real size, as the shop gives it
+                    put(f, sizes[i], y - 4, ease((t - t0 - 0.4) / 0.4) * a, 15)
+                    y += sizes[i].height - 4
+                put(f, ages[i], min(y + 12, SAFE_BOTTOM - ages[i].height), ease((t - t0 - 0.5) / 0.4) * a, 15)
         if t > end_t and flat:
             p = ease((t - end_t) / 0.5)
             put(f, end_title, 300, p)

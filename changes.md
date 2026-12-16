@@ -4,6 +4,12 @@ The newest week first. Each line is something the team will notice on the dashbo
 
 ## Week of 14 December 2026
 
+**Wednesday 16 December:** the boss's feedback on the hand reels: real book sizes and a better cartoon hand.
+- **Books at their real size:** new `reels-factory/book_sizes.json` with the size of all 39 books, read from each book's page on cuentosconvalor.es. List reels and hand reels now draw every cover at its real size compared with the others (Barquito 16 x 16 cm is clearly smaller than El ave rara 21,5 x 28 cm), standing on the same line, like the shop's own book list.
+- **Size under each title:** list cards show the size ("16 × 16 cm") under the book's name.
+- **Covers always fit:** each list picks the biggest cover size that still keeps every card inside the part of the screen Instagram doesn't cover (self-test still checks it).
+- **New cartoon hand:** redrawn from reference photos (in `samples/hands/reference/` in the project files): a left hand from the lower left, thumb in front of the book, fingers behind it, one clean outline. The hand is always the same size, so small and big books look small and big.
+
 **Tuesday 15 December:** home screen.
 - **Much simpler (after feedback that it was confusing):** home now shows only the big card, the 2–3 big buttons, and **🧰 All tools** / **❓ Help** at the bottom. *Coming next*, *Today at this computer* and the question list moved off home (the week view, the Activity tab and the printed help sheet still have them). The card itself says *Press "Check everything" once today* until someone has.
 - **Calmer full dashboard (🧰 All tools):** the long *How to use this page* box starts closed (**? Help** opens it) and the two red *Check again* boxes are gone from the Overview; 🔍 *Check everything* on home does that job.

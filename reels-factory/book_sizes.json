@@ -1,0 +1,320 @@
+{
+ "_about": "Real book sizes in cm, read from each book's page on cuentosconvalor.es ('Dimensiones'), 16 Dec 2026. As the shop lists them; the factory uses the longest side, so width/height order does not matter. Box sets: the box.",
+ "books": {
+  "Un caracol de ojos gigantes": {
+   "cm": [
+    16.0,
+    16.0
+   ],
+   "binding": "Libro de cartón",
+   "pages": 16
+  },
+  "Mucha gente en la roca": {
+   "cm": [
+    16.0,
+    16.0
+   ],
+   "binding": "Libro de cartón",
+   "pages": 16
+  },
+  "Solo un lento calamar": {
+   "cm": [
+    16.0,
+    16.0
+   ],
+   "binding": "Libro de cartón",
+   "pages": 16
+  },
+  "El bebé ve el amor": {
+   "cm": [
+    16.0,
+    16.0
+   ],
+   "binding": "Libro de cartón",
+   "pages": 16
+  },
+  "Mimos y sueños para los más pequeños": {
+   "cm": [
+    16.5,
+    16.8
+   ],
+   "binding": "Libro de cartón",
+   "pages": 16,
+   "box_set": true
+  },
+  "Girasol": {
+   "cm": [
+    16.0,
+    16.0
+   ],
+   "binding": "Libro de cartón",
+   "pages": 16
+  },
+  "Dragona": {
+   "cm": [
+    16.0,
+    16.0
+   ],
+   "binding": "Libro de cartón",
+   "pages": 16
+  },
+  "Ma ma ma mamut": {
+   "cm": [
+    16.0,
+    16.0
+   ],
+   "binding": "Libro de cartón",
+   "pages": 16
+  },
+  "Barquito": {
+   "cm": [
+    16.0,
+    16.0
+   ],
+   "binding": "Libro de cartón",
+   "pages": 20
+  },
+  "Buenas noches pez": {
+   "cm": [
+    16.0,
+    16.0
+   ],
+   "binding": "Libro de cartón",
+   "pages": 16
+  },
+  "Buenas noches caca": {
+   "cm": [
+    16.0,
+    16.0
+   ],
+   "binding": "Libro de cartón",
+   "pages": 16
+  },
+  "Colección de libros para bebés": {
+   "cm": [
+    16.5,
+    16.5
+   ],
+   "binding": "Libros de cartón",
+   "pages": 16,
+   "box_set": true
+  },
+  "¿Quién muerde en la página verde?": {
+   "cm": [
+    21.0,
+    21.0
+   ],
+   "binding": "Libro de cartón",
+   "pages": 22
+  },
+  "Quen se perde na páxina verde (galego)": {
+   "cm": [
+    21.0,
+    21.0
+   ],
+   "binding": "Libro de cartón",
+   "pages": 22
+  },
+  "Qui mossega a la pàgina verda (català)": {
+   "cm": [
+    21.0,
+    21.0
+   ],
+   "binding": "Libro de cartón",
+   "pages": 22
+  },
+  "¿Quién se ha comido a Esteban?": {
+   "cm": [
+    29.0,
+    23.0
+   ],
+   "binding": "Tapa dura",
+   "pages": 40
+  },
+  "¿Por qué no un dinosaurio más?": {
+   "cm": [
+    27.0,
+    27.0
+   ],
+   "binding": "Tapa dura",
+   "pages": 40
+  },
+  "El ciempiés de 55 pies": {
+   "cm": [
+    21.0,
+    21.0
+   ],
+   "binding": "Libro de cartón",
+   "pages": 22
+  },
+  "El día que me tragué a mi mamá": {
+   "cm": [
+    21.0,
+    25.0
+   ],
+   "binding": "Tapa dura",
+   "pages": 40
+  },
+  "La mofeta que olía a piruleta": {
+   "cm": [
+    26.0,
+    22.5
+   ],
+   "binding": "Tapa dura",
+   "pages": 36
+  },
+  "La oruga jugosa": {
+   "cm": [
+    10.0,
+    10.0
+   ],
+   "binding": "Libro de cartón",
+   "pages": 30
+  },
+  "La oruga con formas": {
+   "cm": [
+    10.0,
+    10.0
+   ],
+   "binding": "Libro de cartón",
+   "pages": 10
+  },
+  "La oruga contadora": {
+   "cm": [
+    10.0,
+    10.0
+   ],
+   "binding": "Libro de cartón",
+   "pages": 10
+  },
+  "La oruga de valores": {
+   "cm": [
+    10.5,
+    10.5
+   ],
+   "binding": null,
+   "pages": null,
+   "box_set": true
+  },
+  "Pegaplaneta 1: Insectos y bichos": {
+   "cm": [
+    29.0,
+    21.0
+   ],
+   "binding": "Desplegable",
+   "pages": 6
+  },
+  "Pegaplaneta 2: Animales del bosque": {
+   "cm": [
+    29.0,
+    21.0
+   ],
+   "binding": "Desplegable",
+   "pages": 6
+  },
+  "Pegaplaneta 3: Animales de la granja": {
+   "cm": [
+    29.0,
+    21.0
+   ],
+   "binding": "Desplegable",
+   "pages": 6
+  },
+  "Pegaplaneta 4: Animales de la sabana": {
+   "cm": [
+    29.0,
+    21.0
+   ],
+   "binding": "Desplegable",
+   "pages": 6
+  },
+  "Pegaplaneta 5: Aves del mundo": {
+   "cm": [
+    29.0,
+    21.0
+   ],
+   "binding": "Desplegable",
+   "pages": 6
+  },
+  "Pegaplaneta 6: Habitantes del mar": {
+   "cm": [
+    29.0,
+    21.0
+   ],
+   "binding": "Desplegable",
+   "pages": 6
+  },
+  "Cuadrado verde": {
+   "cm": [
+    18.0,
+    19.0
+   ],
+   "binding": "Libro de cartón",
+   "pages": 10
+  },
+  "El ave rara": {
+   "cm": [
+    21.5,
+    28.0
+   ],
+   "binding": "Tapa dura",
+   "pages": 40
+  },
+  "La niña del pentagrama": {
+   "cm": [
+    27.0,
+    27.0
+   ],
+   "binding": "Tapa dura",
+   "pages": 40
+  },
+  "La liebre y la tortuga": {
+   "cm": [
+    23.0,
+    22.0
+   ],
+   "binding": "Tapa dura",
+   "pages": 64
+  },
+  "El león y el ratón": {
+   "cm": [
+    23.0,
+    22.0
+   ],
+   "binding": "Tapa dura",
+   "pages": 64
+  },
+  "La cigarra y la hormiga": {
+   "cm": [
+    23.0,
+    22.0
+   ],
+   "binding": "Tapa dura",
+   "pages": 64
+  },
+  "La zorra y el cuervo": {
+   "cm": [
+    23.0,
+    22.0
+   ],
+   "binding": "Tapa dura",
+   "pages": 64
+  },
+  "Ciencia de la caca: Viaje a Popotopía": {
+   "cm": [
+    14.8,
+    21.0
+   ],
+   "binding": "Tapa blanda",
+   "pages": 176
+  },
+  "Lara Cruz y el barco desaparecido": {
+   "cm": [
+    21.0,
+    25.0
+   ],
+   "binding": "Tapa dura",
+   "pages": 128
+  }
+ }
+}
