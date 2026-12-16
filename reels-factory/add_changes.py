@@ -86,6 +86,7 @@ WED_LINES = [
     "- **Size under each title:** list cards show the size (\"16 × 16 cm\") under the book's name.",
     "- **Covers always fit:** each list picks the biggest cover size that still keeps every card inside the part of the screen Instagram doesn't cover (self-test still checks it).",
     "- **New cartoon hand:** redrawn from reference photos (in `samples/hands/reference/` in the project files): a left hand from the lower left, thumb in front of the book, fingers behind it, one clean outline. The hand is always the same size, so small and big books look small and big.",
+    "- **Hand reels made faster:** `hands.py` makes several reels at once (`--workers`, like the factory) and turns a smaller picture of the hand, so 3 hand reels took 3 minutes instead of about 15 in our test. Filmed (real) mode uses at most 2 at once, to save memory.",
 ]
 
 for day, intro, lines, week in ((DAY, INTRO, LINES, "## Week of 7 December 2026\n\n"), (MON, MON_INTRO, MON_LINES, "## Week of 14 December 2026\n\n"), (TUE, TUE_INTRO, TUE_LINES, "## Week of 14 December 2026\n\n"), (WED, WED_INTRO, WED_LINES, "## Week of 14 December 2026\n\n")):

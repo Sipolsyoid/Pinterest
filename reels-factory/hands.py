@@ -280,7 +280,13 @@ def make_hand_lista(tpl, lst, style, clips=None):
         nums = [fx.pill(f"{i + 1} de {n}", 40, accent, on) for i in range(n)]
     if style == "cartoon":
         sleeve = accent
-        layers = [book_in_hand(c, sleeve, b["title"]) for c, b in zip(covers, lst["books"])]
+        layers, offs = [], []
+        for c, b in zip(covers, lst["books"]):  # crop to the hand + book (with room for the wobble): rotating half the pixels = 2x faster
+            L = book_in_hand(c, sleeve, b["title"])
+            x0, y0, x1, y1 = L.getbbox() or (0, 0) + L.size
+            box = (max(0, x0 - 40), max(0, y0 - 40), min(L.width, x1 + 40), min(L.height, y1 + 40))
+            layers.append(L.crop(box))
+            offs.append(box[:2])
     else:  # pick, per book, the filmed card closest to the cover's shape; take turns among equals
         pick = []
         for i, c in enumerate(covers):
@@ -305,9 +311,13 @@ def make_hand_lista(tpl, lst, style, clips=None):
                 dx = 0
             ang = 2.2 * math.sin(t * 2.4)  # gentle wobble, as if a person holds it
             dy = int(8 * math.sin(t * 3.1))
-            rl = layers[i].rotate(ang, resample=Image.BICUBIC, center=(500, 1100))
+            ox, oy = offs[i]
+            rl = layers[i].rotate(ang, resample=Image.BILINEAR, center=(500 - ox, 1100 - oy))
             y0 = SAFE_TOP + 90 + gains[i].height + 20
-            f.alpha_composite(rl, ((W - 1000) // 2 - 40 + dx, y0 + dy))
+            x, y = (W - 1000) // 2 - 40 + dx + ox, y0 + dy + oy
+            cx, cy = max(0, -x), max(0, -y)  # alpha_composite wants the part that is on screen
+            if cx < rl.width and cy < rl.height and x + rl.width > 0 and x < W and y < H:
+                f.alpha_composite(rl, (x + cx, y + cy), (cx, cy))
         else:
             k = pick[i]
             nf = len(k["frames"])
@@ -342,11 +352,22 @@ def custom_lists(path, items):
     return out
 
 
+def _make_one(job):
+    """Makes one hand reel; top-level so several can run at once. Real mode loads the clips here, in the worker."""
+    tpl, lst, style, out, stills = job
+    rid = lst["id"] if lst.get("key") == "custom" else f"lista-{lst['id']}"
+    clips = load_clips() if style == "real" else None
+    frame, secs, _ = make_hand_lista(tpl, lst, style, clips)
+    fx.render(frame, secs, os.path.join(out, rid + ".mp4"), os.path.join(out, rid + ".jpg"), stills)
+    return rid, secs, lst
+
+
 def main():
     ap = argparse.ArgumentParser(description="List reels with a hand holding each book (cartoon, or your filmed clips).")
     ap.add_argument("--style", choices=["cartoon", "real"], default="cartoon")
     ap.add_argument("--only", help="only lists whose name contains this, e.g. navidad")
     ap.add_argument("--stills", action="store_true", help="one picture per reel instead of the video (fast)")
+    ap.add_argument("--workers", type=int, default=0, help="how many reels to make at once (default: one per core, up to 4; 1 = one by one)")
     ap.add_argument("--lists", help="a .json file with your own lists instead of the factory's (see hand-lists.json)")
     args = ap.parse_args()
     tpl = fx.load_json(HERE, "templates", "lista.json")
@@ -355,15 +376,23 @@ def main():
     lsts = [x for x in lsts if not args.only or fx.slug(args.only) in x["id"]]
     if not lsts:
         raise SystemExit("No list matches --only " + str(args.only))
-    clips = load_clips() if args.style == "real" else None
     out = os.path.join(OUT, args.style)
     os.makedirs(out, exist_ok=True)
+    if args.style == "real":
+        load_clips()  # fail early, before any worker starts, if the clips folder is empty
+    workers = args.workers or max(1, min(4, (os.cpu_count() or 2) - 1))
+    if args.style == "real":
+        workers = min(workers, 2)  # each worker keeps the filmed clips in memory (~1 GB per clip)
+    jobs = [(tpl, lst, args.style, out, args.stills) for lst in lsts]
     rows = []
-    for n, lst in enumerate(lsts, 1):
-        rid = lst["id"] if lst.get("key") == "custom" else f"lista-{lst['id']}"
-        frame, secs, _ = make_hand_lista(tpl, lst, args.style, clips)
-        print(f"[{n}/{len(lsts)}] {args.style} {rid}")
-        fx.render(frame, secs, os.path.join(out, rid + ".mp4"), os.path.join(out, rid + ".jpg"), args.stills)
+    if workers <= 1 or len(jobs) == 1:
+        done = (_make_one(j) for j in jobs)
+    else:
+        from concurrent.futures import ProcessPoolExecutor
+        pool = ProcessPoolExecutor(max_workers=workers)
+        done = pool.map(_make_one, jobs)
+    for n, (rid, secs, lst) in enumerate(done, 1):
+        print(f"[{n}/{len(lsts)}] {args.style} {rid}", flush=True)
         rows.append({"id": rid, "style": args.style, "title": lst["title"], "seconds": secs,
                      "books": " | ".join(b["title"] for b in lst["books"]),
                      "video": "" if args.stills else f"hands/{args.style}/{rid}.mp4", "cover": f"hands/{args.style}/{rid}.jpg"})
