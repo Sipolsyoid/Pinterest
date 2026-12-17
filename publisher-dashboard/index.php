@@ -713,6 +713,40 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px}
 :root[data-theme=dark]{--ink:#e6e9ed;--muted:#9aa3ad;--line:#30363d;--bg:#14171b;--card:#1c2128;--soft:#262c34;--okbg:#16301f;--badbg:#3a1d20;--warnbg:#33290f;--ok:#4cc26a;--bad:#ff7b72;color-scheme:dark}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--ink:#e6e9ed;--muted:#9aa3ad;--line:#30363d;--bg:#14171b;--card:#1c2128;--soft:#262c34;--okbg:#16301f;--badbg:#3a1d20;--warnbg:#33290f;--ok:#4cc26a;--bad:#ff7b72;color-scheme:dark}}
 :root[data-theme=dark] img,:root[data-theme=dark] video{filter:brightness(.92)}
+/* 17 Dec: calmer, more professional look, the same palette as the home screen (green accent, Segoe UI, soft shadows) */
+:root{--green:#2f6b4f;--greenbg:#e8f1ec;--ink:#1f2a24;--muted:#5f6b64;--bg:#f5f6f3;--line:#e3e6e1;--soft:#eef1ed;--ok:#2f6b4f;--okbg:#e8f1ec;--bad:#b42318;--badbg:#fdeceb;--shadow:0 1px 2px rgba(20,30,25,.05),0 2px 8px rgba(20,30,25,.05)}
+:root[data-theme=dark]{--green:#5fb38a;--greenbg:#1c2e25;--ink:#e4e9e6;--muted:#9aa69f;--bg:#121614;--card:#1a201d;--line:#2a322e;--soft:#222a26;--ok:#5fb38a;--okbg:#1c2e25;--bad:#f2766b;--badbg:#36201e;--shadow:0 1px 2px rgba(0,0,0,.3)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--green:#5fb38a;--greenbg:#1c2e25;--ink:#e4e9e6;--muted:#9aa69f;--bg:#121614;--card:#1a201d;--line:#2a322e;--soft:#222a26;--ok:#5fb38a;--okbg:#1c2e25;--bad:#f2766b;--badbg:#36201e;--shadow:0 1px 2px rgba(0,0,0,.3)}}
+:root,body,body.ig{--acc:var(--green)}
+body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+header{padding:14px 28px;gap:16px;box-shadow:var(--shadow)}
+header h1{font-size:18px;font-weight:600;letter-spacing:-.01em}
+.tabs{gap:4px}
+.tabs button{border:1px solid transparent;background:transparent;font-weight:600;border-radius:8px;padding:8px 14px;color:var(--muted)}
+.tabs button:hover{background:var(--soft);color:var(--ink)}
+.tabs button[data-t].on{background:var(--greenbg);border-color:transparent;color:var(--green)}
+.btn{font-weight:600;border-radius:8px}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--green);border-color:var(--green);color:#fff}
+.btn.primary:hover{filter:brightness(1.07)}
+.card,.stat,.ovrow,.item,.day,.empty-box,.acttable{box-shadow:var(--shadow)}
+.card{border-radius:12px;padding:18px 20px}
+.namebar{border-left:4px solid var(--green)}
+.stat{border-radius:12px;padding:12px 18px}
+.stat b{font-weight:600;font-size:26px;letter-spacing:-.01em}
+.stat.big{border-color:var(--line);border-left:4px solid var(--green)}
+h2{font-weight:600;font-size:18px}
+.ovday{font-weight:600}
+.ovrow{border-radius:10px;padding:10px 14px}
+.ovrow:hover,.stat.click:hover{border-color:var(--green)}
+.chip,.seg button,.filters select{font-weight:600}
+.chip.on,.seg button.on{background:var(--green);border-color:var(--green);color:#fff}
+.step .num{font-weight:700}
+.result{border-radius:10px}
+.tag{font-weight:600}
+:root[data-theme=dark] .btn.primary,:root[data-theme=dark] .chip.on,:root[data-theme=dark] .seg button.on{color:#10140f}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .btn.primary,:root:not([data-theme=light]) .chip.on,:root:not([data-theme=light]) .seg button.on{color:#10140f}}
+@media (max-width:720px){header{padding:10px 14px}}
 </style>
 </head>
 <body>

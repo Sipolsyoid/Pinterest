@@ -4,12 +4,24 @@ The newest week first. Each line is something the team will notice on the dashbo
 
 ## Week of 14 December 2026
 
+**Thursday 17 December:** a more professional look for the dashboard (nothing moved, every button is where it was).
+- **Home screen:** a small brand line on top, the calm green colours, clean line icons instead of emoji, a white status card with a coloured edge and a *Next step* label, flatter buttons. Works in light and dark.
+- **All tools page:** the same colours and font; tabs are quieter (the open one is green), cards have soft shadows, buttons and filters are green when chosen. Channel colours (Pinterest red, Instagram pink) stay on the tags.
+
 **Wednesday 16 December:** the boss's feedback on the hand reels: real book sizes and a better cartoon hand.
 - **Books at their real size:** new `reels-factory/book_sizes.json` with the size of all 39 books, read from each book's page on cuentosconvalor.es. List reels and hand reels now draw every cover at its real size compared with the others (Barquito 16 x 16 cm is clearly smaller than El ave rara 21,5 x 28 cm), standing on the same line, like the shop's own book list.
 - **Size under each title:** list cards show the size ("16 × 16 cm") under the book's name.
 - **Covers always fit:** each list picks the biggest cover size that still keeps every card inside the part of the screen Instagram doesn't cover (self-test still checks it).
 - **New cartoon hand:** redrawn from reference photos (in `samples/hands/reference/` in the project files): a left hand from the lower left, thumb in front of the book, fingers behind it, one clean outline. The hand is always the same size, so small and big books look small and big.
 - **Hand reels made faster:** `hands.py` makes several reels at once (`--workers`, like the factory) and turns a smaller picture of the hand, so 3 hand reels took 3 minutes instead of about 15 in our test. Filmed (real) mode uses at most 2 at once, to save memory.
+- **Self-test checks book sizes:** a warning if a book has no real size in `reels-factory/book_sizes.json` yet (it would get a guessed middle size), with where to find it.
+- **Lists of small books shown bigger:** in a list where every book is small (e.g. all baby books, 16 x 16 cm), the biggest book of the list now fills the space, so the covers are readable; sizes between the books of one list stay true and the cm label is unchanged (switch: `LIST_SCALE` in factory.py).
+- **Posting guides mention real sizes:** POSTING-REELS.md and PUBLICAR-REELS.md say what to check (small books look small) and how to fix a wrong or missing size (Dimensiones on the shop page -> book_sizes.json).
+- **README explains the hand reels:** a *Hand reels* section in `reels-factory/README.md` (the 3 commands, cartoon or filmed, options, real sizes, where the videos go).
+- **User guide explains real sizes:** the Reels section says covers are drawn at their real size and where the sizes come from, mentions the hand reels, and *When something goes wrong* has a row for a book that looks the wrong size.
+- **Self-test checks the hand lists:** a warning if a book in `reels-factory/hand-lists.json` is not in the catalogue (a typo there used to stop `hands.py --lists` halfway).
+- **Posting guides cover hand reels:** POSTING-REELS.md and PUBLICAR-REELS.md say where the hand reels are and which caption to use.
+- **Self-test checks size against cover shape:** a warning if a book's cm don't match the shape of its cover (e.g. a square book typed as 16 × 28), so a typo in `book_sizes.json` is caught before the videos. All 39 books pass today (box sets are skipped: their photo is the box).
 
 **Tuesday 15 December:** home screen.
 - **Much simpler (after feedback that it was confusing):** home now shows only the big card, the 2–3 big buttons, and **🧰 All tools** / **❓ Help** at the bottom. *Coming next*, *Today at this computer* and the question list moved off home (the week view, the Activity tab and the printed help sheet still have them). The card itself says *Press "Check everything" once today* until someone has.

@@ -36,6 +36,18 @@ function es_act(string $w): string {
         ' on ' => ' el ', ' from ' => ' desde el ', '(online)' => '(en línea)']);
     return preg_replace_callback('/\b(\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b/', fn($m) => $m[1] . ' ' . $mon[$m[2]], $w);
 }
+$ICONS = [
+    'check' => '<path d="M20 6 9 17l-5-5"/>',
+    'clock' => '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    'alert' => '<path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17.5v.01"/>',
+    'inbox' => '<path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5 5h14l2 8v6H3v-6z"/>',
+    'search' => '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+    'cal' => '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    'tools' => '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 13h18"/>',
+    'help' => '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.4M12 17v.01"/>',
+    'user' => '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+];
+function ico(string $n): string { global $ICONS; return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' . ($ICONS[$n] ?? '') . '</svg>'; }
 function t2(string $en, string $es): string { return '<span class="en">' . $en . '</span><span class="es">' . $es . '</span>'; }
 ?><!DOCTYPE html>
 <html lang="en">
@@ -45,83 +57,79 @@ function t2(string $en, string $es): string { return '<span class="en">' . $en .
 <script>(d=>{const l=localStorage.getItem('publisher-lang')==='es'?'es':'en';d.lang=l;d.classList.add(l);const t=localStorage.getItem('publisher-theme');if(t)d.dataset.theme=t})(document.documentElement)</script>
 <title>Publisher · Cuentos con Valores</title>
 <style>
-:root{--ink:#1f2328;--muted:#5b636d;--bg:#f5f6f8;--card:#fff;--line:#e3e6ea;--ok:#1a7f37;--okbg:#e6f6ea;--warn:#9a5b00;--warnbg:#fff4d6;--bad:#cf222e;--badbg:#fdecee;--pin:#e60023;--ig:#c13584}
-:root[data-theme=dark]{--ink:#e6e9ed;--muted:#9aa3ad;--bg:#14171b;--card:#1c2128;--line:#30363d;--okbg:#16301f;--warnbg:#33290f;--badbg:#3a1d20;--ok:#4cc26a;--bad:#ff7b72;--warn:#e0a32e;color-scheme:dark}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--ink:#e6e9ed;--muted:#9aa3ad;--bg:#14171b;--card:#1c2128;--line:#30363d;--okbg:#16301f;--warnbg:#33290f;--badbg:#3a1d20;--ok:#4cc26a;--bad:#ff7b72;--warn:#e0a32e;color-scheme:dark}}
+:root{--ink:#1f2a24;--muted:#5f6b64;--bg:#f5f6f3;--card:#fff;--line:#e3e6e1;--accent:#2f6b4f;--accentbg:#e8f1ec;--warm:#c8692a;--warmbg:#fbefe6;--bad:#b42318;--badbg:#fdeceb;--slate:#3b5b7a;--slatebg:#e9eef4;--shadow:0 1px 2px rgba(20,30,25,.06),0 4px 14px rgba(20,30,25,.06)}
+:root[data-theme=dark]{--ink:#e4e9e6;--muted:#9aa69f;--bg:#121614;--card:#1a201d;--line:#2a322e;--accent:#5fb38a;--accentbg:#1c2e25;--warm:#e08a4f;--warmbg:#332417;--bad:#f2766b;--badbg:#36201e;--slate:#8fb0d0;--slatebg:#1d2732;--shadow:0 1px 2px rgba(0,0,0,.3);color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--ink:#e4e9e6;--muted:#9aa69f;--bg:#121614;--card:#1a201d;--line:#2a322e;--accent:#5fb38a;--accentbg:#1c2e25;--warm:#e08a4f;--warmbg:#332417;--bad:#f2766b;--badbg:#36201e;--slate:#8fb0d0;--slatebg:#1d2732;--shadow:0 1px 2px rgba(0,0,0,.3);color-scheme:dark}}
 html.en .es,html.es .en{display:none}
 *{box-sizing:border-box}
-body{margin:0;font:20px/1.4 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
-main{max-width:900px;margin:0 auto;padding:28px 20px 40px}
-.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}
-.top h1{font-size:30px;margin:0;flex:1}.top .date{color:var(--muted);font-size:18px;width:100%;order:3}
-.small{font:inherit;font-size:16px;font-weight:700;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:8px 16px;cursor:pointer;text-decoration:none}
-.status{border-radius:24px;padding:28px 30px;display:flex;align-items:center;gap:24px;margin-bottom:26px}
-.status .face{font-size:84px;line-height:1}
-.status b{display:block;font-size:34px;line-height:1.15}.status span.sub{display:block;font-size:20px;margin-top:6px}
-.status.ok{background:var(--okbg);color:var(--ok)}.status.fix{background:var(--warnbg);color:var(--warn)}.status.bad{background:var(--badbg);color:var(--bad)}.status.empty{background:var(--warnbg);color:var(--warn)}
-.status .sub{color:var(--ink)}
-.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
-.big button,.big a{font:inherit;font-size:26px;font-weight:800;border:0;border-radius:24px;padding:30px 20px;min-height:190px;cursor:pointer;text-decoration:none;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.18);transition:transform .08s}
-.big button:active,.big a:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
-.big .i{font-size:64px;line-height:1}.big small{font-size:17px;font-weight:600;opacity:.92}
-.b-fix{background:#d97706}.b-check{background:#1a7f37}.b-week{background:#1f5fbf}
-.big button:disabled{opacity:.6;cursor:wait}
-:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
-.result{display:none;margin-top:24px;border-radius:24px;padding:24px 28px;font-size:22px}
-.result.on{display:block}.result.ok{background:var(--okbg)}.result.bad{background:var(--badbg)}.result.run{background:var(--card);border:2px solid var(--line)}
-.result.yay{text-align:center;padding:30px 24px}.result .yayi{font-size:96px;line-height:1;margin-bottom:8px}
-.result h2{margin:0 0 8px;font-size:30px}.result ul{margin:8px 0 0;padding-left:24px;font-size:19px}.result li{margin:6px 0}
-.steps{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px}.steps div{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 16px;font-weight:700}
-.steps .done{border-color:var(--ok);color:var(--ok)}.steps .now{border-color:#d97706}.steps .err{border-color:var(--bad);color:var(--bad)}
-.all{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:34px}
-.all a{display:inline-flex;align-items:center;gap:10px;font-size:21px;font-weight:800;color:var(--ink);text-decoration:none;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 22px;min-height:44px}
-.all a:hover{border-color:var(--muted)}.all small{font-size:15px;font-weight:600;color:var(--muted)}
-.name{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 18px;margin-bottom:22px;font-size:19px}
-.name input{font:inherit;padding:8px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);min-width:0;flex:1}
-.name button{font:inherit;font-weight:800;border:0;border-radius:12px;padding:9px 18px;background:#1a7f37;color:#fff;cursor:pointer}
-[hidden]{display:none!important}
-.nc{position:relative}.nc.star::before{content:'★';position:absolute;top:4px;left:8px;font-size:30px;color:#f5b301;text-shadow:0 1px 3px rgba(0,0,0,.5);z-index:1}
-.checked{margin:-8px 4px 20px;font-size:17px;color:var(--muted)}.checked.none{color:var(--warn);font-weight:700}.checked.no{color:var(--bad);font-weight:700}.checked.look{color:var(--warn)}
-.name .why{display:block;font-size:15px;color:var(--muted);font-weight:400}#me{cursor:pointer}
-.help{margin-top:30px}.help h2{font-size:22px;margin:0 0 10px}
-.help details{background:var(--card);border:2px solid var(--line);border-radius:16px;margin:8px 0;padding:12px 18px;font-size:18px}
-.help summary{cursor:pointer;font-weight:700}.howto{font-size:18px;margin:12px 4px}.howto a{color:var(--ink);font-weight:700}.help p{margin:10px 0 2px;color:var(--muted)}
-.status span.todo{display:block;font-size:20px;font-weight:700;margin-top:10px}
-.nc{cursor:pointer}.nc:hover{border-color:var(--muted)}
-:focus-visible{outline:4px solid #f59e0b!important;outline-offset:3px}
-.ov{position:fixed;inset:0;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;z-index:9;padding:16px}
-.ov figure{margin:0;background:var(--card);border-radius:20px;padding:16px;max-width:min(520px,94vw);max-height:94vh;overflow:auto;text-align:center}
-.ov img{max-width:100%;max-height:48vh;border-radius:12px;display:block;margin:0 auto}
-.ov figcaption{font-size:19px;font-weight:700;margin:12px 0}
-.ov pre{white-space:pre-wrap;text-align:left;font:inherit;font-size:15px;max-height:18vh;overflow:auto;background:var(--bg);border-radius:12px;padding:10px 12px;margin:0 0 12px}
-.ov .copy{font:inherit;font-size:22px;font-weight:800;border:0;border-radius:16px;padding:14px 24px;background:#1a7f37;color:#fff;cursor:pointer;display:block;width:100%;margin-bottom:10px}
-.today{margin-top:30px;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 20px;font-size:18px}
-.today .seeall{float:right;font-size:16px;font-weight:700;color:var(--ink);display:inline-block;padding:12px 4px;margin:-12px 0}
-#lang{min-height:44px}
-.today ul{list-style:none;margin:8px 0 0;padding:0}.today li{margin:4px 0;color:var(--muted)}.today li b{color:var(--ink)}.today .tm{font-variant-numeric:tabular-nums;margin-right:6px}
-.nxh{font-size:24px;margin:34px 0 12px}
-.next{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
-.nc{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:10px;text-align:center}
-.nc img,.nc .ph{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:12px;display:block;background:var(--bg)}
-.nc .ph{display:flex;align-items:center;justify-content:center;font-size:48px}
-.nc b{display:block;margin-top:8px;font-size:18px}
-.ch{display:inline-block;margin-top:4px;padding:2px 12px;border-radius:99px;color:#fff;font-size:15px;font-weight:700}
-.ch-pinterest{background:var(--pin)}.ch-instagram,.ch-reel{background:var(--ig)}
-@media (max-width:600px){.next{grid-template-columns:repeat(2,1fr)}.name input{flex-basis:100%}.name button{flex:1}}
-@media (max-width:600px){body{font-size:18px}.status{flex-direction:column;text-align:center;padding:22px}.status .face{font-size:64px}.status b{font-size:28px}.big button,.big a{min-height:150px;font-size:23px}}
+body{margin:0;font:18px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+main{max-width:880px;margin:0 auto;padding:32px 24px 48px}
+svg.ic{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.brand{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+.top{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:24px;padding-bottom:20px;border-bottom:1px solid var(--line)}
+.top .hd{flex:1;min-width:0}
+.top h1{font-size:30px;font-weight:600;letter-spacing:-.01em;margin:0;line-height:1.2}
+.top .date{color:var(--muted);font-size:16px;margin-top:4px}
+#me{cursor:pointer}#me:hover{color:var(--ink)}
+.small{font:inherit;font-size:14px;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:7px 14px;cursor:pointer;text-decoration:none}
+.small:hover{border-color:var(--muted)}
+.name{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:20px;font-size:16px;box-shadow:var(--shadow)}
+.name[hidden]{display:none}
+.name span{display:flex;align-items:center;gap:8px;font-weight:600}
+.name input{font:inherit;font-size:16px;flex:1;min-width:160px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.name button{font:inherit;font-size:15px;font-weight:600;border:0;border-radius:8px;padding:9px 20px;background:var(--accent);color:#fff;cursor:pointer}
+.status{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px 28px 26px 32px;display:flex;align-items:flex-start;gap:20px;margin-bottom:24px;box-shadow:var(--shadow);overflow:hidden}
+.status::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--c)}
+.status.ok{--c:var(--accent);--cbg:var(--accentbg)}.status.fix{--c:var(--warm);--cbg:var(--warmbg)}.status.bad{--c:var(--bad);--cbg:var(--badbg)}.status.empty{--c:var(--slate);--cbg:var(--slatebg)}
+.status .face{width:56px;height:56px;border-radius:50%;background:var(--cbg);color:var(--c);display:grid;place-items:center;font-size:28px;flex:none}
+.status b{display:block;font-size:24px;font-weight:600;line-height:1.25;margin-bottom:4px}
+.status>div:last-child{flex:1;min-width:0}
+.status .sub{display:block;color:var(--muted)}
+.status .todo{display:block;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-weight:600}
+.status .lbl{font-style:normal;display:inline-block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--c);background:var(--cbg);border-radius:6px;padding:2px 8px;margin-right:10px;vertical-align:2px}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:20px}
+.big button,.big a{font:inherit;text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:150px;padding:22px;border-radius:16px;font-size:21px;font-weight:600;line-height:1.25;cursor:pointer;text-decoration:none;border:1px solid transparent;color:#fff;box-shadow:var(--shadow);transition:transform .12s,box-shadow .12s,filter .12s}
+.big button:hover,.big a:hover{transform:translateY(-2px);filter:brightness(1.05)}
+.big button:focus-visible,.big a:focus-visible,.small:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.big button:disabled{opacity:.55;cursor:wait;transform:none}
+.big .i{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:rgba(255,255,255,.18);margin-bottom:14px}
+.big small{font-size:15px;font-weight:400;opacity:.88}
+.b-fix{background:var(--warm)}
+.b-check{background:var(--accent)}
+.big .b-week{background:var(--card);color:var(--ink);border-color:var(--line)}
+.big .b-week .i{background:var(--slatebg);color:var(--slate)}.big .b-week small{color:var(--muted);opacity:1}
+:root[data-theme=dark] .b-fix,:root[data-theme=dark] .b-check{color:#10140f}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .b-fix,:root:not([data-theme=light]) .b-check{color:#10140f}}
+.result{display:none;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 26px;margin-bottom:20px;box-shadow:var(--shadow)}
+.result.on{display:block}
+.result.ok{border-top:4px solid var(--accent)}.result.bad{border-top:4px solid var(--bad)}.result.run{border-top:4px solid var(--slate)}
+.result h2{font-size:21px;font-weight:600;margin:0 0 8px}
+.result p{margin:6px 0 0;color:var(--muted)}
+.result ul{margin:10px 0 0;padding-left:20px}.result li{margin:8px 0}
+.result.yay{text-align:center;padding:30px 24px}
+.result .yayi{width:72px;height:72px;margin:0 auto 12px;border-radius:50%;background:var(--accentbg);color:var(--accent);display:grid;place-items:center;font-size:36px}
+.steps{display:flex;flex-direction:column;gap:6px;margin-top:8px;font-size:17px}
+.steps div{color:var(--muted)}.steps .now{color:var(--ink);font-weight:600}.steps .done{color:var(--accent)}.steps .err{color:var(--bad);font-weight:600}
+.all{display:flex;gap:24px;justify-content:center;margin:28px 0 0;font-size:15px}
+.all a{display:flex;align-items:center;gap:6px;color:var(--muted);text-decoration:none;font-weight:600;padding:6px 4px}
+.all a:hover{color:var(--accent)}
+@media (max-width:600px){main{padding:22px 16px 36px}.top h1{font-size:26px}.status{padding:22px 20px 22px 26px;gap:14px}.status .face{width:46px;height:46px;font-size:22px}.status b{font-size:21px}.big button,.big a{min-height:120px;font-size:20px}}
+@media (prefers-reduced-motion:reduce){.big button,.big a{transition:none}.big button:hover,.big a:hover{transform:none}}
 </style>
 </head>
 <body>
 <main>
   <div class="top">
-    <h1><?= t2('Hello 👋', 'Hola 👋') ?></h1>
+    <div class="hd">
+      <div class="brand">Cuentos con Valores · Publisher</div>
+      <h1><?= t2('Hello', 'Hola') ?></h1>
+      <div class="date"><?= t2(h($dateEn), h($dateEs)) ?><span id="me"></span></div>
+    </div>
     <button class="small" id="lang" data-noi18n><?= t2('Español', 'English') ?></button>
-    <div class="date"><?= t2(h($dateEn), h($dateEs)) ?><span id="me"></span></div>
   </div>
 
   <form class="name" id="namebar" hidden>
-    <span>👤 <?= t2('Your name', 'Tu nombre') ?></span>
+    <span><?= ico('user') ?> <?= t2('Your name', 'Tu nombre') ?></span>
     <input id="nameinput" maxlength="40" autocomplete="given-name" aria-label="Name">
     <button type="submit"><?= t2('OK', 'Vale') ?></button>
   </form>
@@ -132,16 +140,16 @@ main{max-width:900px;margin:0 auto;padding:28px 20px 40px}
   ?>
   <div class="status <?= $state ?>" id="status" role="status">
     <?php if ($state === 'ok'): ?>
-      <div class="face">✅</div>
+      <div class="face"><?= ico('check') ?></div>
       <div><b><?= t2('Everything is ready', 'Todo está listo') ?></b>
         <span class="sub"><?= t2("$weekN posts planned for the next 7 days.", "$weekN publicaciones planificadas para los próximos 7 días.") ?></span>
-        <span class="todo">👉 <?= $lastTest ? t2('Nothing to do now. Come back tomorrow morning.', 'Ahora no hay nada que hacer. Vuelve mañana por la mañana.') : t2('Press “Check everything” once today.', 'Pulsa «Revisar todo» una vez hoy.') ?></span></div>
+        <span class="todo"><i class="lbl"><?= t2('Next step', 'Siguiente') ?></i><?= $lastTest ? t2('Nothing to do now. Come back tomorrow morning.', 'Ahora no hay nada que hacer. Vuelve mañana por la mañana.') : t2('Press “Check everything” once today.', 'Pulsa «Revisar todo» una vez hoy.') ?></span></div>
     <?php elseif ($state === 'empty'): ?>
-      <div class="face">📭</div>
+      <div class="face"><?= ico('inbox') ?></div>
       <div><b><?= t2('Nothing planned for the next 7 days', 'No hay nada planificado para los próximos 7 días') ?></b>
-        <span class="todo">👉 <?= t2('Open 🧰 All tools and press “Make the pins”, or ask the team.', 'Abre 🧰 Todas las herramientas y pulsa «Crear los pines», o pregunta al equipo.') ?></span></div>
+        <span class="todo"><i class="lbl"><?= t2('Next step', 'Siguiente') ?></i><?= t2('Open “All tools” and press “Make the pins”, or ask the team.', 'Abre «Todas las herramientas» y pulsa «Crear los pines», o pregunta al equipo.') ?></span></div>
     <?php elseif ($state === 'fix'): ?>
-      <div class="face">⏰</div>
+      <div class="face"><?= ico('clock') ?></div>
       <?php
         $pe = array_filter([$pastPins ? "$pastPins " . ($pastPins === 1 ? 'pin' : 'pins') : '', ($pastIg && $igHasTool) ? "$pastIg Instagram " . ($pastIg === 1 ? 'post' : 'posts') : '', $pastReels ? "$pastReels " . ($pastReels === 1 ? 'reel' : 'reels') : '']);
         $ps = array_filter([$pastPins ? "$pastPins " . ($pastPins === 1 ? 'pin' : 'pines') : '', ($pastIg && $igHasTool) ? "$pastIg " . ($pastIg === 1 ? 'publicación' : 'publicaciones') . ' de Instagram' : '', $pastReels ? "$pastReels " . ($pastReels === 1 ? 'reel' : 'reels') : '']);
@@ -149,23 +157,23 @@ main{max-width:900px;margin:0 auto;padding:28px 20px 40px}
       ?>
       <div><b><?= t2('Some dates have passed', 'Algunas fechas ya pasaron') ?></b>
         <?php if ($pe): ?><span class="sub"><?= t2(h($join($pe, 'and')) . ' with a date in the past.', h($join($ps, 'y')) . ' con fecha pasada.') ?></span><?php endif; ?>
-        <span class="todo">👉 <?= t2('Press the orange button. It takes about 1 minute.', 'Pulsa el botón naranja. Tarda más o menos 1 minuto.') ?></span></div>
+        <span class="todo"><i class="lbl"><?= t2('Next step', 'Siguiente') ?></i><?= t2('Press the orange button. It takes about 1 minute.', 'Pulsa el botón naranja. Tarda más o menos 1 minuto.') ?></span></div>
     <?php else: ?>
-      <div class="face">⚠️</div>
+      <div class="face"><?= ico('alert') ?></div>
       <div><b><?= t2('Something needs a look', 'Hay algo que revisar') ?></b>
-        <span class="todo">👉 <?= t2('Press “Check everything” to see what.', 'Pulsa «Revisar todo» para ver qué.') ?></span></div>
+        <span class="todo"><i class="lbl"><?= t2('Next step', 'Siguiente') ?></i><?= t2('Press “Check everything” to see what.', 'Pulsa «Revisar todo» para ver qué.') ?></span></div>
     <?php endif; ?>
   </div>
   <div class="big">
     <?php if ($stale): ?>
-    <button class="b-fix" id="fix" data-tip-en="Moves every planned post so the plan starts tomorrow. Same posts, same order, same pictures. Nothing is published." data-tip-es="Mueve todas las publicaciones para que el plan empiece mañana. Mismas publicaciones, mismo orden, mismas imágenes. No se publica nada."><span class="i">⏰</span><?= t2('Fix the dates', 'Arreglar las fechas') ?><small><?= t2('Same posts, starting tomorrow', 'Lo mismo, empezando mañana') ?></small></button>
+    <button class="b-fix" id="fix" data-tip-en="Moves every planned post so the plan starts tomorrow. Same posts, same order, same pictures. Nothing is published." data-tip-es="Mueve todas las publicaciones para que el plan empiece mañana. Mismas publicaciones, mismo orden, mismas imágenes. No se publica nada."><span class="i"><?= ico('clock') ?></span><?= t2('Fix the dates', 'Arreglar las fechas') ?><small><?= t2('Same posts, starting tomorrow', 'Lo mismo, empezando mañana') ?></small></button>
     <?php endif; ?>
-    <button class="b-check" id="check" data-tip-en="Looks at every file, picture and plan and tells you if something is wrong and what to do. Nothing is changed." data-tip-es="Revisa todos los archivos, imágenes y planes y te dice si algo falla y qué hacer. No cambia nada."><span class="i">🔍</span><?= t2('Check everything', 'Revisar todo') ?><small><?= t2('5 seconds', '5 segundos') ?></small></button>
-    <a class="b-week" href="?view=week" data-tip-en="Opens one page with the next 7 days of posts, to read on screen or print." data-tip-es="Abre una página con las publicaciones de los próximos 7 días, para leer o imprimir."><span class="i">📅</span><?= t2('See this week', 'Ver esta semana') ?><small><?= t2('To read or print', 'Para leer o imprimir') ?></small></a>
+    <button class="b-check" id="check" data-tip-en="Looks at every file, picture and plan and tells you if something is wrong and what to do. Nothing is changed." data-tip-es="Revisa todos los archivos, imágenes y planes y te dice si algo falla y qué hacer. No cambia nada."><span class="i"><?= ico('search') ?></span><?= t2('Check everything', 'Revisar todo') ?><small><?= t2('5 seconds', '5 segundos') ?></small></button>
+    <a class="b-week" href="?view=week" data-tip-en="Opens one page with the next 7 days of posts, to read on screen or print." data-tip-es="Abre una página con las publicaciones de los próximos 7 días, para leer o imprimir."><span class="i"><?= ico('cal') ?></span><?= t2('See this week', 'Ver esta semana') ?><small><?= t2('To read or print', 'Para leer o imprimir') ?></small></a>
   </div>
 
   <div class="result" id="result" aria-live="polite"></div>
-  <p class="all"><a href="?all">🧰 <?= t2('All tools', 'Todas las herramientas') ?></a><a href="howto.html" target="_blank">❓ <?= t2('Help', 'Ayuda') ?></a></p>
+  <p class="all"><a href="?all"><?= ico('tools') ?> <?= t2('All tools', 'Todas las herramientas') ?></a><a href="howto.html" target="_blank"><?= ico('help') ?> <?= t2('Help', 'Ayuda') ?></a></p>
 </main>
 
 <script>
@@ -173,6 +181,7 @@ const $ = s => document.querySelector(s);
 const ES = document.documentElement.lang === 'es';
 const T = (en, es) => ES ? es : en;
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const OKI = <?= json_encode(ico('check')) ?>;
 const TOMORROW = <?= json_encode($tomorrow) ?>;
 const FIX = <?= json_encode(array_map(fn($s) => ['k' => $s[0], 'icon' => $s[1], 'name' => $s[2]], $fixSteps)) ?>;
 const PIN_MEDIA = <?= json_encode(DEFAULT_MEDIA_BASE) ?>, IG_MEDIA = <?= json_encode($igMedia) ?>;
@@ -184,7 +193,7 @@ $('#lang').onclick = () => { localStorage.setItem('publisher-lang', ES ? 'en' : 
 // name: asked once, so the Activity log says who did what
 const setName = n => { n = (n || '').trim().slice(0, 40); if (!n) return;
   localStorage.setItem('publisher-name', n); document.cookie = 'pubname=' + encodeURIComponent(n) + ';path=/;max-age=31536000;SameSite=Lax';
-  $('#me').textContent = ' · 👤 ' + n; $('#me').title = T('Not you? Click to change the name', '¿No eres tú? Pulsa para cambiar el nombre'); $('#namebar').hidden = true; };
+  $('#me').textContent = ' · ' + n; $('#me').title = T('Not you? Click to change the name', '¿No eres tú? Pulsa para cambiar el nombre'); $('#namebar').hidden = true; };
 $('#me').onclick = () => { $('#namebar').hidden = false; $('#nameinput').value = localStorage.getItem('publisher-name') || ''; $('#nameinput').focus(); };
 const known = localStorage.getItem('publisher-name');
 if (known) setName(known); else $('#namebar').hidden = false;
@@ -200,7 +209,7 @@ const busy = on => document.querySelectorAll('.big button').forEach(b => b.disab
 if ($('#fix')) $('#fix').onclick = async () => {
   busy(true);
   const steps = FIX.map(s => ({...s, st: ''}));
-  const draw = title => show('run', `<h2>${title}</h2><div class="steps">${steps.map(s => `<div class="${s.st}">${s.icon} ${esc(s.name)} ${s.st === 'done' ? '✔' : s.st === 'err' ? '✖' : s.st === 'now' ? '…' : ''}</div>`).join('')}</div>`);
+  const draw = title => show('run', `<h2>${title}</h2><div class="steps">${steps.map(s => `<div class="${s.st}">${esc(s.name)} ${s.st === 'done' ? '✔' : s.st === 'err' ? '✖' : s.st === 'now' ? '…' : ''}</div>`).join('')}</div>`);
   let bad = null;
   for (const s of steps) {
     s.st = 'now'; draw(T('Fixing the dates…', 'Arreglando las fechas…'));
@@ -223,16 +232,16 @@ if ($('#fix')) $('#fix').onclick = async () => {
 
 // after Fix the dates reloads the page: say so, big
 if (sessionStorage.getItem('home-fixed')) { sessionStorage.removeItem('home-fixed');
-  show('ok yay', `<div class="yayi">🎉</div><h2>${T('Dates fixed!', '¡Fechas arregladas!')}</h2><p>${T('Everything now starts tomorrow. Nothing was published.', 'Todo empieza mañana. No se ha publicado nada.')}</p>`); }
+  show('ok yay', `<div class="yayi">${OKI}</div><h2>${T('Dates fixed!', '¡Fechas arregladas!')}</h2><p>${T('Everything now starts tomorrow. Nothing was published.', 'Todo empieza mañana. No se ha publicado nada.')}</p>`); }
 
 // 🔍 Check everything: the self-test, shown as one answer
 $('#check').onclick = async () => {
   busy(true); show('run', `<h2>${T('Checking…', 'Revisando…')}</h2>`);
   const j = await post('selftest');
   busy(false);
-  if (!j.lines) { show('bad', `<h2>⚠️ ${T('The check could not run', 'No se pudo revisar')}</h2><p>${esc(j.hint || '')}</p>`); return; }
+  if (!j.lines) { show('bad', `<h2>${T('The check could not run', 'No se pudo revisar')}</h2><p>${esc(j.hint || '')}</p>`); return; }
   const [pass, warn, fail] = j.sum || [0, 0, 0];
-  if (!warn && !fail) { show('ok yay', `<div class="yayi">🎉</div><h2>${T('All good!', '¡Todo bien!')}</h2><p>${T(`${pass} checks passed. Nothing to do.`, `${pass} comprobaciones correctas. No hay nada que hacer.`)}</p>`); return; }
+  if (!warn && !fail) { show('ok yay', `<div class="yayi">${OKI}</div><h2>${T('All good!', '¡Todo bien!')}</h2><p>${T(`${pass} checks passed. Nothing to do.`, `${pass} comprobaciones correctas. No hay nada que hacer.`)}</p>`); return; }
   // only the lines that need someone, each with what to do
   const items = []; let cur = null;
   for (const l of j.lines) {
@@ -240,8 +249,8 @@ $('#check').onclick = async () => {
     else if (/^\s+->/.test(l) && cur) cur.fix = l.replace(/^\s+->\s*/, '');
     else cur = null;
   }
-  show(fail ? 'bad' : 'ok', `<h2>${fail ? '⚠️ ' + T('Something needs fixing', 'Hay que arreglar algo') : '👀 ' + T('Almost: one thing to look at', 'Casi: hay algo que mirar')}</h2>
-    <ul>${items.map(i => `<li><b>${esc(i.what)}</b>${i.fix ? '<br>👉 ' + esc(i.fix) : ''}</li>`).join('')}</ul>`);
+  show(fail ? 'bad' : 'ok', `<h2>${fail ? T('Something needs fixing', 'Hay que arreglar algo') : T('Almost: one thing to look at', 'Casi: hay algo que mirar')}</h2>
+    <ul>${items.map(i => `<li><b>${esc(i.what)}</b>${i.fix ? '<br>' + esc(i.fix) : ''}</li>`).join('')}</ul>`);
 };
 </script>
 </body>
