@@ -7,6 +7,8 @@ The newest week first. Each line is something the team will notice on the dashbo
 **Thursday 17 December:** a more professional look for the dashboard (nothing moved, every button is where it was).
 - **Home screen:** a small brand line on top, the calm green colours, clean line icons instead of emoji, a white status card with a coloured edge and a *Next step* label, flatter buttons. Works in light and dark.
 - **All tools page:** the same colours and font; tabs are quieter (the open one is green), cards have soft shadows, buttons and filters are green when chosen. Channel colours (Pinterest red, Instagram pink) stay on the tags.
+- **Weekly plan page:** the same green and font, a green edge on top of the sheet, a green Print button. It prints exactly as before.
+- **Help sheet (Help on the home screen):** the same look as the home screen, with the same icons as the big buttons, so what you print matches what you see.
 
 **Wednesday 16 December:** the boss's feedback on the hand reels: real book sizes and a better cartoon hand.
 - **Books at their real size:** new `reels-factory/book_sizes.json` with the size of all 39 books, read from each book's page on cuentosconvalor.es. List reels and hand reels now draw every cover at its real size compared with the others (Barquito 16 x 16 cm is clearly smaller than El ave rara 21,5 x 28 cm), standing on the same line, like the shop's own book list.

@@ -567,6 +567,15 @@ h1{font-size:20px;margin:0}.sub{color:#5b636d;margin:2px 0 12px}
 @media print{body{background:#fff;padding:0;font-size:10.5px}.page{box-shadow:none;padding:0;max-width:none}.bar{display:none}
   .row{padding:1px 0}.row img,.row .ph{width:16px;height:24px}.row .t{width:38px}.day{margin-bottom:6px;padding:4px 7px}.day h3{font-size:12px;margin-bottom:2px}
   h1{font-size:17px}.sum{margin-bottom:8px}.sum div{padding:5px 8px}.sum b{font-size:16px}.launch{margin-bottom:8px;padding:5px 8px}.launch img{width:14px;height:21px}.row .x b{max-width:250px}.row img,.launch img{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+/* 17 Dec: the same calm look as the dashboard (green accent, Segoe UI); channel colours stay */
+body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;color:#1f2a24;background:#f5f6f3}
+.page{border-radius:14px;border-top:5px solid #2f6b4f;box-shadow:0 1px 2px rgba(20,30,25,.05),0 4px 14px rgba(20,30,25,.06)}
+h1{font-weight:600;letter-spacing:-.01em}.sub,.day h3 span,.k,.foot{color:#5f6b64}
+.sum div,.day{border-color:#e3e6e1}.sum b{font-weight:600}.launch{border-color:#d5dbd4}
+.day h3{font-weight:600}.row{border-top-color:#eef1ed}
+.bar button,.bar a{font-weight:600;border-radius:8px;border-color:#e3e6e1}
+.bar button{background:#2f6b4f;border-color:#2f6b4f}
+@media print{.page{border-top:0;box-shadow:none}}
 </style></head><body>
 <div class="bar"><button onclick="print()" title="In the print window, choose 'Save as PDF' to get a file">🖨 Print or save as PDF</button><a href="./">← Back to the dashboard</a></div>
 <div class="page">
