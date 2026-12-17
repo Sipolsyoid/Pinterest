@@ -395,7 +395,9 @@ def main():
         print(f"[{n}/{len(lsts)}] {args.style} {rid}", flush=True)
         rows.append({"id": rid, "style": args.style, "title": lst["title"], "seconds": secs,
                      "books": " | ".join(b["title"] for b in lst["books"]),
-                     "video": "" if args.stills else f"hands/{args.style}/{rid}.mp4", "cover": f"hands/{args.style}/{rid}.jpg"})
+                     "video": "" if args.stills else f"hands/{args.style}/{rid}.mp4", "cover": f"hands/{args.style}/{rid}.jpg",
+                     # 17 Dec: ready to paste, same caption as the factory's list reels (5 hashtags, shop link with tracking)
+                     "caption": fx.caption("lista", None, lst), "link": fx.with_utm(fx.CATALOGUE, f"hand-{rid}")})
     with open(os.path.join(out, "hands.csv"), "w", encoding="utf-8-sig", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
         w.writeheader()

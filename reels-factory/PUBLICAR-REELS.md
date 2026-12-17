@@ -5,9 +5,11 @@ Para quien publica en Instagram los reels de lista de la fábrica. Unos 5 minuto
 ## 1. Elige el reel de hoy
 - Inicio del panel → **Ver esta semana**: el reel de hoy está en la fila de hoy (las listas van primero). La lista completa está en **Todas las herramientas → Reels**.
 - Los archivos están en `reels-factory/output/lista/`: el **.mp4** es el vídeo y el **.jpg** con el mismo nombre es la portada.
+- Un **reel con mano** (una mano sostiene cada libro) se publica igual; sus archivos están en `reels-factory/output/hands/cartoon/`; su texto, listo para pegar, está en `hands.csv` en esa carpeta (columna *caption*).
 
 ## 2. Revísalo (30 segundos)
 - Míralo una vez: los títulos de los libros están bien, las portadas no salen cortadas y la última pantalla muestra la lista entera.
+- Las portadas salen al **tamaño real** de cada libro (los cm bajo el título). Un libro de cartón pequeño debe verse más pequeño que un álbum grande.
 - Abre `reels-factory/output/preview.html`, marca **Show what Instagram covers** y comprueba que no haya texto bajo el rojo.
 
 ## 3. Publícalo (Metricool, versión web)
@@ -25,4 +27,5 @@ Para quien publica en Instagram los reels de lista de la fábrica. Unos 5 minuto
 ## Si algo sale mal
 - Una palabra mal en pantalla: **Todas las herramientas → Reels → ✎ Palabras en pantalla**, corrígela y pulsa **🎬 Crear los vídeos**.
 - Fechas pasadas: en el inicio sale una tarjeta naranja con el botón **Arreglar las fechas**. Púlsalo.
+- El tamaño de un libro está mal (o un libro nuevo no tiene): abre su página en cuentosconvalor.es, busca **Dimensiones** y pon los dos números en `reels-factory/book_sizes.json` (ancho, alto en cm). Luego pulsa **🎬 Crear los vídeos**.
 - Cualquier otra cosa: pulsa **Revisar todo** en el inicio y manda una captura.

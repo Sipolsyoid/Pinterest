@@ -87,9 +87,31 @@ WED_LINES = [
     "- **Covers always fit:** each list picks the biggest cover size that still keeps every card inside the part of the screen Instagram doesn't cover (self-test still checks it).",
     "- **New cartoon hand:** redrawn from reference photos (in `samples/hands/reference/` in the project files): a left hand from the lower left, thumb in front of the book, fingers behind it, one clean outline. The hand is always the same size, so small and big books look small and big.",
     "- **Hand reels made faster:** `hands.py` makes several reels at once (`--workers`, like the factory) and turns a smaller picture of the hand, so 3 hand reels took 3 minutes instead of about 15 in our test. Filmed (real) mode uses at most 2 at once, to save memory.",
+    "- **Self-test checks book sizes:** a warning if a book has no real size in `reels-factory/book_sizes.json` yet (it would get a guessed middle size), with where to find it.",
+    "- **Posting guides mention real sizes:** POSTING-REELS.md and PUBLICAR-REELS.md say what to check (small books look small) and how to fix a wrong or missing size (Dimensiones on the shop page -> book_sizes.json).",
+    "- **README explains the hand reels:** a *Hand reels* section in `reels-factory/README.md` (the 3 commands, cartoon or filmed, options, real sizes, where the videos go).",
+    "- **User guide explains real sizes:** the Reels section says covers are drawn at their real size and where the sizes come from, mentions the hand reels, and *When something goes wrong* has a row for a book that looks the wrong size.",
+    "- **Self-test checks the hand lists:** a warning if a book in `reels-factory/hand-lists.json` is not in the catalogue (a typo there used to stop `hands.py --lists` halfway).",
+    "- **Posting guides cover hand reels:** POSTING-REELS.md and PUBLICAR-REELS.md say where the hand reels are and which caption to use.",
+    "- **Self-test checks size against cover shape:** a warning if a book's cm don't match the shape of its cover (e.g. a square book typed as 16 × 28), so a typo in `book_sizes.json` is caught before the videos. All 39 books pass today (box sets are skipped: their photo is the box).",
 ]
 
-for day, intro, lines, week in ((DAY, INTRO, LINES, "## Week of 7 December 2026\n\n"), (MON, MON_INTRO, MON_LINES, "## Week of 14 December 2026\n\n"), (TUE, TUE_INTRO, TUE_LINES, "## Week of 14 December 2026\n\n"), (WED, WED_INTRO, WED_LINES, "## Week of 14 December 2026\n\n")):
+THU = "**Thursday 17 December:**"
+THU_INTRO = THU + " keeping the real book sizes right.\n"
+THU_LINES = [
+    "- **Size check against the shop:** `python reels-factory\\check_sizes.py` opens every book's page on cuentosconvalor.es and compares *Dimensiones* with `book_sizes.json` (about 25 seconds; today 36 the same, 0 different, 3 box sets with no size on the shop). `--fix` takes the shop's sizes.",
+    "- **Past dates no longer stop a commit:** when the only Pinterest problem is dates that passed overnight, the self-test shows it as *to look at* (WARN) instead of *failed*, so the morning commit goes through. Press *Fix the dates* on the home screen as before.",
+    "- **Online check includes the sizes:** `python selftest.py --online` (cmder; the dashboard's quick check stays offline) now also compares the real book sizes with the shop and says if any differ.",
+    "- **Hand reels have captions:** `hands.csv` now has a ready-to-paste *caption* (same style as the list reels: the books with their labels, 5 hashtags) and a shop *link* with tracking, so a hand reel can be posted without writing anything. Both posting guides say where to find it.",
+    "- **Lists calendar shows real sizes:** `lists.csv` (⬇ Lists calendar on the Reels tab) has two new columns: each book with its size, and the range from smallest to biggest (e.g. *16-25 cm*), so you can see at a glance which lists mix small and big books. Filled on the next video run or date move.",
+    "- **Preview shows real sizes:** in `output/preview.html` each list reel says *Real sizes: 16-25 cm* under its title (or one size when all books are the same).",
+    "- **Self-test checks hand reel captions:** the same rules as the list reels (exactly 5 hashtags, under 2,200 characters, a shop link with tracking), and a warning if `hands.csv` was made before captions existed.",
+    "- **Command cheat sheet:** `reels-factory/COMMANDS.md`, every reels command on one page in plain words (daily check, making videos, hand reels, book sizes, putting reels online), with how long each takes.",
+    "- **Cheat sheet in Spanish:** `reels-factory/COMANDOS.md`, the same page for the team in Spain (dashboard names as in the Spanish screen).",
+    "- **Book sizes on the preview page:** `output/preview.html` starts with all 39 covers side by side from smallest (La oruga, 10 cm) to biggest (Esteban and Pegaplaneta, 29 cm), at their real sizes, with each size under the title: the boss's size point in one picture.",
+]
+
+for day, intro, lines, week in ((DAY, INTRO, LINES, "## Week of 7 December 2026\n\n"), (MON, MON_INTRO, MON_LINES, "## Week of 14 December 2026\n\n"), (TUE, TUE_INTRO, TUE_LINES, "## Week of 14 December 2026\n\n"), (WED, WED_INTRO, WED_LINES, "## Week of 14 December 2026\n\n"), (THU, THU_INTRO, THU_LINES, "## Week of 14 December 2026\n\n")):
     mark = intro.strip()[:60]  # our own intro line: another entry may start with the same day (e.g. the home screen)
     if mark not in text:
         block = intro + "\n".join(lines) + "\n\n"

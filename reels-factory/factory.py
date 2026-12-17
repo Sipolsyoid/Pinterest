@@ -912,15 +912,27 @@ def copy_online(rows):
     return n
 
 
+def size_span(titles):
+    """'16-25 cm': the smallest and biggest book of a list (longest side, as drawn), or '' if no sizes are known."""
+    cms = [max(size_cm(x)) for x in titles if size_cm(x)]
+    if not cms:
+        return ""
+    lo, hi = min(cms), max(cms)
+    return (f"{lo:g} cm" if lo == hi else f"{lo:g}-{hi:g} cm").replace(".", ",")
+
+
 def lists_calendar(rows):
-    """lists.csv: one row per dated book list (date, list, how many books, the books), for Excel or the boss."""
+    """lists.csv: one row per dated book list (date, list, how many books, the books, their real sizes), for Excel or the boss."""
     with open(os.path.join(OUT, "lists.csv"), "w", encoding="utf-8-sig", newline="") as f:
         w = csv.writer(f)
-        w.writerow(["date", "time", "list", "books", "titles", "video"])
+        w.writerow(["date", "time", "list", "books", "titles", "video", "sizes", "smallest_to_biggest"])
         for r in rows:
             if r["template"] == "lista":
                 t = r["books"].split(" | ")
-                w.writerow([r["date"][:10], r["date"][11:16], r["title"], len(t), " · ".join(t), r["video"]])
+                # 17 Dec: each book's real size (as drawn in the reel) and the range, e.g. "16-29 cm"
+                span = size_span(t)
+                sizes = " · ".join(f"{x} ({size_label(x) or '?'})" for x in t)
+                w.writerow([r["date"][:10], r["date"][11:16], r["title"], len(t), " · ".join(t), r["video"], sizes, span])
 
 
 def preview(rows, stills):
@@ -928,7 +940,9 @@ def preview(rows, stills):
     for r in rows:
         media = (f'<img src="{html.escape(r["cover"])}" loading="lazy">' if stills else
                  f'<video src="{html.escape(r["video"])}" poster="{html.escape(r["cover"])}" controls preload="none"></video>')
+        span = size_span(r["books"].split(" | ")) if r["template"] == "lista" else ""  # 17 Dec: real sizes, smallest to biggest
         cards.append(f'<div class="c"><b>{html.escape(r["template"])}</b> · {html.escape(r["title"])} · {r["seconds"]} s'
+                     + (f'<div class="sz">Real sizes: {html.escape(span)}</div>' if span else "") +
                      f'<div class="ph">{media}<i class="ig"></i></div><pre>{html.escape(r["caption"])}</pre></div>')
     # 15 Dec: the profile grid after the next 12 dated reels go out, newest top left, each cover cut to 3:4 like Instagram does
     nxt = sorted((r for r in rows if r.get("date")), key=lambda r: r["date"])[:12][::-1]
@@ -936,10 +950,24 @@ def preview(rows, stills):
                     f'<span>{html.escape(r["date"][5:10])}</span></div>' for r in nxt)
     grid = (f'<h2>Profile grid after the next {len(nxt)} reels</h2><p>How the Instagram profile will look: newest top left, '
             'each cover cut to 3:4 like Instagram does.</p><div class="pg">' + tiles + '</div><h2>All reels</h2>') if nxt else ""
+    # 17 Dec: every book at its real size, smallest to biggest (the boss's point: Barquito 16 cm vs El ave rara 28 cm)
+    shelf = ""
+    try:
+        books = catalogue(argparse.Namespace(only=None, star=False, book_row=None, template=None))
+        books = sorted((b for b in books if size_cm(b["title"]) and b.get("cover")), key=lambda b: (max(size_cm(b["title"])), b["title"]))
+        def rel(p):
+            return os.path.relpath(p, OUT).replace(os.sep, "/")
+        shelf = ('<h2>Book sizes</h2><p>Every book at its real size compared with the others, smallest to biggest '
+                 '(longest side; from Dimensiones on cuentosconvalor.es). This is how the reels draw them.</p><div class="sh">' +
+                 "".join(f'<div class="bk" title="{html.escape(b["title"])}"><div class="bx" style="width:{max(size_cm(b["title"])) * 8:.0f}px;'
+                         f'height:{max(size_cm(b["title"])) * 8:.0f}px"><img src="{html.escape(rel(b["cover"]))}" loading="lazy"></div>'
+                         f'<small>{html.escape(b["title"][:28])}<br>{html.escape(size_label(b["title"]))}</small></div>' for b in books) + "</div>")
+    except Exception as e:  # the preview must never fail because of this section
+        print(f"(book sizes section skipped: {e})")
     page = ("<!doctype html><meta charset=utf-8><title>Reels factory preview</title><style>"
             "body{font:14px system-ui;margin:20px;background:#f6f6f6}.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}"
             ".c{background:#fff;padding:10px;border-radius:10px}img,video{width:100%;border-radius:6px;margin:6px 0}"
-            "pre{white-space:pre-wrap;font:12px system-ui;color:#444}"
+            "pre{white-space:pre-wrap;font:12px system-ui;color:#444}.sz{color:#2f6b4f;font-size:12px;margin-top:3px}"
             # 15 Dec: what Instagram covers on a reel (header on top, caption + buttons at the bottom and right), see SAFE_TOP/SAFE_BOTTOM
             ".ph{position:relative}.ig{display:none;position:absolute;left:0;right:0;top:6px;bottom:6px;pointer-events:none;border-radius:6px;"
             f"background:linear-gradient(#ff000055 0 {SAFE_TOP / H * 100:.1f}%,transparent 0 {SAFE_BOTTOM / H * 100:.1f}%,#ff000055 0),"
@@ -947,11 +975,14 @@ def preview(rows, stills):
             ".pg{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;max-width:420px;margin-bottom:24px}"
             ".t{position:relative;aspect-ratio:3/4;overflow:hidden;background:#ddd}.t img{width:100%;height:100%;object-fit:cover;margin:0;border-radius:0}"
             ".t span{position:absolute;left:4px;bottom:4px;background:#000a;color:#fff;font-size:11px;padding:1px 5px;border-radius:4px}"
+            ".sh{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px;background:#fff;padding:14px;border-radius:10px;margin-bottom:24px}"
+            ".bk{text-align:center;width:min-content}.bx{display:flex;align-items:flex-end;justify-content:center}"
+            ".bx img{max-width:100%;max-height:100%;width:auto;margin:0;border-radius:3px}.bk small{display:block;font-size:10px;color:#555;min-width:90px}"
             "body.safe .ig{display:block}label{background:#fff;padding:6px 10px;border-radius:8px;cursor:pointer}</style>"
             f"<h1>Reels factory: {len(rows)} reels</h1><p>Made {datetime.now():%Y-%m-%d %H:%M} from the pequenolector.es templates. "
             "Nothing here is published.</p><p><label><input type=checkbox onchange=\"document.body.classList.toggle('safe',this.checked)\"> "
             "Show what Instagram covers (red: its header, caption and buttons; keep text out of it)</label></p>"
-            + grid + "<div class=g>" + "".join(cards) + "</div>")
+            + shelf + grid + "<div class=g>" + "".join(cards) + "</div>")
     with open(os.path.join(OUT, "preview.html"), "w", encoding="utf-8") as f:
         f.write(page)
 

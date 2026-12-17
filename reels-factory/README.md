@@ -18,6 +18,8 @@ output/preview.html             every reel on one page, the profile grid after t
 
 ## Run (cmder, one line each)
 
+All the commands, in plain words with how long each takes: `COMMANDS.md`.
+
 ```
 cd /d C:\laragon\www\pinterest && python reels-factory\harness.py
 cd /d C:\laragon\www\pinterest && python reels-factory\factory.py --stills
@@ -58,6 +60,24 @@ The size of each book (width × height in cm), read from its page on cuentosconv
 List reels and hand reels draw every cover at its real size compared with the others (29 cm = the biggest), all standing
 on the same line, and print the size under the title. A new book with no size gets a middle size; add a row to fix it.
 For box sets the size of the box is used.
+`python selftest.py` warns if a book has no size yet, or if its size doesn't match the shape of its cover (a typo such as 16 × 28 for a square book; box sets are skipped).
+When the shop changes, `python reels-factory\check_sizes.py` compares every size with *Dimensiones* on cuentosconvalor.es (read only; `--fix` takes the shop's sizes).
+
+## Hand reels: hands.py
+
+The same lists as the factory, but a **hand holds each book** (the boss's competitor example, 14 Dec). `factory.py` is only read, never changed.
+
+```
+cd /d C:\laragon\www\pinterest && python reels-factory\hands.py --stills
+cd /d C:\laragon\www\pinterest && python reels-factory\hands.py
+cd /d C:\laragon\www\pinterest && python reels-factory\hands.py --style real
+```
+
+- **cartoon** (default): an illustrated left hand, drawn from reference photos, thumb in front of the book. Always the same size, so small books look small next to it.
+- **real**: your own clips of a hand holding a green card (how to film: `FILMING-HANDS.md`, put them in `hand-clips\`). Each cover is pasted onto the card and the fingers stay in front. Needs numpy once: `python -m pip install numpy`.
+- Options: `--only navidad` (lists whose name has that word), `--stills` (one picture per reel, fast), `--workers 2` (how many at once; filmed mode uses at most 2 to save memory), `--lists hand-lists.json` (your own lists: a title, a style, an optional `cta`, and books with a `label`).
+- Covers are never redrawn, only resized or tilted, and drawn at their real size (`book_sizes.json`).
+- Output: `output/hands/<style>/lista-*.mp4` + `.jpg` and `hands.csv`. Nothing is published.
 
 ## "Trains the model"
 

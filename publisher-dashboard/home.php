@@ -113,7 +113,7 @@ svg.ic{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-
 .all{display:flex;gap:24px;justify-content:center;margin:28px 0 0;font-size:15px}
 .all a{display:flex;align-items:center;gap:6px;color:var(--muted);text-decoration:none;font-weight:600;padding:6px 4px}
 .all a:hover{color:var(--accent)}
-@media (max-width:600px){main{padding:22px 16px 36px}.top h1{font-size:26px}.status{padding:22px 20px 22px 26px;gap:14px}.status .face{width:46px;height:46px;font-size:22px}.status b{font-size:21px}.big button,.big a{min-height:120px;font-size:20px}}
+@media (max-width:600px){.name span{width:100%}.name input{min-width:0}main{padding:22px 16px 36px}.top h1{font-size:26px}.status{padding:22px 20px 22px 26px;gap:14px}.status .face{width:46px;height:46px;font-size:22px}.status b{font-size:21px}.big button,.big a{min-height:120px;font-size:20px}}
 @media (prefers-reduced-motion:reduce){.big button,.big a{transition:none}.big button:hover,.big a:hover{transform:none}}
 </style>
 </head>

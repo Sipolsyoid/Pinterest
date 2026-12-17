@@ -86,6 +86,56 @@ def reels():
     long_ = [r["book"] for r in rows if len(r["pitch"]) > 150]
     if long_:
         say("WARN", "reels", f"{len(long_)} pitch lines over 150 characters, e.g. {long_[0]}", "Shorten them in reels-factory\\book_lines.csv")
+    # 16 Dec: covers are drawn at their real size; a book with no size gets a guessed middle size
+    try:
+        sys.path.insert(0, str(RF))
+        import factory as _rf
+        nosize = [r["book"] for r in rows if not _rf.size_cm(r["book"])]
+        if nosize:
+            say("WARN", "reels", f"{len(nosize)} books have no real size yet (a middle size is guessed), e.g. {nosize[0]}",
+                "Add the size from the book's page on cuentosconvalor.es (Dimensiones) to reels-factory\\book_sizes.json")
+    except Exception as e:  # never let this check break the self-test
+        say("WARN", "reels", f"book size check could not run: {e}", "Check reels-factory\\book_sizes.json")
+    # 16 Dec: every book in the hand lists must be in the catalogue, or hands.py --lists stops halfway
+    try:
+        hl = RF / "hand-lists.json"
+        if hl.is_file():
+            known = {_rf.slug(r["book"]) for r in rows}
+            lost = [f'{L["id"]}: {x["title"]}' for L in json.loads(hl.read_text(encoding="utf-8"))
+                    for x in L.get("books", []) if _rf.slug(x["title"]) not in known]
+            if lost:
+                say("WARN", "reels", f"{len(lost)} books in hand-lists.json are not in the catalogue, e.g. {lost[0]}",
+                    "Write the title exactly as in book_lines.csv (accents and ¿? don't matter)")
+    except Exception as e:  # never let this check break the self-test
+        say("WARN", "reels", f"hand lists check could not run: {e}", "Check reels-factory\\hand-lists.json")
+    # 17 Dec: hand reel captions (hands.csv) follow the same rules as the list reels
+    hc = sorted((RF / "output" / "hands").glob("*/hands.csv"))
+    hrows = [r for f in hc for r in read_csv(f)]
+    if hrows and "caption" in hrows[0]:
+        bad = [r["id"] for r in hrows if len(re.findall(r"#\w+", r["caption"])) != 5 or len(r["caption"]) > 2200
+               or "utm_source=" not in r.get("link", "")]
+        if bad:
+            say("WARN", "reels", f"{len(bad)} hand reel captions break Instagram's rules (5 hashtags, 2,200 characters, tracked link), e.g. {bad[0]}",
+                "Run: python reels-factory\\hands.py again (add --style real for filmed hands)")
+    elif hrows:
+        say("WARN", "reels", "hands.csv has no captions yet (made by an older hands.py)", "Run: python reels-factory\\hands.py again (add --style real for filmed hands)")
+    # 16 Dec: a size typed wrong (e.g. 16 x 28 for a square book) shows as a cover whose shape doesn't match its cm
+    try:
+        import argparse as _ap
+        odd = []
+        for b in _rf.catalogue(_ap.Namespace(only=None, star=False, book_row=None, template=None)):
+            cm, info = _rf.size_cm(b["title"]), _rf._SIZES.get(b["title"], {})
+            if not cm or info.get("box_set"):
+                continue  # box sets: the photo is the box or a stack, not one book
+            c = _rf.load_cover(b["cover"])
+            img, ratio = c.width / c.height, cm[0] / cm[1]
+            if min(abs(img / ratio - 1), abs(img * ratio - 1)) > 0.15:  # the shop lists some sizes height first
+                odd.append(f'{b["title"]} ({_rf.size_label(b["title"])}, cover {c.width}x{c.height})')
+        if odd:
+            say("WARN", "reels", f"{len(odd)} books' sizes don't match the shape of their cover, e.g. {odd[0]}",
+                "Check Dimensiones on the book's page on cuentosconvalor.es and fix reels-factory\\book_sizes.json")
+    except Exception as e:  # never let this check break the self-test
+        say("WARN", "reels", f"size shape check could not run: {e}", "Check reels-factory\\book_sizes.json")
     out = RF / "output" / "reels.csv"
     made = ""
     if out.is_file():
@@ -200,7 +250,11 @@ def pin_rules():
     else:
         probs = [l.strip() for l in r.stdout.splitlines() if ":" in l and "rows checked" not in l][:3]
         fix = "Dates passed: press 'Move the pins to start tomorrow' on the dashboard" if "in the past" in r.stdout else "Open the dashboard, Pinterest tab, step 2 for the full list"
-        say("FAIL", "pins", "Pinterest's rules: " + "; ".join(probs or [last]), fix)
+        # 17 Dec: dates that passed overnight are a WARN, not a FAIL, so they don't stop the morning commit
+        tail = r.stdout.split("PROBLEMS:", 1)[-1]
+        real = [l for l in tail.splitlines() if l.strip() and "is in the past" not in l]
+        status = "WARN" if "PROBLEMS:" in r.stdout and not real else "FAIL"
+        say(status, "pins", "Pinterest's rules: " + "; ".join(probs or [last]), fix)
 
 
 def pin_rows():
@@ -302,6 +356,28 @@ def online():
                 bad.append(f"{getattr(e, 'code', 'ERR')} {u}")
         say("PASS" if not bad else "FAIL", "online", f"reels: all {len(links)} shop links open" if not bad else f"reels: {len(bad)} shop links don't open, e.g. {bad[0][:90]}",
             "" if not bad else "Check the book's link in books.json")
+    # 17 Dec: the real book sizes still match "Dimensiones" on the shop (reels-factory/check_sizes.py, read only)
+    try:
+        sys.path.insert(0, str(RF))
+        import argparse as _ap
+        import check_sizes as _cs
+        import factory as _rf
+        sizes = json.loads((RF / "book_sizes.json").read_text(encoding="utf-8"))["books"]
+        diff, seen = [], 0
+        for b in _rf.catalogue(_ap.Namespace(only=None, star=False, book_row=None, template=None)):
+            try:
+                shop = _cs.shop_size(b["link"])
+            except Exception:  # noqa: BLE001  (a page that doesn't open is already in the shop-links line above)
+                continue
+            ours = (sizes.get(b["title"]) or {}).get("cm")
+            if shop:
+                seen += 1
+                if not ours or sorted(ours) != sorted(shop):
+                    diff.append(f'{b["title"]} (shop {shop[0]:g} x {shop[1]:g} cm)')
+        say("PASS" if not diff else "WARN", "online", f"reels: {seen} book sizes match the shop" if not diff else f"reels: {len(diff)} book sizes differ from the shop, e.g. {diff[0]}",
+            "" if not diff else "Run: python reels-factory\\check_sizes.py --fix, then Make the videos")
+    except Exception as e:  # never let this check break the self-test
+        say("WARN", "online", f"reels: size check against the shop could not run: {e}", "Run: python reels-factory\\check_sizes.py")
     d = ig_dir()
     if not d:
         return
