@@ -109,6 +109,8 @@ THU_LINES = [
     "- **Command cheat sheet:** `reels-factory/COMMANDS.md`, every reels command on one page in plain words (daily check, making videos, hand reels, book sizes, putting reels online), with how long each takes.",
     "- **Cheat sheet in Spanish:** `reels-factory/COMANDOS.md`, the same page for the team in Spain (dashboard names as in the Spanish screen).",
     "- **Book sizes on the preview page:** `output/preview.html` starts with all 39 covers side by side from smallest (La oruga, 10 cm) to biggest (Esteban and Pegaplaneta, 29 cm), at their real sizes, with each size under the title: the boss's size point in one picture.",
+    "- **Book sizes picture is exact:** covers with a plain white or black border on the shop get it trimmed (copies in `output/sizes/`), so each cover on the page is exactly its real size compared with the others.",
+    "- **Docs point to the sizes picture:** the reels README and both cheat sheets say where to see all book sizes at once (top of `output/preview.html`).",
 ]
 
 for day, intro, lines, week in ((DAY, INTRO, LINES, "## Week of 7 December 2026\n\n"), (MON, MON_INTRO, MON_LINES, "## Week of 14 December 2026\n\n"), (TUE, TUE_INTRO, TUE_LINES, "## Week of 14 December 2026\n\n"), (WED, WED_INTRO, WED_LINES, "## Week of 14 December 2026\n\n"), (THU, THU_INTRO, THU_LINES, "## Week of 14 December 2026\n\n")):

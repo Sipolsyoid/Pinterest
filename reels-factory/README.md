@@ -61,6 +61,7 @@ List reels and hand reels draw every cover at its real size compared with the ot
 on the same line, and print the size under the title. A new book with no size gets a middle size; add a row to fix it.
 For box sets the size of the box is used.
 `python selftest.py` warns if a book has no size yet, or if its size doesn't match the shape of its cover (a typo such as 16 × 28 for a square book; box sets are skipped).
+To see all the sizes at once, open `output/preview.html`: it starts with **Book sizes**, every cover side by side from smallest to biggest at its real size.
 When the shop changes, `python reels-factory\check_sizes.py` compares every size with *Dimensiones* on cuentosconvalor.es (read only; `--fix` takes the shop's sizes).
 
 ## Hand reels: hands.py

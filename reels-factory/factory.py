@@ -34,7 +34,7 @@ import sys
 import unicodedata
 from datetime import datetime, timedelta
 
-from PIL import Image, ImageColor, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageChops, ImageColor, ImageDraw, ImageFilter, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -957,10 +957,27 @@ def preview(rows, stills):
         books = sorted((b for b in books if size_cm(b["title"]) and b.get("cover")), key=lambda b: (max(size_cm(b["title"])), b["title"]))
         def rel(p):
             return os.path.relpath(p, OUT).replace(os.sep, "/")
+
+        def trimmed(b):
+            """A copy of the cover without the plain white or black border some shop pictures have (output/sizes/)."""
+            dst = os.path.join(OUT, "sizes", slug(b["title"]) + ".jpg")
+            if not os.path.exists(dst) or os.path.getmtime(dst) < os.path.getmtime(b["cover"]):
+                rgba = load_cover(b["cover"]).convert("RGBA")
+                c = Image.new("RGB", rgba.size, (255, 255, 255))
+                c.paste(rgba, mask=rgba.split()[-1])
+                corner = c.getpixel((2, 2))
+                diff = ImageChops.difference(c, Image.new("RGB", c.size, corner)).convert("L").point(lambda v: 255 if v > 28 else 0)
+                bb = diff.getbbox()
+                if bb and (bb[2] - bb[0]) * (bb[3] - bb[1]) > 0.4 * c.width * c.height:  # never cut into the cover itself
+                    c = c.crop(bb)
+                os.makedirs(os.path.dirname(dst), exist_ok=True)
+                c.thumbnail((400, 400))
+                c.save(dst, quality=88)
+            return rel(dst)
         shelf = ('<h2>Book sizes</h2><p>Every book at its real size compared with the others, smallest to biggest '
                  '(longest side; from Dimensiones on cuentosconvalor.es). This is how the reels draw them.</p><div class="sh">' +
                  "".join(f'<div class="bk" title="{html.escape(b["title"])}"><div class="bx" style="width:{max(size_cm(b["title"])) * 8:.0f}px;'
-                         f'height:{max(size_cm(b["title"])) * 8:.0f}px"><img src="{html.escape(rel(b["cover"]))}" loading="lazy"></div>'
+                         f'height:{max(size_cm(b["title"])) * 8:.0f}px"><img src="{html.escape(trimmed(b))}" loading="lazy"></div>'
                          f'<small>{html.escape(b["title"][:28])}<br>{html.escape(size_label(b["title"]))}</small></div>' for b in books) + "</div>")
     except Exception as e:  # the preview must never fail because of this section
         print(f"(book sizes section skipped: {e})")

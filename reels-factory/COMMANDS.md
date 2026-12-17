@@ -36,7 +36,7 @@ Each line starts in the repo folder: paste it whole.
 
 ## Where things are
 - Videos and covers: `reels-factory\output\lista\` (list reels), `reels-factory\output\hands\cartoon\` (hand reels).
-- Everything on one page: `reels-factory\output\preview.html`.
+- Everything on one page: `reels-factory\output\preview.html`. It starts with **Book sizes**: all covers from smallest to biggest, at their real sizes.
 - Calendar for Excel: `reels-factory\output\lists.csv`. Captions: `reels.csv` and `hands.csv`.
 - How to post: `POSTING-REELS.md` (English), `PUBLICAR-REELS.md` (Spanish).
 

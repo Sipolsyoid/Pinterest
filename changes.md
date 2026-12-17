@@ -4,6 +4,20 @@ The newest week first. Each line is something the team will notice on the dashbo
 
 ## Week of 14 December 2026
 
+**Thursday 17 December:** keeping the real book sizes right.
+- **Size check against the shop:** `python reels-factory\check_sizes.py` opens every book's page on cuentosconvalor.es and compares *Dimensiones* with `book_sizes.json` (about 25 seconds; today 36 the same, 0 different, 3 box sets with no size on the shop). `--fix` takes the shop's sizes.
+- **Past dates no longer stop a commit:** when the only Pinterest problem is dates that passed overnight, the self-test shows it as *to look at* (WARN) instead of *failed*, so the morning commit goes through. Press *Fix the dates* on the home screen as before.
+- **Online check includes the sizes:** `python selftest.py --online` (cmder; the dashboard's quick check stays offline) now also compares the real book sizes with the shop and says if any differ.
+- **Hand reels have captions:** `hands.csv` now has a ready-to-paste *caption* (same style as the list reels: the books with their labels, 5 hashtags) and a shop *link* with tracking, so a hand reel can be posted without writing anything. Both posting guides say where to find it.
+- **Lists calendar shows real sizes:** `lists.csv` (⬇ Lists calendar on the Reels tab) has two new columns: each book with its size, and the range from smallest to biggest (e.g. *16-25 cm*), so you can see at a glance which lists mix small and big books. Filled on the next video run or date move.
+- **Preview shows real sizes:** in `output/preview.html` each list reel says *Real sizes: 16-25 cm* under its title (or one size when all books are the same).
+- **Self-test checks hand reel captions:** the same rules as the list reels (exactly 5 hashtags, under 2,200 characters, a shop link with tracking), and a warning if `hands.csv` was made before captions existed.
+- **Command cheat sheet:** `reels-factory/COMMANDS.md`, every reels command on one page in plain words (daily check, making videos, hand reels, book sizes, putting reels online), with how long each takes.
+- **Cheat sheet in Spanish:** `reels-factory/COMANDOS.md`, the same page for the team in Spain (dashboard names as in the Spanish screen).
+- **Book sizes on the preview page:** `output/preview.html` starts with all 39 covers side by side from smallest (La oruga, 10 cm) to biggest (Esteban and Pegaplaneta, 29 cm), at their real sizes, with each size under the title: the boss's size point in one picture.
+- **Book sizes picture is exact:** covers with a plain white or black border on the shop get it trimmed (copies in `output/sizes/`), so each cover on the page is exactly its real size compared with the others.
+- **Docs point to the sizes picture:** the reels README and both cheat sheets say where to see all book sizes at once (top of `output/preview.html`).
+
 **Thursday 17 December:** keeping the real book sizes right; and a more professional dashboard look (nothing moved, every button is where it was).
 - **Size check against the shop:** `python reels-factory\check_sizes.py` opens every book's page on cuentosconvalor.es and compares *Dimensiones* with `book_sizes.json` (about 25 seconds; today 36 the same, 0 different, 3 box sets with no size on the shop). `--fix` takes the shop's sizes.
 - **Past dates no longer stop a commit:** when the only Pinterest problem is dates that passed overnight, the self-test shows it as *to look at* (WARN) instead of *failed*, so the morning commit goes through. Press *Fix the dates* on the home screen as before.

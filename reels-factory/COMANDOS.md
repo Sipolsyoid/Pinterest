@@ -36,7 +36,7 @@ Cada línea empieza en la carpeta del repositorio: pégala entera.
 
 ## Dónde está cada cosa
 - Vídeos y portadas: `reels-factory\output\lista\` (reels de lista), `reels-factory\output\hands\cartoon\` (reels con mano).
-- Todo en una página: `reels-factory\output\preview.html`.
+- Todo en una página: `reels-factory\output\preview.html`. Empieza con **Book sizes**: todas las portadas de la más pequeña a la más grande, a su tamaño real.
 - Calendario para Excel: `reels-factory\output\lists.csv`. Textos: `reels.csv` y `hands.csv`.
 - Cómo publicar: `PUBLICAR-REELS.md` (español), `POSTING-REELS.md` (inglés).
 
