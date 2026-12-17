@@ -628,7 +628,7 @@ header h1{font-size:18px;margin:0}header .sub{color:var(--muted);font-size:13px}
 .tabs{display:flex;gap:6px;margin-left:auto}.tabs button{border:2px solid var(--line);background:var(--card);padding:8px 16px;border-radius:99px;font:inherit;font-weight:700;cursor:pointer;color:var(--muted)}
 .stline{font-family:Consolas,monospace;font-size:13px;white-space:pre-wrap;margin:1px 0}.stline.PASS{color:var(--ok)}.stline.WARN{color:#a86b00}.stline.FAIL{color:var(--bad);font-weight:700}.stline.fix{color:var(--ink)}
 .books{margin-top:18px}.books summary{cursor:pointer;display:flex;gap:10px;flex-wrap:wrap;align-items:baseline}.books table{margin-top:8px}.bookrow{cursor:pointer}.bookrow:hover td{background:var(--soft)}.bookrow.none td{color:var(--bad)}
-.stale{border-left:4px solid #d08a00;background:var(--card)8e6;margin-bottom:16px}
+.stale{border-left:4px solid #d08a00;background:var(--warnbg);margin-bottom:16px}
 .tabs button[data-t=activity].on{background:var(--ink);border-color:var(--ink);color:var(--card)}
 .namebar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:16px;border-left:4px solid var(--ink)}.namebar form{display:flex;gap:6px;margin-left:auto}.namebar input{padding:6px 10px;border:2px solid var(--line);border-radius:8px;font:inherit}
 .acttable{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden;font-size:14px}.acttable th,.acttable td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line)}.acttable th{background:var(--soft);font-size:13px;color:var(--muted)}
@@ -670,7 +670,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px}
 .item img,.item .ph{width:100%;aspect-ratio:2/3;object-fit:cover;background:var(--soft);display:block}
 .item .b{padding:8px 10px;display:flex;flex-direction:column;gap:5px}.item .t{font-weight:600;font-size:13px}
 .tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;background:var(--soft);color:var(--muted);font-weight:600}.tag.live{background:#ffe8ea;color:var(--pin)}
-.tag.REEL{background:#f3e8ff;color:#7a2fb5}.tag.POST{background:#e7f0ff;color:#1f5fbf}.tag.STORY{background:var(--card)1dc;color:#9a5b00}.tag.backlog{background:var(--soft);color:#666}
+.tag.REEL{background:#f3e8ff;color:#7a2fb5}.tag.POST{background:#e7f0ff;color:#1f5fbf}.tag.STORY{background:#fff1dc;color:#9a5b00}.tag.backlog{background:var(--soft);color:#666}
 .when{font-size:12px;color:var(--muted)}
 .grp{display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center}.grp+.grp{padding-left:8px;border-left:1px solid var(--line)}
 .tag.miss{background:var(--badbg);color:var(--bad)}.tag.posted{background:var(--okbg);color:var(--ok)}.ph.miss{background:repeating-linear-gradient(135deg,#fdecee 0 12px,#fff5f6 12px 24px);color:var(--bad)}
@@ -755,7 +755,10 @@ h2{font-weight:600;font-size:18px}
 .tag{font-weight:600}
 :root[data-theme=dark] .btn.primary,:root[data-theme=dark] .chip.on,:root[data-theme=dark] .seg button.on{color:#10140f}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .btn.primary,:root:not([data-theme=light]) .chip.on,:root:not([data-theme=light]) .seg button.on{color:#10140f}}
-@media (max-width:720px){header{padding:10px 14px}}
+/* dark mode: softer tag colours (the light pastel ones glowed on the dark page) */
+:root[data-theme=dark] .tag.live{background:#3a1a1f;color:#ff8a98}:root[data-theme=dark] .tag.REEL,:root[data-theme=dark] .hashes span{background:#2c2140;color:#c9a6f2}:root[data-theme=dark] .tag.POST{background:#1c2a40;color:#8fb6ec}:root[data-theme=dark] .tag.STORY{background:#33290f;color:#e0a32e}:root[data-theme=dark] .tag.backlog{color:var(--muted)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .tag.live{background:#3a1a1f;color:#ff8a98}:root:not([data-theme=light]) .tag.REEL,:root:not([data-theme=light]) .hashes span{background:#2c2140;color:#c9a6f2}:root:not([data-theme=light]) .tag.POST{background:#1c2a40;color:#8fb6ec}:root:not([data-theme=light]) .tag.STORY{background:#33290f;color:#e0a32e}:root:not([data-theme=light]) .tag.backlog{color:var(--muted)}}
+@media (max-width:720px){header{padding:10px 14px}.tabs{flex-wrap:wrap}.tabs button{flex:1 1 30%;padding:8px 6px}}
 </style>
 </head>
 <body>
@@ -973,7 +976,7 @@ h2{font-weight:600;font-size:18px}
   <div id="iview"></div>
 <?php endif; ?>
 </section>
-</main>
+<?php /* </main> moved below the Reels and Activity tabs so they get the same margins */ ?>
 
 <?php $rfWeb = web_path($RFOUT); $rfKinds = ['lista' => 'Book list', 'ficha' => 'Book card', 'resena' => 'Our review'];  // lists first: the boss's main reel since 14 Dec ?>
 <section class="tab" id="reels">
@@ -1064,6 +1067,7 @@ h2{font-weight:600;font-size:18px}
   <p class="when" id="actempty" hidden>Nothing matches these filters.</p>
 <?php endif; ?>
 </section>
+</main>
 
 <div id="lb" role="dialog" aria-modal="true" aria-label="Large view"><button class="x">✕ Close</button><button class="nav prev" aria-label="Previous">‹</button><button class="nav next" aria-label="Next">›</button><div class="box"><div class="media" id="lbm"></div><div class="info" id="lbi"></div></div></div>
 <div class="toast" id="toast"></div>

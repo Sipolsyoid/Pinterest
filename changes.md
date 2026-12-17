@@ -9,6 +9,9 @@ The newest week first. Each line is something the team will notice on the dashbo
 - **All tools page:** the same colours and font; tabs are quieter (the open one is green), cards have soft shadows, buttons and filters are green when chosen. Channel colours (Pinterest red, Instagram pink) stay on the tags.
 - **Weekly plan page:** the same green and font, a green edge on top of the sheet, a green Print button. It prints exactly as before.
 - **Help sheet (Help on the home screen):** the same look as the home screen, with the same icons as the big buttons, so what you print matches what you see.
+- **On a phone:** the All tools page no longer scrolls sideways (the tabs wrap onto two rows, so *Activity* is visible: before, the page was 459 px wide on a 375 px phone), and the *Your name* box on the home screen has its own row instead of being squeezed.
+- **Reels and Activity tabs have proper margins:** they were glued to the left edge of the window (0 px), unlike the other tabs; now they line up with Overview, Pinterest and Instagram (24 px).
+- **Story tags have their colour back:** the *Story* tag on Instagram posts and the old-dates box had a broken colour code, so they showed no background; fixed. In dark mode the Reel, Post, Story and *Goes live on upload* tags now use soft dark colours instead of bright pastel ones.
 
 **Wednesday 16 December:** the boss's feedback on the hand reels: real book sizes and a better cartoon hand.
 - **Books at their real size:** new `reels-factory/book_sizes.json` with the size of all 39 books, read from each book's page on cuentosconvalor.es. List reels and hand reels now draw every cover at its real size compared with the others (Barquito 16 x 16 cm is clearly smaller than El ave rara 21,5 x 28 cm), standing on the same line, like the shop's own book list.
