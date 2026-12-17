@@ -90,7 +90,8 @@ svg.ic{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-
 .big{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:20px}
 .big button,.big a{font:inherit;text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:150px;padding:22px;border-radius:16px;font-size:21px;font-weight:600;line-height:1.25;cursor:pointer;text-decoration:none;border:1px solid transparent;color:#fff;box-shadow:var(--shadow);transition:transform .12s,box-shadow .12s,filter .12s}
 .big button:hover,.big a:hover{transform:translateY(-2px);filter:brightness(1.05)}
-.big button:focus-visible,.big a:focus-visible,.small:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.big button:focus-visible,.big a:focus-visible,.small:focus-visible,.all a:focus-visible,#me:focus-visible,.name button:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:8px}
+.name input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accentbg)}
 .big button:disabled{opacity:.55;cursor:wait;transform:none}
 .big .i{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:rgba(255,255,255,.18);margin-bottom:14px}
 .big small{font-size:15px;font-weight:400;opacity:.88}
@@ -123,7 +124,7 @@ svg.ic{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-
     <div class="hd">
       <div class="brand">Cuentos con Valores · Publisher</div>
       <h1><?= t2('Hello', 'Hola') ?></h1>
-      <div class="date"><?= t2(h($dateEn), h($dateEs)) ?><span id="me"></span></div>
+      <div class="date"><?= t2(h($dateEn), h($dateEs)) ?><span id="me" role="button" tabindex="-1"></span></div>
     </div>
     <button class="small" id="lang" data-noi18n><?= t2('Español', 'English') ?></button>
   </div>
@@ -193,7 +194,8 @@ $('#lang').onclick = () => { localStorage.setItem('publisher-lang', ES ? 'en' : 
 // name: asked once, so the Activity log says who did what
 const setName = n => { n = (n || '').trim().slice(0, 40); if (!n) return;
   localStorage.setItem('publisher-name', n); document.cookie = 'pubname=' + encodeURIComponent(n) + ';path=/;max-age=31536000;SameSite=Lax';
-  $('#me').textContent = ' · ' + n; $('#me').title = T('Not you? Click to change the name', '¿No eres tú? Pulsa para cambiar el nombre'); $('#namebar').hidden = true; };
+  $('#me').textContent = ' · ' + n; $('#me').tabIndex = 0; $('#me').title = T('Not you? Click to change the name', '¿No eres tú? Pulsa para cambiar el nombre'); $('#namebar').hidden = true; };
+$('#me').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#me').click(); } };
 $('#me').onclick = () => { $('#namebar').hidden = false; $('#nameinput').value = localStorage.getItem('publisher-name') || ''; $('#nameinput').focus(); };
 const known = localStorage.getItem('publisher-name');
 if (known) setName(known); else $('#namebar').hidden = false;
