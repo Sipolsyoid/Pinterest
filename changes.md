@@ -4,7 +4,7 @@ The newest week first. Each line is something the team will notice on the dashbo
 
 ## Week of 14 December 2026
 
-**Thursday 17 December:** keeping the real book sizes right.
+**Thursday 17 December:** keeping the real book sizes right; and a more professional dashboard look (nothing moved, every button is where it was).
 - **Size check against the shop:** `python reels-factory\check_sizes.py` opens every book's page on cuentosconvalor.es and compares *Dimensiones* with `book_sizes.json` (about 25 seconds; today 36 the same, 0 different, 3 box sets with no size on the shop). `--fix` takes the shop's sizes.
 - **Past dates no longer stop a commit:** when the only Pinterest problem is dates that passed overnight, the self-test shows it as *to look at* (WARN) instead of *failed*, so the morning commit goes through. Press *Fix the dates* on the home screen as before.
 - **Online check includes the sizes:** `python selftest.py --online` (cmder; the dashboard's quick check stays offline) now also compares the real book sizes with the shop and says if any differ.
@@ -15,8 +15,6 @@ The newest week first. Each line is something the team will notice on the dashbo
 - **Command cheat sheet:** `reels-factory/COMMANDS.md`, every reels command on one page in plain words (daily check, making videos, hand reels, book sizes, putting reels online), with how long each takes.
 - **Cheat sheet in Spanish:** `reels-factory/COMANDOS.md`, the same page for the team in Spain (dashboard names as in the Spanish screen).
 - **Book sizes on the preview page:** `output/preview.html` starts with all 39 covers side by side from smallest (La oruga, 10 cm) to biggest (Esteban and Pegaplaneta, 29 cm), at their real sizes, with each size under the title: the boss's size point in one picture.
-
-**Thursday 17 December:** a more professional look for the dashboard (nothing moved, every button is where it was).
 - **Home screen:** a small brand line on top, the calm green colours, clean line icons instead of emoji, a white status card with a coloured edge and a *Next step* label, flatter buttons. Works in light and dark.
 - **All tools page:** the same colours and font; tabs are quieter (the open one is green), cards have soft shadows, buttons and filters are green when chosen. Channel colours (Pinterest red, Instagram pink) stay on the tags.
 - **Weekly plan page:** the same green and font, a green edge on top of the sheet, a green Print button. It prints exactly as before.
@@ -24,6 +22,7 @@ The newest week first. Each line is something the team will notice on the dashbo
 - **On a phone:** the All tools page no longer scrolls sideways (the tabs wrap onto two rows, so *Activity* is visible: before, the page was 459 px wide on a 375 px phone), and the *Your name* box on the home screen has its own row instead of being squeezed.
 - **Reels and Activity tabs have proper margins:** they were glued to the left edge of the window (0 px), unlike the other tabs; now they line up with Overview, Pinterest and Instagram (24 px).
 - **Story tags have their colour back:** the *Story* tag on Instagram posts and the old-dates box had a broken colour code, so they showed no background; fixed. In dark mode the Reel, Post, Story and *Goes live on upload* tags now use soft dark colours instead of bright pastel ones.
+- **Dark mode, last bright spots:** the pink placeholder for pictures not made yet, the red striped *missing picture* box and the grey track of the progress bars now use dark tones too.
 
 **Wednesday 16 December:** the boss's feedback on the hand reels: real book sizes and a better cartoon hand.
 - **Books at their real size:** new `reels-factory/book_sizes.json` with the size of all 39 books, read from each book's page on cuentosconvalor.es. List reels and hand reels now draw every cover at its real size compared with the others (Barquito 16 x 16 cm is clearly smaller than El ave rara 21,5 x 28 cm), standing on the same line, like the shop's own book list.

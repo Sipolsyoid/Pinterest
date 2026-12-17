@@ -651,7 +651,7 @@ h2{font-size:17px;margin:26px 0 10px}h3{margin:0 0 6px;font-size:15px}
 details summary{cursor:pointer;color:var(--muted);font-size:13px}
 .result{margin-top:12px;border-radius:10px;padding:10px 12px;font-size:14px;display:none}.result.ok{display:block;background:var(--okbg);color:var(--ok)}.result.bad{display:block;background:var(--badbg);color:var(--bad)}
 .result.run{display:block;background:var(--soft);color:var(--muted)}.result pre{white-space:pre-wrap;font-size:12px;color:var(--ink);max-height:200px;overflow:auto;margin:8px 0 0}
-.bar-p{height:6px;background:#e3e6ea;border-radius:9px;overflow:hidden;margin-top:8px}.bar-p i{display:block;height:100%;width:0;background:var(--acc);transition:width .5s linear}
+.bar-p{height:6px;background:var(--line);border-radius:9px;overflow:hidden;margin-top:8px}.bar-p i{display:block;height:100%;width:0;background:var(--acc);transition:width .5s linear}
 .filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;position:sticky;top:62px;z-index:10;background:var(--bg);padding:10px 0}
 .chip{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}.chip.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
 .filters input[type=search]{font:inherit;padding:7px 12px;border:1px solid var(--line);border-radius:99px;min-width:220px}
@@ -758,6 +758,9 @@ h2{font-weight:600;font-size:18px}
 /* dark mode: softer tag colours (the light pastel ones glowed on the dark page) */
 :root[data-theme=dark] .tag.live{background:#3a1a1f;color:#ff8a98}:root[data-theme=dark] .tag.REEL,:root[data-theme=dark] .hashes span{background:#2c2140;color:#c9a6f2}:root[data-theme=dark] .tag.POST{background:#1c2a40;color:#8fb6ec}:root[data-theme=dark] .tag.STORY{background:#33290f;color:#e0a32e}:root[data-theme=dark] .tag.backlog{color:var(--muted)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .tag.live{background:#3a1a1f;color:#ff8a98}:root:not([data-theme=light]) .tag.REEL,:root:not([data-theme=light]) .hashes span{background:#2c2140;color:#c9a6f2}:root:not([data-theme=light]) .tag.POST{background:#1c2a40;color:#8fb6ec}:root:not([data-theme=light]) .tag.STORY{background:#33290f;color:#e0a32e}:root:not([data-theme=light]) .tag.backlog{color:var(--muted)}}
+/* dark mode: placeholder pictures (not made yet / missing) in dark tones */
+:root[data-theme=dark] .ph{background:linear-gradient(135deg,#2c2130,#241f33);color:#e08ab8}:root[data-theme=dark] .ph.miss{background:repeating-linear-gradient(135deg,#36201e 0 12px,#2a1a19 12px 24px);color:var(--bad)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .ph{background:linear-gradient(135deg,#2c2130,#241f33);color:#e08ab8}:root:not([data-theme=light]) .ph.miss{background:repeating-linear-gradient(135deg,#36201e 0 12px,#2a1a19 12px 24px);color:var(--bad)}}
 @media (max-width:720px){header{padding:10px 14px}.tabs{flex-wrap:wrap}.tabs button{flex:1 1 30%;padding:8px 6px}}
 </style>
 </head>
