@@ -136,6 +136,13 @@ def reels():
                 "Check Dimensiones on the book's page on cuentosconvalor.es and fix reels-factory\\book_sizes.json")
     except Exception as e:  # never let this check break the self-test
         say("WARN", "reels", f"size shape check could not run: {e}", "Check reels-factory\\book_sizes.json")
+    # 17 Dec: sizes or words edited after the reels were made -> the videos and preview.html are out of date
+    rc = RF / "output" / "reels.csv"
+    if rc.is_file():
+        newer = [f.name for f in (RF / "book_sizes.json", RF / "book_lines.csv") if f.is_file() and f.stat().st_mtime > rc.stat().st_mtime + 60]
+        if newer:
+            say("WARN", "reels", f"{' and '.join(newer)} changed after the reels were made, so the videos and preview.html are out of date",
+                "Press Make the videos (or run: python reels-factory\\factory.py)")
     out = RF / "output" / "reels.csv"
     made = ""
     if out.is_file():

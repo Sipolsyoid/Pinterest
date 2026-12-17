@@ -74,6 +74,7 @@ Everything done on the dashboard, newest first: who made, checked, moved, downlo
 | "Python was not found" / "needs the image library" | Ask whoever looks after the computer; the self-test says what to install |
 | Reels tab: a reel shows a picture, not a video | Only the pictures were remade: press **🎬 Make the videos** on the Reels tab |
 | Reels: a book looks the wrong size, or the self-test says a book has no size | Open the book on cuentosconvalor.es, copy *Dimensiones* (width × height in cm) into `reels-factory/book_sizes.json`, then press **🎬 Make the videos** |
+| Self-test: *changed after the reels were made, so the videos and preview.html are out of date* | Someone edited the sizes or the words on screen after the last videos: press **🎬 Make the videos** on the Reels tab |
 | Not sure what's wrong | Press **🩺 Self-test** and follow the line under anything that isn't PASS |
 
 What changed and when is in **changes.md**.

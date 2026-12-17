@@ -201,6 +201,16 @@ def real_fit(c, title, w, h):
     return fit(c, max(1, int(w * k)), max(1, int(h * k)))
 
 
+def note_missing_sizes(titles):
+    """Prints which books have no real size yet (they get a middle size); used by factory.py and hands.py."""
+    nosize = sorted({x for x in titles if not size_cm(x)})
+    if nosize:
+        one = len(nosize) == 1
+        print(f"Note: {len(nosize)} {'book has' if one else 'books have'} no real size yet and {'gets' if one else 'get'} a middle size: "
+              f"{', '.join(nosize[:5])}{' ...' if len(nosize) > 5 else ''}. "
+              f"Add {'it' if one else 'them'} to reels-factory\\book_sizes.json (Dimensiones on cuentosconvalor.es).", flush=True)
+
+
 def size_label(title):
     """'16 × 16 cm', '21,5 × 28 cm' (Spanish decimal comma), or '' if unknown."""
     cm = size_cm(title)
@@ -1038,6 +1048,7 @@ def main():
     if not tpls:
         raise SystemExit("No templates yet. Run first: python reels-factory\\harness.py")
     items = catalogue(args)
+    note_missing_sizes(b["title"] for b in items)  # 17 Dec: said at the start of every run, not only in the self-test
     items_one = []
     if args.book_row:
         with open(LINES, encoding="utf-8-sig", newline="") as f:

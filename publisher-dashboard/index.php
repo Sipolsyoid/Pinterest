@@ -1592,6 +1592,8 @@ const ES = {
   'books': 'libros', '★ books:': 'libros ★:', 'Instagram posts': 'publicaciones de Instagram', 'with nothing planned': 'sin nada planificado', 'launch': 'lanzamiento', 'reserve': 'reserva', "Show this book's pins": 'Ver los pines de este libro',
   'Light or dark page (this browser only)': 'Página clara u oscura (solo este navegador)',
   'Large view': 'Vista grande', 'Previous': 'Anterior', 'Next': 'Siguiente', 'Hide help': 'Ocultar ayuda', 'Light or dark page': 'Página clara u oscura',
+  'Moved the pins to start': 'Movió los pines para empezar', 'Moved the Instagram plan to start': 'Movió el plan de Instagram para empezar',
+  'Moved the factory reels to start': 'Movió los reels de la fábrica para empezar', 'launch pin': 'pin de lanzamiento',
   'Moved the pins to start on': 'Movió los pines para empezar el', 'Moved the Instagram plan to start on': 'Movió el plan de Instagram para empezar el',
   '🏠 Home': '🏠 Inicio', 'The simple screen with the big buttons': 'La pantalla sencilla con los botones grandes',
   // instagram tab

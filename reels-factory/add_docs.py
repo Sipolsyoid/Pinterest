@@ -25,6 +25,9 @@ AFTER = [
     ("| Reels tab: a reel shows a picture, not a video",
      "| Reels: a book looks the wrong size, or the self-test says a book has no size | Open the book on cuentosconvalor.es, copy *Dimensiones* (width × height in cm) into `reels-factory/book_sizes.json`, then press **🎬 Make the videos** |",
      "a book looks the wrong size"),
+    ("| Reels: a book looks the wrong size",
+     "| Self-test: *changed after the reels were made, so the videos and preview.html are out of date* | Someone edited the sizes or the words on screen after the last videos: press **🎬 Make the videos** on the Reels tab |",
+     "out of date* |"),
 ]
 
 with open(GUIDE, encoding="utf-8") as f:

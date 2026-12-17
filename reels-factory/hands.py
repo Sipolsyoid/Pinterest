@@ -376,6 +376,7 @@ def main():
     lsts = [x for x in lsts if not args.only or fx.slug(args.only) in x["id"]]
     if not lsts:
         raise SystemExit("No list matches --only " + str(args.only))
+    fx.note_missing_sizes(b["title"] for x in lsts for b in x["books"])  # 17 Dec: like factory.py
     out = os.path.join(OUT, args.style)
     os.makedirs(out, exist_ok=True)
     if args.style == "real":
