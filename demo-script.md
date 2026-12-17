@@ -6,7 +6,7 @@ Open **http://localhost/pinterest/publisher-dashboard/** in the browser on this 
 
 2. **Made for the team (45 s).** The first time, the page asks for **your name**; the **Activity** tab then shows who made, checked, downloaded or exported what, and when (CSV download). **ES / EN** switches the whole page to Spanish. **? Help** opens a short guide.
 
-3. **Home screen (30 s).** Only one big card and 2–3 giant buttons, "so easy a 5-year-old could use it": the card says what to do (*Press "Check everything" once today* or *Nothing to do now*), ⏰ **Fix the dates** appears only when needed, 🔍 **Check everything** (🎉 all good in 5 seconds), 📅 **See this week**. At the bottom: **🧰 All tools** for everything else and **❓ Help**, a one-page sheet to print.
+3. **Home screen (30 s).** Only one big card and 2–3 giant buttons, "so easy a 5-year-old could use it": the card says what to do (*Press "Check everything" once today* or *Nothing to do now*), the orange **Fix the dates** appears only when needed, the green **Check everything** (*All good!* in 5 seconds), **See this week**. At the bottom: **All tools** for everything else and **Help**, a one-page sheet to print.
 
    **Overview tab (1 min).** One screen for both channels: how many pins and posts are planned, what goes out today and this week, If a date has passed while we wait for the account, a ⚠ box offers **Move to start tomorrow**: same pins and posts, new dates. **🩺 Self-test** checks everything in 5 seconds: today **15 passed, 0 failed**.
 

@@ -15,7 +15,7 @@ The first time on a computer, a bar asks for **your name**: type it and Save, so
 
 ## The home screen
 
-The page opens on a simple **home screen**: one big card that says what to do (✅ ready, ⏰ dates have passed, ⚠️ something needs a look), the giant buttons ⏰ **Fix the dates** (only when needed), 🔍 **Check everything** and 📅 **See this week**, and at the bottom **🧰 All tools** (address `?all`, the full dashboard; **🏠 Home** goes back) and **❓ Help** (`howto.html`, a one-page sheet to print).
+The page opens on a simple **home screen**: one big card that says what to do, with a coloured edge (green: ready, orange: dates have passed, red: something needs a look, blue: nothing planned) and a *Next step* line, the big buttons **Fix the dates** (orange, only when needed), **Check everything** (green) and **See this week**, and at the bottom **All tools** (address `?all`, the full dashboard; **🏠 Home** goes back) and **Help** (`howto.html`, a one-page sheet to print).
 
 ## The four tabs
 
@@ -60,6 +60,6 @@ The pictures go online when the repo is pushed to GitHub. Run a **Full check** a
 - **The page doesn't open:** Laragon isn't running. Start it.
 - **"Python was not found":** the page uses Laragon's Python (`C:\laragon\bin\python\`). Install Python from python.org with "Add to PATH" ticked, then restart Laragon.
 - **"Python needs the image library":** in cmder, run `pip install pillow` (add `imageio-ffmpeg` for Instagram videos).
-- **A date is in the past:** press **⏰ Fix the dates** on the home screen.
-- **Not sure what's wrong:** press **🔍 Check everything** on the home screen.
+- **A date is in the past:** press **Fix the dates** on the home screen.
+- **Not sure what's wrong:** press **Check everything** on the home screen.
 - **Full check shows HTTP 404:** those files aren't on GitHub yet. Commit and push, then check again.

@@ -14,11 +14,11 @@ At the top: **ES / EN** switches the page to Spanish or English, **◐** switche
 
 The dashboard opens on the **home screen**: one big card and a few giant buttons.
 
-1. If the card says ⏰ **Some dates have passed**, press the orange **Fix the dates** button. It keeps the same posts in the same order and only moves the dates to start tomorrow (about 1 minute). Until the Pinterest account is set up, the first dates pass every day.
-2. Press 🔍 **Check everything** (once a day is enough). *All good!* means everything is ready. Anything else is listed with 👉 what to do. Until someone does, the card says *Press "Check everything" once today*.
-3. Need it on paper? 📅 **See this week** gives one A4 page with the next 7 days: ★ marks the 4 lead books, 🎁 the Christmas and Reyes gift pins.
+1. If the card has an orange edge and says **Some dates have passed**, press the orange **Fix the dates** button. It keeps the same posts in the same order and only moves the dates to start tomorrow (about 1 minute). Until the Pinterest account is set up, the first dates pass every day.
+2. Press the green **Check everything** button (once a day is enough). *All good!* means everything is ready. Anything else is listed with what to do. Until someone does, the card says *Press "Check everything" once today*.
+3. Need it on paper? **See this week** gives one A4 page with the next 7 days: ★ marks the 4 lead books, 🎁 the Christmas and Reyes gift pins.
 
-At the bottom: **🧰 All tools** opens the full dashboard (tabs, downloads, Activity; **🏠 Home** brings you back) and **❓ Help** opens a one-page how-to sheet to print and keep next to the computer.
+At the bottom: **All tools** opens the full dashboard (tabs, downloads, Activity; **🏠 Home** brings you back) and **Help** opens a one-page how-to sheet to print and keep next to the computer. Under *Next step* the card always says the one thing to do now.
 
 ---
 
@@ -52,6 +52,8 @@ Reels in the style of **pequenolector.es**: 4 of its pages were saved once as ex
 
 Each reel plays in place; filter by kind and by **Still to post / Posted**; **Copy caption**, **Shop page** and **Mark as posted** under each one (tick it once the reel is on Instagram: your name and the time are kept, and moving the dates leaves it alone). Suggested dates: one **book list** a day at 17:30 Madrid (Instagram posts keep 20:00), the Christmas lists first, Reyes after 27 December; book cards and reviews come after the 23 lists and wait in reserve. The Overview lists the dated reels with the pins and posts.
 
+**Real sizes (16 Dec):** every cover is drawn at its real size compared with the others (Barquito 16 × 16 cm looks small, El ave rara 21 × 28 cm looks big), and the size is printed under the title. The sizes come from *Dimensiones* on each book's page on cuentosconvalor.es and live in `reels-factory/book_sizes.json`. **Hand reels:** the same lists with a hand holding each book are made with one cmder line, `python reels-factory\hands.py` (see the reels README).
+
 ## Activity
 
 Everything done on the dashboard, newest first: who made, checked, moved, downloaded or exported what, and when. Filter by person or today; **Download the log (CSV)**. Copying text isn't logged.
@@ -71,6 +73,7 @@ Everything done on the dashboard, newest first: who made, checked, moved, downlo
 | Full check: pictures don't open (404) | The newest pictures aren't on GitHub yet: commit and push, then check again |
 | "Python was not found" / "needs the image library" | Ask whoever looks after the computer; the self-test says what to install |
 | Reels tab: a reel shows a picture, not a video | Only the pictures were remade: press **🎬 Make the videos** on the Reels tab |
+| Reels: a book looks the wrong size, or the self-test says a book has no size | Open the book on cuentosconvalor.es, copy *Dimensiones* (width × height in cm) into `reels-factory/book_sizes.json`, then press **🎬 Make the videos** |
 | Not sure what's wrong | Press **🩺 Self-test** and follow the line under anything that isn't PASS |
 
 What changed and when is in **changes.md**.
