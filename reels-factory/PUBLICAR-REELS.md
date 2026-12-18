@@ -5,7 +5,7 @@ Para quien publica en Instagram los reels de lista de la fábrica. Unos 5 minuto
 ## 1. Elige el reel de hoy
 - Inicio del panel → **Ver esta semana**: el reel de hoy está en la fila de hoy (las listas van primero). La lista completa está en **Todas las herramientas → Reels**.
 - Los archivos están en `reels-factory/output/lista/`: el **.mp4** es el vídeo y el **.jpg** con el mismo nombre es la portada.
-- Un **reel con mano** (una mano sostiene cada libro) se publica igual; sus archivos están en `reels-factory/output/hands/cartoon/`; su texto, listo para pegar, está en `hands.csv` en esa carpeta (columna *caption*).
+- Un **reel con mano** (una mano sostiene cada libro) se publica igual; sus archivos están en `reels-factory/output/hands/cartoon/`; su texto, listo para pegar, está en `hands.csv` en esa carpeta (columna *caption*). La mano es la que eligió el equipo el 18 de diciembre; antes de publicar, comprobad que el vídeo empieza con el título de la lista y que la mano sujeta cada libro por la esquina de abajo a la izquierda, con el pulgar a lo largo del borde de abajo.
 
 ## 2. Revísalo (30 segundos)
 - Míralo una vez: los títulos de los libros están bien, las portadas no salen cortadas y la última pantalla muestra la lista entera.

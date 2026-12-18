@@ -124,6 +124,9 @@ FRI_LINES = [
     "- **Cartoon hand, the grip the team picked:** flat skin colour and one even dark outline; the thumb lies along the bottom of the cover, the fingers are folded behind the book as one round mitten shape, and the sleeve has a cuff. Same size as before, so real book sizes still show. Other grips can be tried with HAND_STYLE (b1, b2, b3, fingers, thumb). Sample: `samples/patterns/navidad-hand-v8-old-B.mp4` in the project files.",
     "- **Hand reels 7 times faster to draw:** the outline is now worked out only round the hand, not the whole picture (one book in the hand: 33 s before, 4.4 s now, same picture to the pixel).",
     "- **Cheat sheets: trying another grip:** COMMANDS.md and COMANDOS.md now have one line on how to make a hand reel with another way of holding the book, then go back to the default.",
+    "- **A mistyped grip name is caught:** if HAND_STYLE is not one of the grips, hands.py stops with the list of names instead of quietly drawing a different hand.",
+    "- **Self-test spots unfinished hand reels:** if a hand reel in hands.csv has no video or cover (a run that was stopped), Check everything says so and how to finish it.",
+    "- **hands.csv keeps every hand reel:** a run with your own lists (--lists) or of all lists no longer drops the hand reels made before from hands.csv (only --only did); a reel whose files were deleted drops out.",
     "- **Holiday lists never land after their holiday:** when the dates move (Fix the dates), a Christmas list that no longer fits before 24 December now waits in reserve instead of getting a date in January, and the Reyes list only goes out between 27 December and 5 January. The Christmas lists also go before *Nuestros 4 imprescindibles*, so they still fit when few days are left. Tested with start dates 19, 22 and 24 December and 7 January.",
 ]
 

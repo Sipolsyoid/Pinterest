@@ -71,6 +71,9 @@ SKIN = (255, 204, 168)
 LINE = (70, 45, 40)         # even dark outline
 OW = 6                      # outline width (before the 2x supersampling)
 HAND = os.environ.get("HAND_STYLE", "thumb-low")  # thumb-low (the grip the team picked, 18 Dec) | b1 | b2 | b3 | fingers | thumb (how the hand holds the book)
+HANDS = ("thumb-low", "b1", "b2", "b3", "fingers", "thumb")
+if HAND not in HANDS:  # a typo would quietly draw another hand: say so and stop
+    sys.exit("HAND_STYLE=%s is not a grip. Use one of: %s (or close the window for the default)." % (HAND, ", ".join(HANDS)))
 
 
 def _taper(p0, r0, p1, r1, steps=20):
@@ -423,6 +426,8 @@ def main():
     if not lsts:
         raise SystemExit("No list matches --only " + str(args.only))
     fx.note_missing_sizes(b["title"] for x in lsts for b in x["books"])  # 17 Dec: like factory.py
+    if args.style == "cartoon":  # 18 Dec: say which grip is drawn, so nobody wonders
+        print("Hand: %s%s" % (HAND, " (the one the team picked)" if HAND == "thumb-low" else " (set by HAND_STYLE)"))
     out = os.path.join(OUT, args.style)
     os.makedirs(out, exist_ok=True)
     if args.style == "real":
@@ -447,7 +452,7 @@ def main():
                      "caption": fx.caption("lista", None, lst), "link": fx.with_utm(fx.CATALOGUE, f"hand-{rid}")})
     made = len(rows)
     path = os.path.join(out, "hands.csv")
-    if args.only and os.path.exists(path):  # 17 Dec: a partial run (--only) keeps the other hand reels already made
+    if os.path.exists(path):  # a run keeps the other hand reels already made (--only 17 Dec; --lists or all, 18 Dec)
         with open(path, encoding="utf-8-sig", newline="") as f:
             ids = {r["id"] for r in rows}
             rows = [r for r in csv.DictReader(f) if r["id"] not in ids and os.path.exists(os.path.join(fx.OUT, r["cover"]))] + rows

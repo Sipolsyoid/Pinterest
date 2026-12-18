@@ -119,6 +119,12 @@ def reels():
                 "Run: python reels-factory\\hands.py again (add --style real for filmed hands)")
     elif hrows:
         say("WARN", "reels", "hands.csv has no captions yet (made by an older hands.py)", "Run: python reels-factory\\hands.py again (add --style real for filmed hands)")
+    # 18 Dec: every hand reel listed in hands.csv has its video and cover on disk (a stopped run leaves gaps)
+    gone = [r["id"] for r in hrows if not r.get("video") or not (RF / "output" / r["video"]).is_file()
+            or not (RF / "output" / r.get("cover", "")).is_file()]
+    if gone:
+        say("WARN", "reels", f"{len(gone)} hand reels in hands.csv have no video or cover yet, e.g. {gone[0]}",
+            "Run: python reels-factory\\hands.py again (with the same --lists / --only as last time)")
     # 16 Dec: a size typed wrong (e.g. 16 x 28 for a square book) shows as a cover whose shape doesn't match its cm
     try:
         import argparse as _ap

@@ -74,7 +74,7 @@ cd /d C:\laragon\www\pinterest && python reels-factory\hands.py
 cd /d C:\laragon\www\pinterest && python reels-factory\hands.py --style real
 ```
 
-- **cartoon** (default): an illustrated left hand, drawn from reference photos, thumb in front of the book. Always the same size, so small books look small next to it.
+- **cartoon** (default): an illustrated kids'-cartoon left hand (flat colour, one even outline), the grip the team picked on 18 Dec: thumb along the bottom of the cover, fingers folded behind the book. Always the same size, so small books look small next to it. Other grips for trying out: `set "HAND_STYLE=b1"` (or b2, b3, fingers, thumb) before the command; a wrong name stops with the list, and the run says which grip it draws.
 - **real**: your own clips of a hand holding a green card (how to film: `FILMING-HANDS.md`, put them in `hand-clips\`). Each cover is pasted onto the card and the fingers stay in front. Needs numpy once: `python -m pip install numpy`.
 - Options: `--only navidad` (lists whose name has that word), `--stills` (one picture per reel, fast), `--workers 2` (how many at once; filmed mode uses at most 2 to save memory), `--lists hand-lists.json` (your own lists: a title, a style, an optional `cta`, and books with a `label`).
 - Covers are never redrawn, only resized or tilted, and drawn at their real size (`book_sizes.json`).

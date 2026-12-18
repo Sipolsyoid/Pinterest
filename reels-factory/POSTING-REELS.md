@@ -7,7 +7,7 @@ For whoever posts the factory's list reels on Instagram. About 5 minutes per ree
 ## 1. Pick today's reel
 - Dashboard home → **See this week**: today's reel is in today's row (lists come first). The full list is in **All tools → Reels**.
 - The files are in `reels-factory/output/lista/`: the **.mp4** is the video and the **.jpg** with the same name is the cover.
-- A **hand reel** (a hand holds each book) is posted the same way; its files are in `reels-factory/output/hands/cartoon/`; its caption, ready to paste, is in `hands.csv` in that folder (column *caption*).
+- A **hand reel** (a hand holds each book) is posted the same way; its files are in `reels-factory/output/hands/cartoon/`; its caption, ready to paste, is in `hands.csv` in that folder (column *caption*). The hand is the cartoon grip the team picked on 18 Dec; before posting, check the video starts with the list title and the hand holds each book by its lower-left corner, thumb along the bottom.
 
 ## 2. Check it (30 seconds)
 - Watch it once. The book titles are right, the covers aren't cut, and the last screen shows the whole list.
