@@ -29,7 +29,6 @@ W, H, FPS = fx.W, fx.H, fx.FPS
 OUT = os.path.join(fx.OUT, "hands")
 CLIPS = os.path.join(HERE, "hand-clips")
 SAFE_TOP, SAFE_BOTTOM = getattr(fx, "SAFE_TOP", 190), getattr(fx, "SAFE_BOTTOM", 1500)  # what Instagram doesn't cover
-SKIN, SKIN_D, LINE = (247, 200, 160), (226, 170, 128), (90, 55, 40)
 
 
 # ---------- the cover, exact ----------
@@ -66,8 +65,12 @@ def clean_cover(path):
 # fingers behind the book, wrist and forearm going down-left out of the frame. The hand is always the same size, so
 # the book in it shows its real size (factory.size_cm): Barquito 16 x 16 cm looks small, El ave rara 21,5 x 28 big.
 PX_PER_CM = 22  # a 29 cm book is 638 px; an adult hand is ~19 cm long, the thumb ~6 cm
-SKIN_L = (252, 214, 182)  # light side
-LINE = (176, 112, 82)       # soft brown outline, thinner than before
+# 18 Dec (user: "base it on kids' cartoons"): the classic children's-cartoon hand: flat colour, one even dark outline,
+# a thumb and three round sausage fingers (four digits), each with its own outline, a plain sleeve with a cuff.
+SKIN = (255, 204, 168)
+LINE = (70, 45, 40)         # even dark outline
+OW = 6                      # outline width (before the 2x supersampling)
+HAND = os.environ.get("HAND_STYLE", "b1")  # b1 | b2 | b3 (grip B) | fingers (C) | thumb (A) | thumb-low (old B) (how the hand holds the book)
 
 
 def _taper(p0, r0, p1, r1, steps=20):
@@ -88,13 +91,31 @@ def _at(o, ang, dist):
     return (o[0] + dist * math.cos(math.radians(ang)), o[1] + dist * math.sin(math.radians(ang)))
 
 
+def _sausage(pts, r, n=40):
+    """A smooth finger along a curve: discs of radius r along the points (a quadratic curve if 3 points)."""
+    if len(pts) == 3:
+        (x0, y0), (x1, y1), (x2, y2) = pts
+        pts = [((1 - t) ** 2 * x0 + 2 * (1 - t) * t * x1 + t * t * x2, (1 - t) ** 2 * y0 + 2 * (1 - t) * t * y1 + t * t * y2)
+               for t in (k / n for k in range(n + 1))]
+    r0, r1 = r if isinstance(r, tuple) else (r, r)  # a finger can get thinner towards its tip
+    m = max(1, len(pts) - 1)
+    return [("ell", [x - rr, y - rr, x + rr, y + rr]) for k, (x, y) in enumerate(pts) for rr in [r0 + (r1 - r0) * k / m]]
+
+
 def _blob(size, shapes, fill, out, ow):
     """One skin-coloured shape from several polygons/ellipses, with ONE outline around the whole (no seams inside)."""
     m = Image.new("L", size, 0)
     md = ImageDraw.Draw(m)
     for kind, data in shapes:
         (md.polygon if kind == "poly" else md.ellipse)(data, fill=255)
-    edge = m.filter(ImageFilter.MaxFilter(ow * 2 + 1))
+    bb = m.getbbox()  # grow the outline only round the shape itself (the whole layer took ~40 s a book)
+    if bb:
+        pad = ow * 2 + 2
+        bb = (max(0, bb[0] - pad), max(0, bb[1] - pad), min(size[0], bb[2] + pad), min(size[1], bb[3] + pad))
+        edge = Image.new("L", size, 0)
+        edge.paste(m.crop(bb).filter(ImageFilter.MaxFilter(ow * 2 + 1)), bb[:2])
+    else:
+        edge = m
     img = Image.new("RGBA", size, out + (0,))
     img.putalpha(edge)
     body = Image.new("RGBA", size, fill + (255,))
@@ -118,21 +139,33 @@ def book_in_hand(cover, sleeve, title=None, max_w=640, max_h=640):
     E = lambda c, rx, ry: ("ell", [c[0] - rx, c[1] - ry, c[0] + rx, c[1] + ry])
     sleeve_rgb = ImageColor_rgb(sleeve)
 
-    # behind the book: forearm, palm, four fingers spread on the back cover (they only show round a small book)
-    wrist = (corner[0] - S(18), corner[1] + S(120))
+    # behind the book: forearm, a round palm and the back of the fingers as ONE smooth rounded mitten shape
+    # that shows a little on the left of the book (no separate finger bumps: those looked broken)
+    wrist = (corner[0] - S(50), corner[1] + S(150))
     far = _at(wrist, 116, S(1200))
-    palm_c = (corner[0] + S(40), corner[1] + S(10))
-    shapes = [("poly", _taper(far, S(112), wrist, S(74))), E(palm_c, S(100), S(92))]
-    for i, ang in enumerate((-62, -46, -30, -14)):  # index ... little finger, fanning up and to the right
-        b0 = _at(palm_c, ang - 10, S(55))
-        shapes.append(("poly", _taper(b0, S(30), _at(b0, ang, S(150 - abs(i - 1) * 14)), S(25))))
-    back, _ = _blob((LW, LH), shapes, SKIN_D, LINE, S(4))
-    # the sleeve over the forearm
-    sl = Image.new("RGBA", (LW, LH), (0, 0, 0, 0))
-    c0 = _at(wrist, 116, S(260))
-    slv, _ = _blob((LW, LH), [("poly", _taper(_at(wrist, 116, S(1300)), S(132), c0, S(104)))], sleeve_rgb, LINE, S(4))
+    palm_c = (corner[0] - S(10), corner[1] + S(40))
+    if HAND in ("b1", "b2", "b3"):  # grip B: fingers folded behind the book, a soft rounded edge on its left side
+        if HAND == "b3":  # three knuckles: overlapping discs in ONE shape = a gentle wavy edge, never broken
+            mitten = [E((corner[0] - S(40), corner[1] + d), S(40), S(40)) for d in (-S(84), -S(30), S(24))]
+        else:
+            mitten = [E((corner[0] - S(26), corner[1] - S(12)), S(50), S(74))]
+        wrist = (corner[0] - S(64), corner[1] + S(160))
+        far = _at(wrist, 116, S(1200))
+        back, _ = _blob((LW, LH), [E((corner[0] - S(30), corner[1] + S(30)), S(70), S(70))] + mitten,
+                        SKIN, LINE, S(OW))
+    else:
+        mitten = _sausage([(corner[0] - S(14), corner[1] + S(30)), (corner[0] - S(22), corner[1] - S(56))], S(56), 12)
+        back, _ = _blob((LW, LH), [("poly", _taper(far, S(80), wrist, S(70))), E(palm_c, S(92), S(96))] + mitten,
+                        SKIN, LINE, S(OW))
+    # the sleeve over the forearm, ending in a cuff band
+    c0 = _at(wrist, 116, S(150))
+    band = lambda p0, p1, r0, r1: [_at(p0, 26, r0), _at(p1, 26, r1), _at(p1, 206, r1), _at(p0, 206, r0)]
+    slv, _ = _blob((LW, LH), [("poly", band(_at(wrist, 116, S(1300)), c0, S(118), S(100)))], sleeve_rgb, LINE, S(OW))
     back = Image.alpha_composite(back, slv)
-    ImageDraw.Draw(back).line([_at(c0, 26, S(104)), _at(c0, 206, S(104))], fill=LINE + (255,), width=S(4))  # cuff seam
+    cuff_rgb = tuple(int(v * 0.85) for v in sleeve_rgb)
+    cf, _ = _blob((LW, LH), [("poly", band(_at(c0, 116, S(52)), _at(c0, 116, -S(4)), S(108), S(108)))], cuff_rgb, LINE, S(OW))
+    back = Image.alpha_composite(back, cf)
+    sleeve_layer = Image.alpha_composite(slv, cf)
 
     layer = Image.new("RGBA", (LW, LH), (0, 0, 0, 0))
     layer = Image.alpha_composite(layer, back)
@@ -141,23 +174,36 @@ def book_in_hand(cover, sleeve, title=None, max_w=640, max_h=640):
     layer = Image.alpha_composite(layer, sh.filter(ImageFilter.GaussianBlur(S(14))))
     layer.alpha_composite(cover.resize((cw * s, ch * s), Image.LANCZOS), (cx0, cy0))
 
-    # in front: the heel of the hand below the corner and the thumb lying on the cover, pointing up and right
-    base = (corner[0] - S(20), corner[1] + S(30))
-    tip = _at(base, -44, S(175))
-    front, fm = _blob((LW, LH), [("poly", _taper(base, S(54), tip, S(29))), E((corner[0] - S(30), corner[1] + S(70)), S(66), S(60))],
-                      SKIN, LINE, S(4))
-    fd = ImageDraw.Draw(front)
-    hi = Image.new("RGBA", (LW, LH), (0, 0, 0, 0))
-    ImageDraw.Draw(hi).polygon(_taper(_at(base, -44, S(40)), S(20), _at(base, -44, S(140)), S(13)), fill=SKIN_L + (150,))
-    front = Image.alpha_composite(front, hi.filter(ImageFilter.GaussianBlur(S(6))))
-    crease = [_at(base, -44, S(60)), _at(base, -44 + 90, S(30))]
-    ImageDraw.Draw(front).line(crease, fill=SKIN_D + (255,), width=S(4))  # knuckle crease
-    nail = Image.new("RGBA", (S(52), S(40)), (0, 0, 0, 0))
-    ImageDraw.Draw(nail).rounded_rectangle([S(3), S(3), S(49), S(37)], S(15), fill=(255, 228, 216, 255), outline=(214, 150, 130, 255), width=S(2))
-    nail = nail.rotate(44, resample=Image.BICUBIC, expand=True)
-    nc = _at(tip, 180 - 44, S(4))
-    front.alpha_composite(nail, (int(nc[0] - nail.width / 2), int(nc[1] - nail.height / 2)))
-    layer = Image.alpha_composite(layer, front)
+    if HAND == "fingers":  # four curved fingers wrap over the left edge onto the cover, tips pointing right
+        for i in range(4):
+            y = corner[1] - S(26) - i * S(44)
+            f, _ = _blob((LW, LH), [*_sausage([(corner[0] - S(40), y + S(14)), (corner[0] + S(14), y - S(16)),
+                                                (corner[0] + S(58), y - S(4))], S(24))], SKIN, LINE, S(OW))
+            layer = Image.alpha_composite(layer, f)
+    else:  # the thumb lying on the cover: a smooth curved sausage with a round tip, up and right (or along the bottom)
+        base = (corner[0] - S(16), corner[1] + S(44))
+        if HAND in ("b1", "b2", "b3"):
+            # the heel of the hand and the thumb are ONE shape (no outline where the thumb starts), the thumb lies
+            # on the lower part of the cover and gets a little thinner towards its round tip
+            # forearm, palm and thumb are ONE shape in front (one clean silhouette, no ball or seam), only the folded
+            # fingers stay behind the book; the thumb lies on the lower part of the cover, thinner towards its tip
+            palm = E((corner[0] - S(26), corner[1] + S(58)), S(86), S(84))
+            arm = ("poly", _taper(far, S(86), wrist, S(80)))
+            tip = (corner[0] + S(112), corner[1] - S(26)) if HAND != "b2" else (corner[0] + S(86), corner[1] - S(78))
+            mid = (corner[0] + S(36), corner[1] + S(8)) if HAND != "b2" else (corner[0] + S(30), corner[1] - S(10))
+            front, _ = _blob((LW, LH), [arm, palm] + _sausage([base, mid, tip], (S(44), S(32))), SKIN, LINE, S(OW))
+            ImageDraw.Draw(front).arc([base[0] - S(60), base[1] - S(10), base[0] + S(30), base[1] + S(70)], 200, 280,
+                                      fill=LINE + (255,), width=S(OW - 1))  # one short crease where the thumb bends
+            layer = Image.alpha_composite(layer, front)
+            layer = Image.alpha_composite(layer, sleeve_layer)  # the sleeve stays over the arm
+            return layer.resize((LW // s, LH // s), Image.LANCZOS)
+        base = (corner[0] - S(16), corner[1] + S(44))
+        if HAND == "thumb-low":
+            path = [base, (corner[0] + S(40), corner[1] + S(6)), (corner[0] + S(110), corner[1] - S(10))]
+        else:
+            path = [base, (corner[0] + S(30), corner[1] - S(16)), (corner[0] + S(70), corner[1] - S(84))]
+        front, _ = _blob((LW, LH), _sausage(path, (S(40), S(30))), SKIN, LINE, S(OW))
+        layer = Image.alpha_composite(layer, front)
     return layer.resize((LW // s, LH // s), Image.LANCZOS)
 
 

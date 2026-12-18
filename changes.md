@@ -4,6 +4,11 @@ The newest week first. Each line is something the team will notice on the dashbo
 
 ## Week of 14 December 2026
 
+**Friday 18 December:** a cuter cartoon hand.
+- **Cartoon hand like in kids' cartoons:** flat skin colour and one even dark outline. Arm, palm and thumb are one smooth shape, the thumb lies along the bottom of the cover and the fingers are folded behind the book. Plain sleeve with a cuff. Same size as before, so real book sizes still show. Other grips: HAND_STYLE=b2 (thumb up), b3 (knuckles showing), fingers (fingers over the edge). Sample: `samples/patterns/navidad-hand-v6-B1.mp4` in the project files.
+- **Hand reels 7 times faster to draw:** the outline is now worked out only round the hand, not the whole picture (one book in the hand: 33 s before, 4.4 s now, same picture to the pixel).
+- **Holiday lists never land after their holiday:** when the dates move (Fix the dates), a Christmas list that no longer fits before 24 December now waits in reserve instead of getting a date in January, and the Reyes list only goes out between 27 December and 5 January. The Christmas lists also go before *Nuestros 4 imprescindibles*, so they still fit when few days are left. Tested with start dates 19, 22 and 24 December and 7 January.
+
 **Thursday 17 December:** keeping the real book sizes right; and a more professional dashboard look (nothing moved, every button is where it was).
 - **Size check against the shop:** `python reels-factory\check_sizes.py` opens every book's page on cuentosconvalor.es and compares *Dimensiones* with `book_sizes.json` (about 25 seconds; today 36 the same, 0 different, 3 box sets with no size on the shop). `--fix` takes the shop's sizes.
 - **Past dates no longer stop a commit:** when the only Pinterest problem is dates that passed overnight, the self-test shows it as *to look at* (WARN) instead of *failed*, so the morning commit goes through. Press *Fix the dates* on the home screen as before.

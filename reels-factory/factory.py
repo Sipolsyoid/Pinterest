@@ -800,8 +800,14 @@ def plan(rows, meta, start, days, slot, taken=()):
     xmas_end = date(start.year if start.month == 12 else start.year - 1, 12, 23)
     by_id = {r["id"]: r for r in rows}
     m = lambda rid: meta.get(rid, {})
-    first = [rid for rid in by_id if m(rid).get("list") == "star:" or str(m(rid).get("list", "")).startswith("flag:navidad")]
+    is_xmas = lambda rid: str(m(rid).get("list", "")).startswith("flag:navidad")
+    # 18 Dec: the Christmas lists before the ★ list, so when few days are left before Christmas they still go out
+    first = sorted((rid for rid in by_id if m(rid).get("list") == "star:" or is_xmas(rid)), key=lambda rid: not is_xmas(rid))
     reyes_from = date(xmas_end.year, 12, 27)  # the Reyes list goes out between Christmas and 6 January
+    reyes_end = date(xmas_end.year + 1, 1, 5)
+    # 18 Dec: a holiday list never gets a date after its holiday (it used to land in January when dates moved): it waits
+    # in reserve for next year instead
+    off = lambda x, d: (is_xmas(x) and d > xmas_end) or (m(x).get("list") == "reyes:" and not reyes_from <= d <= reyes_end)
     rest = {k: [rid for rid in by_id if m(rid).get("kind") == k and rid not in first] for k in ("lista", "resena", "ficha")}
     # the lists built on the competitor patterns (pick:) go first after Christmas: they are the ones that do best
     rest["lista"].sort(key=lambda rid: not str(m(rid).get("list", "")).startswith("pick:"))
@@ -816,11 +822,10 @@ def plan(rows, meta, start, days, slot, taken=()):
             pick = next((x for x in pool if x not in used), None)
         if pick is None and d >= reyes_from:  # 15 Dec: the Reyes list goes out on the first free day from 27 December, not
             # whenever its turn comes (it had drifted to 6 January 17:30, after the gifts are given)
-            pick = next((x for x in by_id if m(x).get("list") == "reyes:" and x not in used), None)
+            pick = next((x for x in by_id if m(x).get("list") == "reyes:" and x not in used and not off(x, d)), None)
         if pick is None:
-            k = "lista" if any(x not in used and not (m(x).get("list") == "reyes:" and d < reyes_from) for x in rest["lista"]) else ("resena", "ficha")[i % 2]
-            cands = [x for x in rest[k] + rest["resena"] + rest["ficha"] + rest["lista"] + first if x not in used
-                     and not (m(x).get("list") == "reyes:" and d < reyes_from)]
+            k = "lista" if any(x not in used and not off(x, d) for x in rest["lista"]) else ("resena", "ficha")[i % 2]
+            cands = [x for x in rest[k] + rest["resena"] + rest["ficha"] + rest["lista"] + first if x not in used and not off(x, d)]
             last = by_id[order[-1][0]]["books"] if order else ""
             pick = next((x for x in cands if by_id[x]["books"] != last), cands[0] if cands else None)  # not the same book 2 days running
         if pick is None:

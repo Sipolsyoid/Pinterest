@@ -176,7 +176,8 @@ def reels():
         li = [r for r in rr if r["template"] == "lista"]
         dated = [r for r in rr if r.get("date")]
         first_other = next((r["date"][:10] for r in dated if r["template"] != "lista"), None)
-        late = [r["id"] for r in li if not r.get("date") and first_other]
+        # (18 Dec: a Christmas or Reyes list after its holiday waits in reserve on purpose)
+        late = [r["id"] for r in li if not r.get("date") and first_other and not re.search(r"navidad|reyes", r["id"])]
         if len(li) < 15:
             say("WARN", "reels", f"only {len(li)} book lists (the boss wants lists)", "Run: python reels-factory\\factory.py --template lista")
         elif late:
