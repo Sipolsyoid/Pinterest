@@ -70,7 +70,7 @@ PX_PER_CM = 22  # a 29 cm book is 638 px; an adult hand is ~19 cm long, the thum
 SKIN = (255, 204, 168)
 LINE = (70, 45, 40)         # even dark outline
 OW = 6                      # outline width (before the 2x supersampling)
-HAND = os.environ.get("HAND_STYLE", "b1")  # b1 | b2 | b3 (grip B) | fingers (C) | thumb (A) | thumb-low (old B) (how the hand holds the book)
+HAND = os.environ.get("HAND_STYLE", "thumb-low")  # thumb-low (the grip the team picked, 18 Dec) | b1 | b2 | b3 | fingers | thumb (how the hand holds the book)
 
 
 def _taper(p0, r0, p1, r1, steps=20):

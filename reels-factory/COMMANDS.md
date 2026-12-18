@@ -22,6 +22,7 @@ Each line starts in the repo folder: paste it whole.
 | Hand reels (cartoon hand) | `cd /d C:\laragon\www\pinterest && python reels-factory\hands.py` | ~1 min each |
 | Hand reels with your filmed clips | `cd /d C:\laragon\www\pinterest && python reels-factory\hands.py --style real` | ~1 min each |
 | Only some hand lists (e.g. Christmas) | `cd /d C:\laragon\www\pinterest && python reels-factory\hands.py --only navidad` | |
+| Try another way of holding the book (the default is the one the team picked) | `cd /d C:\laragon\www\pinterest && set "HAND_STYLE=b1" && python reels-factory\hands.py --only navidad` (other grips: b2, b3, fingers, thumb; close the window afterwards to go back to the default) | |
 
 ## Book sizes
 | What you want | Command | Time |

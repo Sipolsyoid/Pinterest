@@ -121,14 +121,15 @@ THU_LINES = [
 FRI = "**Friday 18 December:**"
 FRI_INTRO = FRI + " a cuter cartoon hand.\n"
 FRI_LINES = [
-    "- **Cartoon hand like in kids' cartoons:** flat skin colour and one even dark outline. Arm, palm and thumb are one smooth shape, the thumb lies along the bottom of the cover and the fingers are folded behind the book. Plain sleeve with a cuff. Same size as before, so real book sizes still show. Other grips: HAND_STYLE=b2 (thumb up), b3 (knuckles showing), fingers (fingers over the edge). Sample: `samples/patterns/navidad-hand-v6-B1.mp4` in the project files.",
+    "- **Cartoon hand, the grip the team picked:** flat skin colour and one even dark outline; the thumb lies along the bottom of the cover, the fingers are folded behind the book as one round mitten shape, and the sleeve has a cuff. Same size as before, so real book sizes still show. Other grips can be tried with HAND_STYLE (b1, b2, b3, fingers, thumb). Sample: `samples/patterns/navidad-hand-v8-old-B.mp4` in the project files.",
     "- **Hand reels 7 times faster to draw:** the outline is now worked out only round the hand, not the whole picture (one book in the hand: 33 s before, 4.4 s now, same picture to the pixel).",
+    "- **Cheat sheets: trying another grip:** COMMANDS.md and COMANDOS.md now have one line on how to make a hand reel with another way of holding the book, then go back to the default.",
     "- **Holiday lists never land after their holiday:** when the dates move (Fix the dates), a Christmas list that no longer fits before 24 December now waits in reserve instead of getting a date in January, and the Reyes list only goes out between 27 December and 5 January. The Christmas lists also go before *Nuestros 4 imprescindibles*, so they still fit when few days are left. Tested with start dates 19, 22 and 24 December and 7 January.",
 ]
 
 # 17 Dec clean-up (safe to run again): an earlier run added a second Thursday block after the dashboard merged the
 # Thursday heading, and a line about bigger small-book lists that was never kept (true scale stays everywhere).
-text = "\n".join(l for l in text.split("\n") if not l.startswith(("- **Lists of small books shown bigger:**", "- **Cuter cartoon hand:**")))
+text = "\n".join(l for l in text.split("\n") if not l.startswith(("- **Lists of small books shown bigger:**", "- **Cuter cartoon hand:**", "- **Cartoon hand like in kids' cartoons:**")))
 _heads = [l for l in text.split("\n") if l.startswith(THU_INTRO.strip()[:55])]
 if len(_heads) > 1 and THU_INTRO.strip() in _heads:  # keep the merged heading (it has the dashboard lines too)
     _k = text.index(THU_INTRO.strip() + "\n")

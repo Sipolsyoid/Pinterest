@@ -22,6 +22,7 @@ Cada línea empieza en la carpeta del repositorio: pégala entera.
 | Reels con mano (mano dibujada) | `cd /d C:\laragon\www\pinterest && python reels-factory\hands.py` | ~1 min cada uno |
 | Reels con mano grabada por vosotros | `cd /d C:\laragon\www\pinterest && python reels-factory\hands.py --style real` | ~1 min cada uno |
 | Solo algunas listas con mano (p. ej. Navidad) | `cd /d C:\laragon\www\pinterest && python reels-factory\hands.py --only navidad` | |
+| Probar otra forma de sujetar el libro (por defecto, la que eligió el equipo) | `cd /d C:\laragon\www\pinterest && set "HAND_STYLE=b1" && python reels-factory\hands.py --only navidad` (otras: b2, b3, fingers, thumb; cerrad la ventana después para volver a la de por defecto) | |
 
 ## Tamaños de los libros
 | Qué quieres | Comando | Tiempo |
