@@ -604,6 +604,36 @@ h1{font-weight:600;letter-spacing:-.01em}.sub,.day h3 span,.k,.foot{color:#5f6b6
   </div>
   <div class="foot">★ = one of the 4 lead books · 🎁 = Christmas or Reyes gift pin. Prepared <?= h(date('j F Y, H:i')) ?><?= $by !== '(no name)' ? ' by ' . h($by) : '' ?>. Pictures and texts can still be changed before they go out. Nothing goes out until the Pinterest files are uploaded and Instagram is connected in Metricool.</div>
 </div>
+<script>
+// Spanish: the same language switch as the dashboard (Español button); the page itself is written in English
+if (localStorage.getItem('publisher-lang') === 'es') {
+  document.documentElement.lang = 'es';
+  const D = {Monday: 'Lunes', Tuesday: 'Martes', Wednesday: 'Miércoles', Thursday: 'Jueves', Friday: 'Viernes', Saturday: 'Sábado', Sunday: 'Domingo',
+    January: 'enero', February: 'febrero', March: 'marzo', April: 'abril', May: 'mayo', June: 'junio', July: 'julio', August: 'agosto', September: 'septiembre', October: 'octubre', November: 'noviembre', December: 'diciembre',
+    Jan: 'ene', Dec: 'dic', Feb: 'feb'};
+  const P = [
+    [/🖨 Print or save as PDF/, '🖨 Imprimir o guardar como PDF'], [/← Back to the dashboard/, '← Volver al panel'],
+    [/Social media plan for the week/, 'Plan de redes sociales de la semana'],
+    [/^Editorial Cuentos con Valores · (\w+) (\d+) (\w+) to (\w+) (\d+) (\w+) (\d+) · times are Spanish time$/, (m, a, b, c, d, e, f, g) => `Editorial Cuentos con Valores · ${D[a]} ${b} de ${D[c]} al ${D[d]} ${e} de ${D[f]} de ${g} · horas de España`],
+    [/^posts this week$/, 'publicaciones esta semana'], [/^on Pinterest$/, 'en Pinterest'], [/^about the 4 lead books$/, 'sobre los 4 libros principales'],
+    [/^on Instagram/, 'en Instagram'], [/(\d+) factory reels?/g, (m, n) => `${n} ${n === '1' ? 'reel' : 'reels'} de la fábrica`], [/(\d+) reels?\b/g, (m, n) => `${n} ${n === '1' ? 'reel' : 'reels'}`],
+    [/(\d+) stor(y|ies)/g, (m, n) => `${n} ${n === '1' ? 'historia' : 'historias'}`], [/(\d+) posts?\b/g, (m, n) => `${n} ${n === '1' ? 'publicación' : 'publicaciones'}`],
+    [/^(\d+) Pinterest launch pins$/, '$1 pines de lanzamiento de Pinterest'],
+    [/^go live as soon as the Pinterest files are uploaded: the 4 lead books, their Christmas gift pins and gift ideas by age\.$/, 'salen en cuanto se suben los archivos de Pinterest: los 4 libros principales, sus pines de regalo de Navidad e ideas de regalo por edad.'],
+    [/^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday) (\d+) (\w+)( · today)?$/, (m, a, b, c, t) => `${D[a]} ${b} ${D[c] || c}${t ? ' · hoy' : ''}`],
+    [/^today$/, 'hoy'], [/^Nothing planned\.$/, 'Nada planificado.'],
+    [/^· Factory reel: Book list$/, '· Reel de la fábrica: lista de libros'], [/^· Factory reel: Book card$/, '· Reel de la fábrica: ficha del libro'], [/^· Factory reel: Our review$/, '· Reel de la fábrica: nuestra reseña'],
+    [/^· Reel \(video\)$/, '· Reel (vídeo)'], [/^· Story$/, '· Historia'], [/^· Post$/, '· Publicación'],
+    [/^★ = one of the 4 lead books · 🎁 = Christmas or Reyes gift pin\. Prepared (\d+) (\w+) (\d+), ([\d:]+)( by (.+?))?\. Pictures and texts can still be changed before they go out\. Nothing goes out until the Pinterest files are uploaded and Instagram is connected in Metricool\.$/,
+      (m, d, mo, y, t, _, by) => `★ = uno de los 4 libros principales · 🎁 = pin de regalo de Navidad o Reyes. Preparado el ${d} de ${D[mo]} de ${y}, ${t}${by ? ' por ' + by : ''}. Las imágenes y los textos aún se pueden cambiar antes de salir. No sale nada hasta que se suben los archivos de Pinterest y se conecta Instagram en Metricool.`],
+  ];
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); const nodes = []; let n; while ((n = w.nextNode())) nodes.push(n);
+  for (const t of nodes) { let s = t.textContent; const lead = s.match(/^\s*/)[0], tail = s.match(/\s*$/)[0]; let x = s.trim(); if (!x) continue;
+    for (const [r, v] of P) x = x.replace(r, v); if (x !== s.trim()) t.textContent = lead + x + tail; }
+  const pb = document.querySelector('.bar button'); if (pb) pb.title = 'En la ventana de impresión, elige «Guardar como PDF» para tener un archivo';
+  document.title = document.title.replace('Weekly plan', 'Plan semanal');
+}
+</script>
 </body></html><?php
     exit;
 }

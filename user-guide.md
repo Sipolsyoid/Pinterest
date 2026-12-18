@@ -16,7 +16,7 @@ The dashboard opens on the **home screen**: one big card and a few giant buttons
 
 1. If the card has an orange edge and says **Some dates have passed**, press the orange **Fix the dates** button. It keeps the same posts in the same order and only moves the dates to start tomorrow (about 1 minute). Until the Pinterest account is set up, the first dates pass every day.
 2. Press the green **Check everything** button (once a day is enough). *All good!* means everything is ready. Anything else is listed with what to do. Until someone does, the card says *Press "Check everything" once today*.
-3. Need it on paper? **See this week** gives one A4 page with the next 7 days: ★ marks the 4 lead books, 🎁 the Christmas and Reyes gift pins.
+3. Need it on paper? **See this week** gives one A4 page with the next 7 days: ★ marks the 4 lead books, 🎁 the Christmas and Reyes gift pins. If the dashboard is set to *Español*, this page is in Spanish too.
 
 At the bottom: **All tools** opens the full dashboard (tabs, downloads, Activity; **🏠 Home** brings you back) and **Help** opens a one-page how-to sheet to print and keep next to the computer. Under *Next step* the card always says the one thing to do now.
 

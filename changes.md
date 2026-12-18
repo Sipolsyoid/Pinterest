@@ -42,6 +42,7 @@ The newest week first. Each line is something the team will notice on the dashbo
 - **Dark mode, last bright spots:** the pink placeholder for pictures not made yet, the red striped *missing picture* box and the grey track of the progress bars now use dark tones too.
 - **Spanish screen, two leftovers translated:** the Activity tab showed half-English lines (*Moved the pines to start desde 11 dic*), now *Movió los pines para empezar desde 11 dic*; on the Overview, *lanzamiento pin* is now *pin de lanzamiento*.
 - **Home screen with the keyboard:** your name at the top (to change it) can now be reached with Tab and opened with Enter; before, it only worked with a mouse. Every link and button on the home screen shows a clear green outline when reached with Tab.
+- **Weekly plan in Spanish:** with the dashboard set to *Español*, *See this week* now shows the whole page in Spanish (title, days, counts, post types, footer), ready to print for the team in Spain. In English it is unchanged.
 
 **Wednesday 16 December:** the boss's feedback on the hand reels: real book sizes and a better cartoon hand.
 - **Books at their real size:** new `reels-factory/book_sizes.json` with the size of all 39 books, read from each book's page on cuentosconvalor.es. List reels and hand reels now draw every cover at its real size compared with the others (Barquito 16 x 16 cm is clearly smaller than El ave rara 21,5 x 28 cm), standing on the same line, like the shop's own book list.
