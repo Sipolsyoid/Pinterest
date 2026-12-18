@@ -4,23 +4,6 @@ The newest week first. Each line is something the team will notice on the dashbo
 
 ## Week of 14 December 2026
 
-**Thursday 17 December:** keeping the real book sizes right.
-- **Size check against the shop:** `python reels-factory\check_sizes.py` opens every book's page on cuentosconvalor.es and compares *Dimensiones* with `book_sizes.json` (about 25 seconds; today 36 the same, 0 different, 3 box sets with no size on the shop). `--fix` takes the shop's sizes.
-- **Past dates no longer stop a commit:** when the only Pinterest problem is dates that passed overnight, the self-test shows it as *to look at* (WARN) instead of *failed*, so the morning commit goes through. Press *Fix the dates* on the home screen as before.
-- **Online check includes the sizes:** `python selftest.py --online` (cmder; the dashboard's quick check stays offline) now also compares the real book sizes with the shop and says if any differ.
-- **Hand reels have captions:** `hands.csv` now has a ready-to-paste *caption* (same style as the list reels: the books with their labels, 5 hashtags) and a shop *link* with tracking, so a hand reel can be posted without writing anything. Both posting guides say where to find it.
-- **Lists calendar shows real sizes:** `lists.csv` (⬇ Lists calendar on the Reels tab) has two new columns: each book with its size, and the range from smallest to biggest (e.g. *16-25 cm*), so you can see at a glance which lists mix small and big books. Filled on the next video run or date move.
-- **Preview shows real sizes:** in `output/preview.html` each list reel says *Real sizes: 16-25 cm* under its title (or one size when all books are the same).
-- **Self-test checks hand reel captions:** the same rules as the list reels (exactly 5 hashtags, under 2,200 characters, a shop link with tracking), and a warning if `hands.csv` was made before captions existed.
-- **Command cheat sheet:** `reels-factory/COMMANDS.md`, every reels command on one page in plain words (daily check, making videos, hand reels, book sizes, putting reels online), with how long each takes.
-- **Cheat sheet in Spanish:** `reels-factory/COMANDOS.md`, the same page for the team in Spain (dashboard names as in the Spanish screen).
-- **Book sizes on the preview page:** `output/preview.html` starts with all 39 covers side by side from smallest (La oruga, 10 cm) to biggest (Esteban and Pegaplaneta, 29 cm), at their real sizes, with each size under the title: the boss's size point in one picture.
-- **Book sizes picture is exact:** covers with a plain white or black border on the shop get it trimmed (copies in `output/sizes/`), so each cover on the page is exactly its real size compared with the others.
-- **Docs point to the sizes picture:** the reels README and both cheat sheets say where to see all book sizes at once (top of `output/preview.html`).
-- **Missing sizes said up front:** every factory run starts with a note naming the books that have no real size yet (they get a middle size), so you don't need the self-test to find out. The hand reels (`hands.py`) say it too.
-- **Self-test spots out-of-date reels:** a warning when `book_sizes.json` or `book_lines.csv` was changed after the reels were made, so nobody posts or checks an old video or an old preview page.
-- **User guide:** *When something goes wrong* has a row for that warning (press Make the videos).
-
 **Thursday 17 December:** keeping the real book sizes right; and a more professional dashboard look (nothing moved, every button is where it was).
 - **Size check against the shop:** `python reels-factory\check_sizes.py` opens every book's page on cuentosconvalor.es and compares *Dimensiones* with `book_sizes.json` (about 25 seconds; today 36 the same, 0 different, 3 box sets with no size on the shop). `--fix` takes the shop's sizes.
 - **Past dates no longer stop a commit:** when the only Pinterest problem is dates that passed overnight, the self-test shows it as *to look at* (WARN) instead of *failed*, so the morning commit goes through. Press *Fix the dates* on the home screen as before.
@@ -43,6 +26,13 @@ The newest week first. Each line is something the team will notice on the dashbo
 - **Spanish screen, two leftovers translated:** the Activity tab showed half-English lines (*Moved the pines to start desde 11 dic*), now *Movió los pines para empezar desde 11 dic*; on the Overview, *lanzamiento pin* is now *pin de lanzamiento*.
 - **Home screen with the keyboard:** your name at the top (to change it) can now be reached with Tab and opened with Enter; before, it only worked with a mouse. Every link and button on the home screen shows a clear green outline when reached with Tab.
 - **Weekly plan in Spanish:** with the dashboard set to *Español*, *See this week* now shows the whole page in Spanish (title, days, counts, post types, footer), ready to print for the team in Spain. In English it is unchanged.
+- **Book sizes picture is exact:** covers with a plain white or black border on the shop get it trimmed (copies in `output/sizes/`), so each cover on the page is exactly its real size compared with the others.
+- **Docs point to the sizes picture:** the reels README and both cheat sheets say where to see all book sizes at once (top of `output/preview.html`).
+- **Missing sizes said up front:** every factory run starts with a note naming the books that have no real size yet (they get a middle size), so you don't need the self-test to find out. The hand reels (`hands.py`) say it too.
+- **Self-test spots out-of-date reels:** a warning when `book_sizes.json` or `book_lines.csv` was changed after the reels were made, so nobody posts or checks an old video or an old preview page.
+- **User guide:** *When something goes wrong* has a row for that warning (press Make the videos).
+- **Size check saved for Excel:** `check_sizes.py` also writes `output/sizes-check.csv` (book, our size, shop size, result: same / different / no size on the shop).
+- **Fix: partial hand reel runs keep the others:** `hands.py --only navidad` used to drop the other hand reels from `hands.csv`; it now keeps them and only replaces the ones it remade.
 
 **Wednesday 16 December:** the boss's feedback on the hand reels: real book sizes and a better cartoon hand.
 - **Books at their real size:** new `reels-factory/book_sizes.json` with the size of all 39 books, read from each book's page on cuentosconvalor.es. List reels and hand reels now draw every cover at its real size compared with the others (Barquito 16 x 16 cm is clearly smaller than El ave rara 21,5 x 28 cm), standing on the same line, like the shop's own book list.
@@ -51,7 +41,6 @@ The newest week first. Each line is something the team will notice on the dashbo
 - **New cartoon hand:** redrawn from reference photos (in `samples/hands/reference/` in the project files): a left hand from the lower left, thumb in front of the book, fingers behind it, one clean outline. The hand is always the same size, so small and big books look small and big.
 - **Hand reels made faster:** `hands.py` makes several reels at once (`--workers`, like the factory) and turns a smaller picture of the hand, so 3 hand reels took 3 minutes instead of about 15 in our test. Filmed (real) mode uses at most 2 at once, to save memory.
 - **Self-test checks book sizes:** a warning if a book has no real size in `reels-factory/book_sizes.json` yet (it would get a guessed middle size), with where to find it.
-- **Lists of small books shown bigger:** in a list where every book is small (e.g. all baby books, 16 x 16 cm), the biggest book of the list now fills the space, so the covers are readable; sizes between the books of one list stay true and the cm label is unchanged (switch: `LIST_SCALE` in factory.py).
 - **Posting guides mention real sizes:** POSTING-REELS.md and PUBLICAR-REELS.md say what to check (small books look small) and how to fix a wrong or missing size (Dimensiones on the shop page -> book_sizes.json).
 - **README explains the hand reels:** a *Hand reels* section in `reels-factory/README.md` (the 3 commands, cartoon or filmed, options, real sizes, where the videos go).
 - **User guide explains real sizes:** the Reels section says covers are drawn at their real size and where the sizes come from, mentions the hand reels, and *When something goes wrong* has a row for a book that looks the wrong size.

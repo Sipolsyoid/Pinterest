@@ -26,7 +26,7 @@ Cada línea empieza en la carpeta del repositorio: pégala entera.
 ## Tamaños de los libros
 | Qué quieres | Comando | Tiempo |
 |---|---|---|
-| Comparar nuestros tamaños con la tienda (solo lee) | `cd /d C:\laragon\www\pinterest && python reels-factory\check_sizes.py` | ~25 s |
+| Comparar nuestros tamaños con la tienda (solo lee; resultado también en `output\sizes-check.csv`) | `cd /d C:\laragon\www\pinterest && python reels-factory\check_sizes.py` | ~25 s |
 | Tomar los tamaños de la tienda y rehacer los vídeos | `cd /d C:\laragon\www\pinterest && python reels-factory\check_sizes.py --fix && python reels-factory\factory.py` | ~7 min |
 
 ## Poner los reels en línea para Metricool

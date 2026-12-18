@@ -114,10 +114,21 @@ THU_LINES = [
     "- **Missing sizes said up front:** every factory run starts with a note naming the books that have no real size yet (they get a middle size), so you don't need the self-test to find out. The hand reels (`hands.py`) say it too.",
     "- **Self-test spots out-of-date reels:** a warning when `book_sizes.json` or `book_lines.csv` was changed after the reels were made, so nobody posts or checks an old video or an old preview page.",
     "- **User guide:** *When something goes wrong* has a row for that warning (press Make the videos).",
+    "- **Size check saved for Excel:** `check_sizes.py` also writes `output/sizes-check.csv` (book, our size, shop size, result: same / different / no size on the shop).",
+    "- **Fix: partial hand reel runs keep the others:** `hands.py --only navidad` used to drop the other hand reels from `hands.csv`; it now keeps them and only replaces the ones it remade.",
 ]
 
+# 17 Dec clean-up (safe to run again): an earlier run added a second Thursday block after the dashboard merged the
+# Thursday heading, and a line about bigger small-book lists that was never kept (true scale stays everywhere).
+text = "\n".join(l for l in text.split("\n") if not l.startswith("- **Lists of small books shown bigger:**"))
+_heads = [l for l in text.split("\n") if l.startswith(THU_INTRO.strip()[:55])]
+if len(_heads) > 1 and THU_INTRO.strip() in _heads:  # keep the merged heading (it has the dashboard lines too)
+    _k = text.index(THU_INTRO.strip() + "\n")
+    _e = text.find("\n\n", _k)
+    text = text[:_k] + text[_e + 2:] if _e >= 0 else text[:_k]
+
 for day, intro, lines, week in ((DAY, INTRO, LINES, "## Week of 7 December 2026\n\n"), (MON, MON_INTRO, MON_LINES, "## Week of 14 December 2026\n\n"), (TUE, TUE_INTRO, TUE_LINES, "## Week of 14 December 2026\n\n"), (WED, WED_INTRO, WED_LINES, "## Week of 14 December 2026\n\n"), (THU, THU_INTRO, THU_LINES, "## Week of 14 December 2026\n\n")):
-    mark = intro.strip()[:60]  # our own intro line: another entry may start with the same day (e.g. the home screen)
+    mark = intro.strip()[:55]  # our own intro line: another entry may start with the same day (e.g. the home screen)
     if mark not in text:
         block = intro + "\n".join(lines) + "\n\n"
         if week in text:

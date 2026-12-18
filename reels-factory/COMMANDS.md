@@ -26,7 +26,7 @@ Each line starts in the repo folder: paste it whole.
 ## Book sizes
 | What you want | Command | Time |
 |---|---|---|
-| Compare our sizes with the shop (reads only) | `cd /d C:\laragon\www\pinterest && python reels-factory\check_sizes.py` | ~25 s |
+| Compare our sizes with the shop (reads only; result also in `output\sizes-check.csv`) | `cd /d C:\laragon\www\pinterest && python reels-factory\check_sizes.py` | ~25 s |
 | Take the shop's sizes, then remake the videos | `cd /d C:\laragon\www\pinterest && python reels-factory\check_sizes.py --fix && python reels-factory\factory.py` | ~7 min |
 
 ## Putting reels online for Metricool

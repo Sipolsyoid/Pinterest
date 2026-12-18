@@ -399,11 +399,17 @@ def main():
                      "video": "" if args.stills else f"hands/{args.style}/{rid}.mp4", "cover": f"hands/{args.style}/{rid}.jpg",
                      # 17 Dec: ready to paste, same caption as the factory's list reels (5 hashtags, shop link with tracking)
                      "caption": fx.caption("lista", None, lst), "link": fx.with_utm(fx.CATALOGUE, f"hand-{rid}")})
-    with open(os.path.join(out, "hands.csv"), "w", encoding="utf-8-sig", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
+    made = len(rows)
+    path = os.path.join(out, "hands.csv")
+    if args.only and os.path.exists(path):  # 17 Dec: a partial run (--only) keeps the other hand reels already made
+        with open(path, encoding="utf-8-sig", newline="") as f:
+            ids = {r["id"] for r in rows}
+            rows = [r for r in csv.DictReader(f) if r["id"] not in ids and os.path.exists(os.path.join(fx.OUT, r["cover"]))] + rows
+    with open(path, "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[-1].keys()), extrasaction="ignore", restval="")
         w.writeheader()
         w.writerows(rows)
-    print(f"Done: {len(rows)} hand reels -> reels-factory/output/hands/{args.style}/ (hands.csv). Nothing was published.")
+    print(f"Done: {made} hand reels -> reels-factory/output/hands/{args.style}/ (hands.csv has {len(rows)}). Nothing was published.")
 
 
 if __name__ == "__main__":
